@@ -24,20 +24,24 @@ The client uses data models from the Git submodules located in the [data-model-s
 
 These are set to use the main branch. However, you can check out and move them to a commit that you want for development using `git checkout` and `git pull` commands.
 
-To import the python models from these to the Kotlin client, run:
+To import the python models from these to the Kotlin client, from the 
+repository root, run:
 ```shell
 ./gradlew generateDataModels
 ```
 
 ### Compile and run CLI
-This is a quick way to test/troubleshoot the CLI using Gradle. Run:
+This is a quick way to test/troubleshoot the CLI using Gradle. From the 
+`cli` folder with args set to Divyan CLI args, run:
 ```shell
-./gradlew run args="--help"
+../gradlew run args="--help"
+../gradlew run --args="model-info ls -e $DIVYAM_ENDPOINT \ 
+-u $DIVYAM_ADMIN_USER -p $DIVYAM_ADMIN_PASSWD --org-id $DIVYAM_ORG_ID --service-account-id $DIVYAM_SA_ID"
 ```
-Here args are the args passed to the CLI.
 
 ### Build native binary
-For testing the native binary, generate the native binary using the following command:
+For testing the native binary, generate the native binary , from the
+repository root, using the following command:
 ```shell
 ./gradlew nativeCompile
 ```
@@ -50,7 +54,7 @@ cli/build/native/nativeCompile/divyam
 ```
 
 ### Build DEB and RPM artifacts
-Run the following from the project root to generate deb and rpm artifacts
+Run the following from the repository root to generate deb and rpm artifacts
 
 ```shell
 ./gradlew deb rpm
@@ -59,6 +63,7 @@ Run the following from the project root to generate deb and rpm artifacts
 The distribution packages will be located in `cli/build/distributions` folder.
 
 ### Clean all generated artifacts
+Run the following from the repository root
 ```shell
 ./gradlew clean
 ```
