@@ -7,9 +7,11 @@ You can use any IDE that supports Kotlin and Gradle. For example:
 - [Eclipse](https://www.eclipse.org/downloads/)
 
 ## Modules
-The project consists of two modules:
+The project consists of the following modules:
 - [client](https://github.com/Divyam-AI/divyam-cli/tree/main/client/) - The ktor based Kotlin client for accessing Divyam REST services
 - [cli](https://github.com/Divyam-AI/divyam-cli/tree/main/cli) - The Divyam CLI
+- [mock](https://github.com/Divyam-AI/divyam-cli/tree/main/cli) - A mock 
+  implementation of Divyam API for testing.
 
 ## Gradle tasks
 Gradle build tool can be run from the repository root as:
@@ -17,13 +19,13 @@ Gradle build tool can be run from the repository root as:
 ./gradlew 
 ```
 
-### Sync data model
+### Sync data models
 The client uses data models from Divyam Libs abd Divyam API repositories. To 
 update the client model definitions, make sure to have these repositories 
 checked out in the same parent folder as that of `divyam-cli`. 
 
-To import the python models from these to the Kotlin client, from the 
-repository root, run:
+To import the python data models from these repositories to the Kotlin client, 
+from the repository root, run:
 ```shell
 ./gradlew generateDataModels
 ```

@@ -7,4 +7,4 @@ Divyam CLI is the command line tool to manage and configure Divyam and verify Di
 - [Usage](Usage)
 
 ## Contribution Guide:
-- [Setup Development Environment](Development-Environment)
+- [Setup Development Environment](Contributing)

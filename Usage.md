@@ -103,6 +103,20 @@ For example:
 divyam user ls -e https://api.preprod.divyam.ai -u admin@dashboard.divyam.ai -p -o 10 
 ```
 
+### Authority/Host override
+At times when using the cli with Divyam server behind a load balancer or proxy,
+the expected DNS might not resolve from the machine running the CLI. In such
+cases you can set the endpoint to the proxy/load balancer IP and use the
+authority override option to specify the DNS (and or port) like so
+
+
+For example:
+
+```shell
+divyam user ls -e https://10.0.0.4 --authority-override  api.preprod.divyam.ai \
+ -u admin@dashboard.divyam.ai -p -o 10 
+````
+
 ## Examples
 
 ### List all users
