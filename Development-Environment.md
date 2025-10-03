@@ -18,11 +18,9 @@ Gradle build tool can be run from the repository root as:
 ```
 
 ### Sync data model
-The client uses data models from the Git submodules located in the [data-model-sync](https://github.com/Divyam-AI/divyam-cli/tree/main/client/data-model-sync) folder. This has two modules:
-- divyam-api - which is the Divyam router controller repository
-- divyam-libs - which is the Divyam python libs repository
-
-These are set to use the main branch. However, you can check out and move them to a commit that you want for development using `git checkout` and `git pull` commands.
+The client uses data models from Divyam Libs abd Divyam API repositories. To 
+update the client model definitions, make sure to have these repositories 
+checked out in the same parent folder as that of `divyam-cli`. 
 
 To import the python models from these to the Kotlin client, from the 
 repository root, run:
