@@ -19,15 +19,15 @@ Gradle build tool can be run from the repository root as:
 ./gradlew 
 ```
 
-### Sync data models
-The client uses data models from Divyam Libs abd Divyam API repositories. To 
-update the client model definitions, make sure to have these repositories 
-checked out in the same parent folder as that of `divyam-cli`. 
+### Generate the Divyam client
+ 
+The divyam client is auto generated using the Divyam [openapi specification](../blob/main/client/specs/openapi.json).
 
-To import the python data models from these repositories to the Kotlin client, 
-from the repository root, run:
+The client is always generated as a part of the build process. To generate the client code manually run
+
 ```shell
-./gradlew generateDataModels
+cd client
+../gradlew openApiGenerate
 ```
 
 ### Compile and run CLI
