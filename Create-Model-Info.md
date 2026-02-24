@@ -1,19 +1,21 @@
-## Overview
+# Manage Model Providers
 
-Model Info entities hold the connection details for your AI providers — the provider URL, API key, and model names. You need at least one before creating a selector or running chat completions.
+## Table of Contents
 
-Ensure you have:
-
-- **Model provider URL**, for example:
-  - `https://api.openai.com/v1`
-  - `https://acme-eastus2.services.ai.azure.com/models`
-- **Model provider API key**
-- **List of models to use**, for example:
-  - `gpt-4.1, gpt-4.1-mini, gpt-4.1-nano, o4-mini`
+- [Pre-requisites](#pre-requisites)
+- [Register a new model](#register-a-new-model)
+- [Disable an existing model](#disable-an-existing-model)
+- [Enable an existing model](#enable-an-existing-model)
 
 ---
 
-## Register a Model Provider
+## Pre-requisites
+
+Create org-id and service account if not already done. Follow links in [Create an Organization](Create-Org) and [Create a Service Account](Create-Service-Account).
+
+---
+
+## Register a new model
 
 ```bash
 divyam model-info create -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_ADMIN_PASSWD \
@@ -26,3 +28,23 @@ divyam model-info create -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_AD
 ```
 
 > **Note:** The `--provider-api-key` flag can also be omitted to be prompted for the key interactively.
+
+> Once registered, [verify the model with chat completions](Getting-Started#verify-chat-completions).
+
+---
+
+## Disable an existing model
+
+```bash
+divyam model-info update --id <model-info-id> --is-selection-enabled false --is-active false -t "$DIVYAM_TOKEN"
+```
+
+---
+
+## Enable an existing model
+
+```bash
+divyam model-info update --id <model-info-id> --is-selection-enabled true --is-active true -t "$DIVYAM_TOKEN"
+```
+
+> After enabling, [verify the model with chat completions](Getting-Started#verify-chat-completions).

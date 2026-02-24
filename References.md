@@ -81,7 +81,7 @@ divyam sa update --id $DIVYAM_SA_ID --name "renamed-sa"
 
 ## `user` — Users
 
-Manage human users within an organization.
+Manage users within an organization.
 
 | Verb | What it does |
 |------|-------------|
@@ -168,7 +168,7 @@ divyam model-info delete --id <model-info-id>
 
 ## `selector` — Model Selectors
 
-Selectors define intelligent routing logic between candidate models. A selector starts `INACTIVE`, is tuned, then promoted to `PROD`.
+Selectors define intelligent routing logic between candidate models.
 
 | Verb | What it does |
 |------|-------------|
@@ -202,7 +202,7 @@ divyam selector create \
 # Promote to production
 divyam selector update --id $DIVYAM_SELECTOR --to-prod
 
-# Retire (set to INACTIVE)
+# Retire
 divyam selector update --id $DIVYAM_SELECTOR --retire
 
 # Tune routing weights — single lambda (same for quality + cost)
@@ -218,13 +218,6 @@ divyam selector clone --id $DIVYAM_SELECTOR
 
 # Delete
 divyam selector delete --id $DIVYAM_SELECTOR
-```
-
-**Selector states:**
-```
-INACTIVE  →  (tuning & testing)  →  PROD
-    ↑                                  │
-    └──────────── --retire ─────────────┘
 ```
 
 **Lambda tuning — choose one form, not both:**

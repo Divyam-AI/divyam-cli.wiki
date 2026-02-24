@@ -10,12 +10,12 @@ Organization
 
 ## Quicklinks
 - [Installation](Installation)
-- [Create an Organization](Create-Org)
-- [Create a Service Account](Create-Service-Account)
-- [Register a Model Provider](Create-Model-Info)
 - [References](References)
-- [Setup Development Environment](Contributing)
+- [Contribute](Contributing)
 
 ## Quickstarts
+- [Create an Organization](Create-Org)
+- [Create a Service Account](Create-Service-Account)
+- [Manage Model Providers](Create-Model-Info)
 - [Verify chat completions](Getting-Started)
-- [Create a model selector](Create-Model-Selector)
+- [Manage model selectors](Manage-Model-Selector)

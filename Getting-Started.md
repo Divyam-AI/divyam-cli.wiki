@@ -94,7 +94,7 @@ export DIVYAM_ADMIN_PASSWD=<new password>
 
 ## Add model information
 
-> See [Register a Model Provider](Create-Model-Info) for the full guide.
+> See [Manage Model Providers](Create-Model-Info) for the full guide.
 
 ---
 
