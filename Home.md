@@ -15,11 +15,11 @@ Organization
 - [Usage](Usage)
 
 ## One time set-up
-- [One Time Set](setup.md)
+- [One Time Set](Setup)
 
 ## Quickstarts
 - [Verify chat completions](Chat)
-- [Create a model selector](Selector.md)
+- [Create a model selector](Selector)
 
 ## Command References
 - [References](References)
