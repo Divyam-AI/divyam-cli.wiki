@@ -31,10 +31,10 @@ divyam org ls
 divyam org create --name "My Org"
 
 # Get
-divyam org get --id $DIVYAM_ORG
+divyam org get --id $DIVYAM_ORG_ID
 
 # Update
-divyam org update --id $DIVYAM_ORG --name "New Name"
+divyam org update --id $DIVYAM_ORG_ID --name "New Name"
 ```
 
 ---
@@ -52,19 +52,19 @@ Service accounts are the operational identities for your applications. Each has 
 
 ```bash
 # List
-divyam sa ls -o $DIVYAM_ORG
+divyam sa ls -o $DIVYAM_ORG_ID
 
 # Create (defaults: HIGH_QUALITY, API_KEYS_SAVED)
-divyam sa create -o $DIVYAM_ORG --name "prod-sa"
+divyam sa create -o $DIVYAM_ORG_ID --name "prod-sa"
 
 # Create with cost optimization
-divyam sa create -o $DIVYAM_ORG --name "cost-sa" --optimization-goal COST_EFFICIENT
+divyam sa create -o $DIVYAM_ORG_ID --name "cost-sa" --optimization-goal COST_EFFICIENT
 
 # Get
-divyam sa get --id $DIVYAM_SA
+divyam sa get --id $DIVYAM_SA_ID
 
 # Update name
-divyam sa update --id $DIVYAM_SA --name "renamed-sa"
+divyam sa update --id $DIVYAM_SA_ID --name "renamed-sa"
 ```
 
 **Key options for `sa create`:**
@@ -92,18 +92,18 @@ Manage human users within an organization.
 
 ```bash
 # List
-divyam user ls -o $DIVYAM_ORG
+divyam user ls -o $DIVYAM_ORG_ID
 
 # Create (password prompted interactively)
 divyam user create \
-  -o $DIVYAM_ORG \
+  -o $DIVYAM_ORG_ID \
   --name "Jane Doe" \
   --email jane@mycompany.com \
   --user-password
 
 # Create admin user
 divyam user create \
-  -o $DIVYAM_ORG \
+  -o $DIVYAM_ORG_ID \
   --name "Admin User" \
   --email admin@mycompany.com \
   --user-password \
@@ -129,11 +129,11 @@ Connect AI provider APIs to a service account. Each entry represents one provide
 
 ```bash
 # List
-divyam model-info ls -o $DIVYAM_ORG -s $DIVYAM_SA
+divyam model-info ls -o $DIVYAM_ORG_ID -s $DIVYAM_SA_ID
 
 # Register OpenAI models (API key prompted)
 divyam model-info create \
-  -o $DIVYAM_ORG -s $DIVYAM_SA \
+  -o $DIVYAM_ORG_ID -s $DIVYAM_SA_ID \
   --provider-name "openai" \
   --provider-api-key \
   --provider-base-url "https://api.openai.com/v1" \
@@ -141,7 +141,7 @@ divyam model-info create \
 
 # Register Google models
 divyam model-info create \
-  -o $DIVYAM_ORG -s $DIVYAM_SA \
+  -o $DIVYAM_ORG_ID -s $DIVYAM_SA_ID \
   --provider-name "google" \
   --provider-api-key \
   --provider-base-url "https://generativelanguage.googleapis.com/v1beta" \
@@ -180,21 +180,21 @@ Selectors define intelligent routing logic between candidate models. A selector 
 
 ```bash
 # List all
-divyam selector ls -o $DIVYAM_ORG -s $DIVYAM_SA
+divyam selector ls -o $DIVYAM_ORG_ID -s $DIVYAM_SA_ID
 
 # List by state
-divyam selector ls -o $DIVYAM_ORG --states PROD
-divyam selector ls -o $DIVYAM_ORG --states PROD,INACTIVE
+divyam selector ls -o $DIVYAM_ORG_ID --states PROD
+divyam selector ls -o $DIVYAM_ORG_ID --states PROD,INACTIVE
 
 # Create
 divyam selector create \
-  -o $DIVYAM_ORG -s $DIVYAM_SA \
+  -o $DIVYAM_ORG_ID -s $DIVYAM_SA_ID \
   --name "my-selector" \
   -m "openai:gpt-4o,openai:gpt-4o-mini"
 
 # Create with config file
 divyam selector create \
-  -o $DIVYAM_ORG -s $DIVYAM_SA \
+  -o $DIVYAM_ORG_ID -s $DIVYAM_SA_ID \
   --name "configured-selector" \
   -m "openai:gpt-4o,openai:gpt-4o-mini" \
   -c selector-config.yaml
@@ -251,11 +251,11 @@ Evaluations define custom scoring logic that selectors use to learn routing pref
 
 ```bash
 # List
-divyam eval ls -s $DIVYAM_SA
+divyam eval ls -s $DIVYAM_SA_ID
 
 # Create
 divyam eval create \
-  -s $DIVYAM_SA \
+  -s $DIVYAM_SA_ID \
   --name "quality-scorer" \
   --granularity GLOBAL \
   --class-name "com.mycompany.QualityEvaluator" \
@@ -263,7 +263,7 @@ divyam eval create \
 
 # Create with init config
 divyam eval create \
-  -s $DIVYAM_SA \
+  -s $DIVYAM_SA_ID \
   --name "custom-scorer" \
   --granularity REQUEST_LEVEL \
   --class-name "com.mycompany.CustomEval" \

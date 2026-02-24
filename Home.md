@@ -8,21 +8,14 @@ Organization
                       ──► Evaluations (custom scoring)
 ```
 
-## Getting Started Guide:
+## Quicklinks
 - [Installation](Installation)
-
-## User Documentation:
-- [Usage](Usage)
-
-## One time set-up
-- [One Time Set](Setup)
+- [Create an Organization](Create-Org)
+- [Create a Service Account](Create-Service-Account)
+- [Register a Model Provider](Create-Model-Info)
+- [References](References)
+- [Setup Development Environment](Contributing)
 
 ## Quickstarts
-- [Verify chat completions](Chat)
-- [Create a model selector](Selector)
-
-## Command References
-- [References](References)
-
-## Contribution Guide:
-- [Setup Development Environment](Contributing)
+- [Verify chat completions](Getting-Started)
+- [Create a model selector](Create-Model-Selector)

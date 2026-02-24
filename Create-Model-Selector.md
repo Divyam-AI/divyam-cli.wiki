@@ -1,9 +1,9 @@
 ## Table of Contents
 
 - [Overview](#overview)
-- [Create an Organization](#create-an-organization)
-- [Create a Service Account](#create-a-service-account)
-- [Register a Model Provider](#register-a-model-provider)
+- [Create an Organization](Create-Org)
+- [Create a Service Account](Create-Service-Account)
+- [Register a Model Provider](Create-Model-Info)
 - [Create a Model Selector](#create-a-model-selector)
 - [Promote Selector to Production](#promote-selector-to-production)
 - [Test with Chat](#test-with-chat)
@@ -18,45 +18,19 @@ Run these steps once to get from zero to a live model selector.
 
 ## Create an Organization
 
-```bash
-divyam org create --name "Acme Corp"
-```
-
-Note the `id` in the output, then export it:
-```bash
-export DIVYAM_ORG=42
-```
+> See [Create an Organization](Create-Org) for the full guide.
 
 ---
 
 ## Create a Service Account
 
-A service account is the operational identity your applications use. It holds model info, selectors, and its own API token.
-
-```bash
-divyam sa create -o $DIVYAM_ORG --name "prod-sa"
-```
-
-Note the `id` and `apiToken` fields in the output:
-```bash
-export DIVYAM_SA="sa-abc-123"
-export DIVYAM_TOKEN="<apiToken from output>"   # update your wrapper token
-```
+> See [Create a Service Account](Create-Service-Account) for the full guide.
 
 ---
 
 ## Register a Model Provider
 
-Connect your AI provider's API key and models. The `--provider-api-key` flag is prompted interactively (no echo).
-
-```bash
-divyam model-info create \
-  -o $DIVYAM_ORG -s $DIVYAM_SA \
-  --provider-name "openai" \
-  --provider-api-key \
-  --provider-base-url "https://api.openai.com/v1" \
-  --model-names "gpt-4o,gpt-4o-mini"
-```
+> See [Register a Model Provider](Create-Model-Info) for the full guide.
 
 ---
 
@@ -66,7 +40,7 @@ A selector defines which candidate models to route between.
 
 ```bash
 divyam selector create \
-  -o $DIVYAM_ORG -s $DIVYAM_SA \
+  -o $DIVYAM_ORG_ID -s $DIVYAM_SA_ID \
   --name "my-selector" \
   -m "openai:gpt-4o,openai:gpt-4o-mini"
 ```
@@ -78,12 +52,37 @@ export DIVYAM_SELECTOR=7
 
 ---
 
+## Verify whether the state of your selector is TRAINED
+```bash
+divyam selector ls --org-id $DIVYAM_ORG_ID --api-token $DIVYAM_SA_API_KEY --states TRAINED
+```
+
+---
+
+## Run the below command to set the wtp-lambda parameter
+Single lambda (sets both high-quality and cost-efficient to the same value):
+```bash
+divyam selector update --id $DIVYAM_SELECTOR --lambda 0.5
+```
+
+Separate lambdas for each mode:
+```bash
+divyam selector update --id $DIVYAM_SELECTOR --high-quality-lambda 0.8 --cost-savings-lambda 0.3
+```
+
+---
+
 ## Promote Selector to Production
-
-> **Note:** Selectors start as `INACTIVE`. Promote when ready.
-
 ```bash
 divyam selector update --id $DIVYAM_SELECTOR --to-prod
+```
+
+---
+
+## Update traffic allocation config for your service account
+```bash
+divyam sa update --id $DIVYAM_SA_ID --traffic-allocation-config '{"control": 10.0, "selector_disabled": 90.0}' -t $DIVYAM_SA_API_KEY
+
 ```
 
 ---
