@@ -1,13 +1,6 @@
 # Manage Model Selectors
 
-## Table of Contents
-
-- [Prerequisites](#prerequisites)
-- [Create a Selector](#create-a-selector)
-- [Update WTP for a Selector](#update-wtp-for-a-selector)
-- [Promote a Selector to Prod](#promote-a-selector-to-prod)
-- [Manage traffic to a selector](#manage-traffic-to-a-selector)
-- [Deprecate a Selector](#deprecate-a-selector)
+[[_TOC_]]
 
 ---
 

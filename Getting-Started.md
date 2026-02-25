@@ -1,13 +1,4 @@
-## Table of Contents
-
-- [Overview](#overview)
-- [Initialize Divyam](#initialize-divyam)
-- [Basic Verification](#basic-verification)
-- [Change admin password](#change-admin-password)
-- [Create your org](Create-Org)
-- [Create a service account](Create-Service-Account)
-- [Add model information](Create-Model-Info)
-- [Verify chat completions](#verify-chat-completions)
+[[_TOC_]]
 
 ---
 

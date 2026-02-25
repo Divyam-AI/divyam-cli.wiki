@@ -1,26 +1,31 @@
-# Migrating Your Application to Divyam
+# Onboarding Your Application to Divyam
 
-## Table of Contents
-
-- [Prerequisites](#prerequisites)
-- [Phase 1 — Point Your App at Divyam](#phase-1--point-your-app-at-divyam)
-- [Phase 2 — Add Divyam Request Headers](#phase-2--add-divyam-request-headers)
+[[_TOC_]]
 
 ---
 
 Divyam is a transparent middleware proxy between your application and any LLM provider. It speaks the same OpenAI-compatible format (`/v1/chat/completions`, `/v1/responses`), so your existing application code keeps working — you only change where it sends requests and what token it presents.
 
-Migration has two phases:
+Migration has three phases:
+- **Phase 0 (required):** Set up your service account, register models, and configure traffic allocation.
 - **Phase 1 (required):** Swap the base URL and API token. Your app works through Divyam immediately.
 - **Phase 2 (recommended):** Add Divyam-specific request headers to enable sticky traffic allocation, quality evaluation, and analytics.
 
 ---
 
-## Prerequisites
+## Phase 0 — Service Account Setup
 
 You will need:
 - `DIVYAM_TOKEN` — your service account token
 - `DIVYAM_ENDPOINT` — `https://api.divyam.ai` (default; override via `-e` if self-hosted)
+- Register every model your application will call using `divyam model-info create`. See [Manage Model Info](Manage-Model-Info) for the full command.
+- Set the traffic-allocation config to route traffic safely during rollout — **10% to control** and **90% to selector_disabled** (Divyam proxies requests but collects no training data):
+  ```bash
+  divyam sa update \
+    --id $DIVYAM_SA_ID \
+    --traffic-allocation-config '{"control": 10.0, "selector_disabled": 90.0}' \
+    -t $DIVYAM_SA_API_KEY
+  ```
 
 If Divyam is self-hosted in your organisation, contact your admin. If you are using Divyam as SaaS, email at hello@divyam.ai.
 
