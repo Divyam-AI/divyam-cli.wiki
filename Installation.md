@@ -81,6 +81,15 @@ Then reload your shell configuration:
 source ~/.zshrc
 ```
 
+## Docker
+### Install
+```bash
+# Copy the binary to your PATH
+docker create --name divyam-tmp <registry>/divyam-cli:latest
+docker cp divyam-tmp:/usr/local/bin/divyam /usr/local/bin/divyam
+docker rm divyam-tmp
+```
+
 ## Verify installation
 ```shell
 divyam --help

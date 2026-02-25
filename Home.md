@@ -24,3 +24,15 @@ Organization
 
 ## User Flows
 - [Onboard to Divyam](Onboard-to-Divyam)
+- [Manage Agent Performance](Manage-Agent-Performance)
+
+## Glossary
+
+| Term | Definition |
+|---|---|
+| **Organization** | Top-level container for all Divyam entities — service accounts, model providers, selectors, and evaluations. |
+| **Service Account** | Operational identity your app uses to access Divyam. Holds model info, selectors, and its own API key. |
+| **Model Info** | Configuration that registers an AI provider (e.g., OpenAI, Anthropic) and its models under a service account. |
+| **Selector** | Intelligent routing rule that automatically picks the best-performing model based on evaluation signals. |
+| **Evaluation** | Custom scoring logic that measures LLM response quality; drives selector routing decisions. |
+| **API Key** | Credential (prefixed `divyam-v1-`) used to authenticate requests to the Divyam API. |
