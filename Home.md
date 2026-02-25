@@ -1,3 +1,5 @@
+![Divyam Logo](images/divyam-logo.svg)
+
 Divyam CLI is the command line tool to manage and configure Divyam and verify Divyam installations. This CLI lets you configure everything: organizations, users, service accounts, model providers, intelligent model selectors, evaluations, and chat directly from your terminal.
 
 **Concept map:**
