@@ -15,9 +15,9 @@
 
 Before managing selectors, complete the following setup:
 
-- [Create an Organization](Create-Org) — exports `$DIVYAM_ORG_ID`
-- [Create a Service Account](Create-Service-Account) — exports `$DIVYAM_SA_ID` and `$DIVYAM_SA_API_KEY`
-- [Register a Model Provider](Create-Model-Info) — registers at least one model provider
+- [Create an Organization](Create-Org) — export `$DIVYAM_ORG_ID`
+- [Create a Service Account](Create-Service-Account) — export `$DIVYAM_SA_ID` and `$DIVYAM_SA_API_KEY`
+- [Register a Model Provider](Manage-Model-Info) — register at least two models 
 
 ---
 
@@ -65,9 +65,10 @@ divyam selector update --id $DIVYAM_SELECTOR --to-prod
 
 ---
 
-## Add Selector to Traffic Config
+## Manage traffic to a selector
+Configure traffic split to the new selector. Lets start by routing 10% with the below command
 ```bash
-divyam sa update --id $DIVYAM_SA_ID --traffic-allocation-config '{"control": 10.0, "selector_disabled": 90.0}' -t $DIVYAM_SA_API_KEY
+divyam sa update --id $DIVYAM_SA_ID --traffic-allocation-config '{"control": 10.0, "selector_disabled": 80.0, "'"$DIVYAM_SELECTOR"'": 10.0}' -t $DIVYAM_SA_API_KEY
 ```
 
 ---

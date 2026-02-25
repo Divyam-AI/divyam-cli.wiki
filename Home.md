@@ -16,6 +16,6 @@ Organization
 ## Quickstarts
 - [Create an Organization](Create-Org)
 - [Create a Service Account](Create-Service-Account)
-- [Manage Model Providers](Create-Model-Info)
-- [Verify chat completions](Getting-Started)
+- [Manage Model Info](Manage-Model-Info)
 - [Manage model selectors](Manage-Model-Selector)
+- [Verify chat completions](Getting-Started)

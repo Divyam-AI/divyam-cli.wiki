@@ -1,4 +1,4 @@
-# Manage Model Providers
+# Manage Model Info
 
 ## Table of Contents
 
