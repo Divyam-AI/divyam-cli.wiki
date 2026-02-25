@@ -6,7 +6,7 @@
 - [Create a Selector](#create-a-selector)
 - [Update WTP for a Selector](#update-wtp-for-a-selector)
 - [Promote a Selector to Prod](#promote-a-selector-to-prod)
-- [Add Selector to Traffic Config](#add-selector-to-traffic-config)
+- [Manage traffic to a selector](#manage-traffic-to-a-selector)
 - [Deprecate a Selector](#deprecate-a-selector)
 
 ---
