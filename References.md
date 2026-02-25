@@ -1,4 +1,14 @@
-[[_TOC_]]
+## Table of Contents
+
+- [`org` — Organizations](#org--organizations)
+- [`sa` — Service Accounts](#sa--service-accounts)
+- [`user` — Users](#user--users)
+- [`model-info` — Model Provider Registration](#model-info--model-provider-registration)
+- [`selector` — Model Selectors](#selector--model-selectors)
+- [`eval` — Evaluations](#eval--evaluations)
+- [`chat` — Interactive Chatbot](#chat--interactive-chatbot)
+- [`debug chat` — Raw API Debugging](#debug-chat--raw-api-debugging)
+- [`version`](#version)
 
 ---
 

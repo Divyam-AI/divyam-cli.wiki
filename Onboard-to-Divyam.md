@@ -1,6 +1,10 @@
 # Onboarding Your Application to Divyam
 
-[[_TOC_]]
+## Table of Contents
+
+- [Prerequisites](#prerequisites)
+- [Phase 1 — Point Your App at Divyam](#phase-1--point-your-app-at-divyam)
+- [Phase 2 — Add Divyam Request Headers](#phase-2--add-divyam-request-headers)
 
 ---
 

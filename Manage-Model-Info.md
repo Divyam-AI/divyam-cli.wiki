@@ -1,6 +1,11 @@
 # Manage Model Info
 
-[[_TOC_]]
+## Table of Contents
+
+- [Pre-requisites](#pre-requisites)
+- [Register a new model](#register-a-new-model)
+- [Disable an existing model](#disable-an-existing-model)
+- [Enable an existing model](#enable-an-existing-model)
 
 ---
 
