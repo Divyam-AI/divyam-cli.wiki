@@ -19,3 +19,6 @@ Organization
 - [Manage Model Info](Manage-Model-Info)
 - [Manage model selectors](Manage-Model-Selector)
 - [Verify chat completions](Getting-Started)
+
+## User Flows
+- [Migrate to Divyam](Migrate-to-Divyam)
