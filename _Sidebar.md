@@ -1,7 +1,5 @@
 **[Home](Home)**
 
----
-
 **Quicklinks**
 - [Installation](Installation)
 - [References](References)
