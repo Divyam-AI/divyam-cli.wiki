@@ -30,7 +30,7 @@ Each evaluation is scoped to a granularity level that controls which LLM calls a
 
 > **Note:** At least one evaluation must be designated as primary. Divyam uses the primary evaluator as the main signal for routing decisions.
 
-> See [MIGRATION.md](MIGRATION.md) for how to pass `x-session-id` and `x-eval-request-id` from your application code.
+> See [Onboard-to-Divyam](Onboard-to-Divyam) for how to pass `x-session-id` and `x-eval-request-id` from your application code.
 
 ---
 
