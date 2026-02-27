@@ -18,7 +18,7 @@ Organization
 
 **Quicklinks**
 - [Manage Model Info](Manage-Model-Info)
-- [Monitor Agent Performance](Monitor-Agent-Performance)
+- [Manage Evals](Manage-Evals)
 - [References](References)
 - [Contribute](Contributing)
 
