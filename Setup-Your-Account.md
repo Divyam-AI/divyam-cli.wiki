@@ -1,12 +1,21 @@
 ## Overview
 
-This page covers deploying Divyam on-prem, and creating your org and service account.
 
-This page is for self-hosted admins only. If you are using Divyam as a fully managed cloud service, contact [hello@divyam.ai](mailto:hello@divyam.ai).
+This page is for self-hosted admins only. If you are not an admin 
+- contact [hello@divyam.ai](mailto:hello@divyam.ai), if you are using Divyam as a fully managed cloud service
+- contact your instance admin if you are using Divyam as a self-managed (on premise or private cloud)
+
 
 **Prerequisite:** The Divyam CLI must be installed on your machine before proceeding. See [Installation](Installation).
 
-> **Note:** If the Divyam CLI cannot be installed locally, it can be run directly on the cluster as a container:
+> If the Divyam CLI cannot be installed locally, it can be run with a docker container:
+> ```bash
+> alias divyam="docker run --rm -it \
+>   --entrypoint /bin/bash \
+>   asia-south1-docker.pkg.dev/prod-benchmarking/divyam-router-docker-as1/divyam-cli:0.0.12"
+> ```
+
+> If docker is not available locally, it can be run directly on the cluster as a pod:
 > ```bash
 > alias divyam="kubectl -n router-controller-dev-ns run divyam-cli \
 >   --image=asia-south1-docker.pkg.dev/prod-benchmarking/divyam-router-docker-as1/divyam-cli:0.0.11 \
@@ -16,15 +25,9 @@ This page is for self-hosted admins only. If you are using Divyam as a fully man
 
 ---
 
-## On Prem Deployment
+## Self Managed Deployment
 
-### Azure
-
-Divyam is deployed on Azure using the official deployment guide. Follow the steps in the guide to provision the required infrastructure and deploy the Divyam services.
-
-> [Divyam Deployment on Azure](https://github.com/Divyam-AI/divyam-deployment/tree/main/azure#divyam-deployment-on-azure)
-
-Once deployment is complete, return here to [Initialize Divyam](#initialize-divyam).
+Divyam can be deployed as a self-managed deployment using the [official deployment guide](https://github.com/Divyam-AI/divyam-deployment/tree/main/azure#divyam-deployment-on-azure). Follow the steps in the guide to provision the required infrastructure and deploy the Divyam services.
 
 ---
 
