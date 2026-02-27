@@ -53,6 +53,12 @@ divyam selector ls --org-id $DIVYAM_ORG_ID --api-token $DIVYAM_SA_API_KEY --stat
 
 ## Update WTP for a Selector
 
+WTP lambda controls how the selector balances response quality against cost.
+
+- `0.0` — pure quality, cost ignored
+- `0.5` — balanced (recommended starting point)
+- `1.0` — strong cost preference
+
 Single lambda (sets both high-quality and cost-efficient to the same value):
 ```bash
 divyam selector update --id $DIVYAM_SELECTOR --lambda 0.5

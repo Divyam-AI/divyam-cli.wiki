@@ -41,3 +41,5 @@ Organization
 | **Selector** | Intelligent routing rule that automatically picks the best-performing model based on evaluation signals. |
 | **Evaluation** | Custom scoring logic that measures LLM response quality; drives selector routing decisions. |
 | **API Key** | Credential (prefixed `divyam-v1-`) used to authenticate requests to the Divyam API. |
+| **WTP Lambda** | Willingness to Pay Lambda — controls the cost vs. quality tradeoff when the selector picks a model. Higher value → quality-focused; lower value → cost-focused. |
+| **Optimization Goal** | Desired outcome for model selection: `HIGH_QUALITY` (maximize response quality) or `COST_EFFICIENT` (minimize cost). Determines which WTP lambda is applied at inference. |

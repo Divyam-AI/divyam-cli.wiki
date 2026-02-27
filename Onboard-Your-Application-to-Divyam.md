@@ -210,6 +210,14 @@ Find where your application sets the LLM base URL and API key — typically an e
 
 Divyam applies a default traffic allocation automatically — 10% to `control` and 90% to `selector_disabled`. This routes traffic through Divyam (enabling observability) without activating model selection, giving you a safe rollout window.
 
+Each bucket has distinct behaviour:
+
+| Bucket | Behaviour | Training data collected? | Selector active? |
+|---|---|---|---|
+| `control` | Proxied to requested model as-is | No | No |
+| `selector_disabled` | Proxied to requested model; evals run | Yes | No |
+| `{selector_id}` | Selector picks the model | No | Yes |
+
 No action is needed. To customize the allocation:
 
 ```bash
