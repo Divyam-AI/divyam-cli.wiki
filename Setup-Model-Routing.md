@@ -51,7 +51,7 @@ divyam selector ls --org-id $DIVYAM_ORG_ID --api-token $DIVYAM_SA_API_KEY --stat
 
 ---
 
-## Update Willingness-to-Pay lambda for a Selector
+## Update WTP for a Selector
 
 Single lambda (sets both high-quality and cost-efficient to the same value):
 ```bash

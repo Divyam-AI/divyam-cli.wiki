@@ -1,3 +1,5 @@
+# Setup Your Account
+
 ## Table of Contents
 
 - [Overview](#overview)

@@ -1,3 +1,17 @@
+# Contributing
+
+## Table of Contents
+
+- [Modules](#modules)
+- [Gradle Tasks](#gradle-tasks)
+  - [Generate the Divyam Client](#generate-the-divyam-client)
+  - [Compile and Run CLI](#compile-and-run-cli)
+  - [Build Native Binary](#build-native-binary)
+  - [Build DEB and RPM Artifacts](#build-deb-and-rpm-artifacts)
+  - [Clean All Generated Artifacts](#clean-all-generated-artifacts)
+
+---
+
 The CLI uses Kotlin as the primary language for both development and build. The build system uses [Gradle](https://docs.gradle.org/current/userguide/userguide.html) with [Kotlin DSL](https://docs.gradle.org/current/userguide/kotlin_dsl.html).
 
 You can use any IDE that supports Kotlin and Gradle. For example:
