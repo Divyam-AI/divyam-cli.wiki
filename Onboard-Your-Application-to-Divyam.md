@@ -1,12 +1,14 @@
 ## Prerequisite
 
-Complete [Setup Your Account](Setup-Your-Account) before proceeding. You will need:
+Before proceeding, You will need:
 
 ```bash
 export DIVYAM_ENDPOINT=<your endpoint>
 export DIVYAM_SA_ID=<your service account id>
 export DIVYAM_TOKEN=<your service account api key>
 ```
+
+If you do not have these, Complete [Setup Your Account](Setup-Your-Account)
 
 ---
 
