@@ -1,4 +1,4 @@
-# Manage Model Selectors
+# Setup Model Routing
 
 ## Table of Contents
 
@@ -28,7 +28,7 @@ export DIVYAM_ORG_ID=<your org id>
 
 ## Create a Selector
 
-A selector defines which candidate models to route between.
+A selector defines which candidate models to route between for an incoming request.
 
 ```bash
 divyam selector create \
