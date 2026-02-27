@@ -9,21 +9,18 @@ Organization
                       ──► Selector    (intelligent model routing)
                       ──► Evaluations (custom scoring)
 ```
+**Quickstarts**
+- [Divyam-CLI-Installation](Installation)
+- [Set-Up-Your-Account](Setup-Your-Account)
+- [Onboard-Your-Application-to-Divyam](Onboard-Your-Application-to-Divyam)
+- [Manage-Model-Selectors](Manage-Model-Selectors)
+- [Safely-Remove-A-Model](Safely-Remove-a-Model)
+
 **Quicklinks**
-- [Installation](Installation)
+- [Manage Model Info](Manage-Model-Info)
+- [Monitor Agent Performance](Monitor-Agent-Performance)
 - [References](References)
 - [Contribute](Contributing)
-
-**Quickstarts**
-- [Create an Organization](Create-Org)
-- [Create a Service Account](Create-Service-Account)
-- [Manage Model Info](Manage-Model-Info)
-- [Manage model selectors](Manage-Model-Selector)
-- [Verify chat completions](Getting-Started)
-
-**User Flows**
-- [Onboard to Divyam](Onboard-to-Divyam)
-- [Monitor Agent Performance](Monitor-Agent-Performance)
 
 ## Glossary
 

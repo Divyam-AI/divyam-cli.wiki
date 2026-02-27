@@ -17,6 +17,11 @@ Setting up Divyam using the CLI — covering admin initialization, org and servi
 
 ---
 
+##On Prem Deployment
+
+###Azure
+
+
 ## Initialize Divyam
 
 Post successful installation the following will be created by default:

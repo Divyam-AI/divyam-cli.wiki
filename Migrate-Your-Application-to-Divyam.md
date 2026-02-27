@@ -1,8 +1,8 @@
-# Onboarding Your Application to Divyam
+# Migrate Your Application to Divyam
 
 ## Table of Contents
 
-- [Prerequisites](#prerequisites)
+- [Phase 0 — Service Account Setup](#phase-0-service-account-setup)
 - [Phase 1 — Point Your App at Divyam](#phase-1--point-your-app-at-divyam)
 - [Phase 2 — Add Divyam Request Headers](#phase-2--add-divyam-request-headers)
 
@@ -17,7 +17,17 @@ Migration has three phases:
 
 ---
 
-## Phase 0 — Service Account Setup
+## Prerequisite
+--> point to setup your account
+
+## Add your models
+
+## Add your evals
+
+## add divyam request headers
+
+## Point your app
+
 
 You will need:
 - `DIVYAM_TOKEN` — your service account token

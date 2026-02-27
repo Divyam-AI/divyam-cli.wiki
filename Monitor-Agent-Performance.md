@@ -1,4 +1,4 @@
-# Manage Agent Performance
+# Monitor Agent Performance
 
 ## Table of Contents
 

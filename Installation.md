@@ -82,12 +82,8 @@ source ~/.zshrc
 ```
 
 ## Docker
-### Install
 ```bash
-# Copy the binary to your PATH
-docker create --name divyam-tmp <registry>/divyam-cli:latest
-docker cp divyam-tmp:/usr/local/bin/divyam /usr/local/bin/divyam
-docker rm divyam-tmp
+docker run asia-south1-docker.pkg.dev/prod-benchmarking/divyam-router-docker-as1/divyam-cli:0.0.12
 ```
 
 ## Verify installation

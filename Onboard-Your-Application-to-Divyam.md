@@ -1,0 +1,222 @@
+## Prerequisite
+
+Complete [Setup Your Account](Setup-Your-Account) before proceeding. You will need:
+
+```bash
+export DIVYAM_ENDPOINT=<your endpoint>
+export DIVYAM_SA_ID=<your service account id>
+export DIVYAM_TOKEN=<your service account api key>
+```
+
+---
+
+## Add Your Models
+
+Register every model your application will call with Divyam. Divyam uses these registrations to route and proxy requests to the correct provider.
+
+```bash
+divyam model-info create -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_ADMIN_PASSWD \
+  --org-id $DIVYAM_ORG_ID \
+  --service-account-id $DIVYAM_SA_ID \
+  --provider-name openai \
+  --provider-baseurl <provider url> \
+  --provider-api-key <provider key> \
+  --model-names gpt-4.1,gpt-4.1-mini,gpt-4.1-nano,o4-mini
+```
+
+> The `--provider-api-key` flag can be omitted to be prompted interactively.
+
+> See [Manage Model Info](Manage-Model-Info) for disable/enable and full reference.
+
+---
+
+## Add Your Evals
+
+Evaluations define custom scoring logic that measures the quality of LLM responses. Divyam uses these scores to improve model routing decisions.
+
+Each evaluation is scoped to a granularity level that determines which LLM calls are grouped and passed to your evaluator together:
+
+| Granularity | When to Use | Required Header on LLM Calls |
+|---|---|---|
+| `LLM_REQUEST_RESPONSE` | Each LLM request-response pair is scored individually. Recommended for best quality signals. | _(none)_ |
+| `SESSION_BASED` | All LLM requests within a session (e.g. a chat conversation) are scored together at session end. | `x-session-id` |
+| `TURN_BASED` | All LLM requests triggered by a single agent input are scored together. For agentic flows where one user action causes multiple LLM calls. | `x-eval-request-id` |
+
+**Request-response level**:
+
+```bash
+divyam eval create \
+  -s $DIVYAM_SA_ID \
+  --name "response-quality" \
+  --granularity LLM_REQUEST_RESPONSE \
+  --class-name "com.mycompany.ResponseQualityEvaluator" \
+  --state ACTIVE \
+  -t "$DIVYAM_TOKEN"
+```
+
+**Session level** (requires `x-session-id` on LLM calls):
+
+```bash
+divyam eval create \
+  -s $DIVYAM_SA_ID \
+  --name "session-quality" \
+  --granularity SESSION_BASED \
+  --class-name "com.mycompany.SessionQualityEvaluator" \
+  --state ACTIVE \
+  -t "$DIVYAM_TOKEN"
+```
+
+**Turn level** (requires `x-eval-request-id` on LLM calls):
+
+```bash
+divyam eval create \
+  -s $DIVYAM_SA_ID \
+  --name "agent-turn-quality" \
+  --granularity TURN_BASED \
+  --class-name "com.mycompany.AgentTurnEvaluator" \
+  --state ACTIVE \
+  -t "$DIVYAM_TOKEN"
+```
+
+> At least one evaluation must be designated as primary. See [Monitor Agent Performance](Monitor-Agent-Performance) for how to set an eval as primary and for full management.
+
+---
+
+## Add Divyam Request Headers (optional)
+
+Adding these headers to your LLM requests enables sticky traffic allocation, quality evaluation grouping, and analytics.
+
+> **Note:** If you created a `SESSION_BASED` eval, you **must** pass `x-session-id` on every LLM call in that session. If you created a `TURN_BASED` eval, you **must** pass `x-eval-request-id` on every LLM call in that turn. `LLM_REQUEST_RESPONSE` evals require no additional headers.
+
+### Header Reference
+
+| Header | Purpose |
+|--------|---------|
+| `x-user-id` | A non-PII value that uniquely identifies the end user (e.g. SHA256 hash of your internal user ID). Ensures a user consistently lands in the same traffic bucket across requests. |
+| `x-session-id` | A unique ID for the user's session (e.g. a chat conversation). All requests sharing the same session ID land in the same bucket. Required for `SESSION_BASED` evals. |
+| `x-eval-request-id` | A unique ID for a logical turn or agent invocation — all LLM requests triggered by a single user action. All requests sharing this ID are evaluated together. Required for `TURN_BASED` evals. |
+| `x-divyam-traffic-allocation-override` | Force a specific routing bucket. Pass `"control"` (proxy to requested model, no training data), `"selector_disabled"` (proxy, no model selection), or `"{selector_id}"` (e.g. `"7"`) to route through a specific selector. |
+| `x-flow-id` | A human-readable tag for the logical flow (e.g. `"intent"`, `"recommendations"`). Used for analytics and reporting. |
+| `traceparent` | W3C [Trace Context](https://www.w3.org/TR/trace-context/#traceparent-header) header. Links Divyam request logs to your tracing system. |
+
+### Code Examples
+
+**Python — `openai` SDK**
+
+```python
+extra_headers = {
+    "x-user-id": user_id,           # e.g. hashlib.sha256(b"user-123").hexdigest()
+    "x-session-id": session_id,     # e.g. "sess-abc-456"
+    "x-eval-request-id": turn_id,   # e.g. "turn-789" (for agentic flows)
+}
+
+response = client.chat.completions.create(
+    model=model_name,
+    messages=messages,
+    extra_headers=extra_headers,
+)
+```
+
+**Haystack — `OpenAIChatGenerator`**
+
+```python
+import os
+from haystack.utils import Secret
+from haystack.components.generators.chat import OpenAIChatGenerator
+
+conv_id = "C1234"
+eval_turn_id = "T1234"
+user_id = "U1234"
+
+# Option A — headers fixed at initialization
+llm = OpenAIChatGenerator(
+    api_key=Secret.from_env_var("DIVYAM_API_KEY"),
+    api_base_url=os.environ.get("DIVYAM_OPENAI_BASE_URL"),
+    model="gpt-4o-mini",
+    http_client_kwargs={
+        "headers": {
+            "x-user-id": user_id,
+            "x-session-id": conv_id,
+            "x-eval-request-id": eval_turn_id,
+        }
+    },
+)
+
+# Option B — headers passed per pipeline run
+extra_headers = {
+    "x-user-id": user_id,
+    "x-session-id": conv_id,
+    "x-eval-request-id": eval_turn_id,
+}
+
+results = pipeline.run(
+    {
+        "retriever": {"query": question},
+        "prompt_builder": {"question": question},
+        "llm": {"generation_kwargs": {"extra_headers": extra_headers}},
+    }
+)
+```
+
+Set the required environment variables:
+
+```bash
+export DIVYAM_API_KEY="$DIVYAM_TOKEN"
+export DIVYAM_OPENAI_BASE_URL="https://api.divyam.ai/v1"
+```
+
+**curl**
+
+```bash
+curl https://api.divyam.ai/v1/chat/completions \
+  -H "Authorization: Bearer $DIVYAM_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "x-user-id: $USER_ID" \
+  -H "x-session-id: $SESSION_ID" \
+  -H "x-eval-request-id: $EVAL_REQUEST_ID" \
+  -d '{"model":"gpt-4o","messages":[{"role":"user","content":"Hello"}]}'
+```
+
+---
+
+## Point Your App to Divyam
+
+Divyam is OpenAI-compatible — only two things change in your application:
+
+| What | Before | After |
+|------|--------|-------|
+| API base URL | Your LLM provider's endpoint | `https://api.divyam.ai/v1` |
+| API key / token | Your provider key (`sk-...`, etc.) | `DIVYAM_TOKEN` (service account token) |
+| Model names | Unchanged | Unchanged |
+| Request / response format | OpenAI-compatible JSON | Identical |
+
+Find where your application sets the LLM base URL and API key — typically an environment variable, config file, or SDK initializer — and replace both with the Divyam equivalents.
+
+### Traffic Allocation (Optional)
+
+Divyam applies a default traffic allocation automatically — 10% to `control` and 90% to `selector_disabled`. This routes traffic through Divyam (enabling observability) without activating model selection, giving you a safe rollout window.
+
+No action is needed. To customize the allocation:
+
+```bash
+divyam sa update \
+  --id $DIVYAM_SA_ID \
+  --traffic-allocation-config '{"control": 10.0, "selector_disabled": 90.0}' \
+  -t $DIVYAM_TOKEN
+```
+
+### Verify
+
+```bash
+curl https://api.divyam.ai/v1/chat/completions \
+  -H "Authorization: Bearer $DIVYAM_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gpt-4o",
+    "messages": [{"role": "user", "content": "Hello, Divyam!"}]
+  }'
+```
+
+> Replace `gpt-4o` with a model name you registered via `divyam model-info create`.
+
+A successful response confirms your application is connected to Divyam.
