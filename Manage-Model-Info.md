@@ -20,7 +20,7 @@ export DIVYAM_ADMIN_USER=<your admin username>
 export DIVYAM_ADMIN_PASSWD=<your admin password>
 export DIVYAM_ORG_ID=<your org id>
 export DIVYAM_SA_ID=<your service account id>
-export DIVYAM_TOKEN=<your service account api key>
+export DIVYAM_SA_API_KEY=<your service account api key>
 ```
 
 ---
@@ -46,7 +46,7 @@ divyam model-info create -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_AD
 ## Disable an Existing Model
 
 ```bash
-divyam model-info update --id <model-info-id> --is-selection-enabled false --is-active false -t "$DIVYAM_TOKEN"
+divyam model-info update --id <model-info-id> --is-selection-enabled false --is-active false -t "$DIVYAM_SA_API_KEY"
 ```
 
 ---
@@ -54,7 +54,7 @@ divyam model-info update --id <model-info-id> --is-selection-enabled false --is-
 ## Enable an Existing Model
 
 ```bash
-divyam model-info update --id <model-info-id> --is-selection-enabled true --is-active true -t "$DIVYAM_TOKEN"
+divyam model-info update --id <model-info-id> --is-selection-enabled true --is-active true -t "$DIVYAM_SA_API_KEY"
 ```
 
 > After enabling, [verify the model with chat completions](manage-model-info#verify-chat-completions).

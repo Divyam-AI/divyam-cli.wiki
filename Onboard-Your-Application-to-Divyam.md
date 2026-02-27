@@ -17,7 +17,7 @@ Before proceeding, You will need:
 ```bash
 export DIVYAM_ENDPOINT=<your endpoint>
 export DIVYAM_SA_ID=<your service account id>
-export DIVYAM_TOKEN=<your service account api key>
+export DIVYAM_SA_API_KEY=<your service account api key>
 ```
 
 If you do not have these, Complete [Setup Your Account](Setup-Your-Account)
@@ -65,7 +65,7 @@ divyam eval create \
   --granularity LLM_REQUEST_RESPONSE \
   --class-name "com.mycompany.ResponseQualityEvaluator" \
   --state ACTIVE \
-  -t "$DIVYAM_TOKEN"
+  -t "$DIVYAM_SA_API_KEY"
 ```
 
 **Session level** (requires `x-session-id` on LLM calls):
@@ -77,7 +77,7 @@ divyam eval create \
   --granularity SESSION_BASED \
   --class-name "com.mycompany.SessionQualityEvaluator" \
   --state ACTIVE \
-  -t "$DIVYAM_TOKEN"
+  -t "$DIVYAM_SA_API_KEY"
 ```
 
 **Turn level** (requires `x-eval-request-id` on LLM calls):
@@ -89,7 +89,7 @@ divyam eval create \
   --granularity TURN_BASED \
   --class-name "com.mycompany.AgentTurnEvaluator" \
   --state ACTIVE \
-  -t "$DIVYAM_TOKEN"
+  -t "$DIVYAM_SA_API_KEY"
 ```
 
 > At least one evaluation must be designated as primary. See [Manage Evals](Manage-Evals) for how to set an eval as primary and for full management.
@@ -175,7 +175,7 @@ results = pipeline.run(
 Set the required environment variables:
 
 ```bash
-export DIVYAM_API_KEY="$DIVYAM_TOKEN"
+export DIVYAM_API_KEY="$DIVYAM_SA_API_KEY"
 export DIVYAM_OPENAI_BASE_URL="https://api.divyam.ai/v1"
 ```
 
@@ -183,7 +183,7 @@ export DIVYAM_OPENAI_BASE_URL="https://api.divyam.ai/v1"
 
 ```bash
 curl https://api.divyam.ai/v1/chat/completions \
-  -H "Authorization: Bearer $DIVYAM_TOKEN" \
+  -H "Authorization: Bearer $DIVYAM_SA_API_KEY" \
   -H "Content-Type: application/json" \
   -H "x-user-id: $USER_ID" \
   -H "x-session-id: $SESSION_ID" \
@@ -200,7 +200,7 @@ Divyam is OpenAI-compatible — only two things change in your application:
 | What | Before | After |
 |------|--------|-------|
 | API base URL | Your LLM provider's endpoint | `https://api.divyam.ai/v1` |
-| API key / token | Your provider key (`sk-...`, etc.) | `DIVYAM_TOKEN` (service account token) |
+| API key / token | Your provider key (`sk-...`, etc.) | `DIVYAM_SA_API_KEY` (service account token) |
 | Model names | Unchanged | Unchanged |
 | Request / response format | OpenAI-compatible JSON | Identical |
 
@@ -216,14 +216,14 @@ No action is needed. To customize the allocation:
 divyam sa update \
   --id $DIVYAM_SA_ID \
   --traffic-allocation-config '{"control": 10.0, "selector_disabled": 90.0}' \
-  -t $DIVYAM_TOKEN
+  -t $DIVYAM_SA_API_KEY
 ```
 
 ### Verify
 
 ```bash
 curl https://api.divyam.ai/v1/chat/completions \
-  -H "Authorization: Bearer $DIVYAM_TOKEN" \
+  -H "Authorization: Bearer $DIVYAM_SA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-4o",

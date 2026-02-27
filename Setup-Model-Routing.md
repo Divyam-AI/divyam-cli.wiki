@@ -19,7 +19,7 @@ After completion, Set the following env vars:
 ```bash
 export DIVYAM_ENDPOINT=<your endpoint>
 export DIVYAM_SA_ID=<your service account id>
-export DIVYAM_TOKEN=<your service account api key>
+export DIVYAM_SA_API_KEY=<your service account api key>
 export DIVYAM_ORG_ID=<your org id>
 ```
 - [Register Model Info](Manage-Model-Info) — register at least two models 
@@ -40,7 +40,7 @@ divyam selector create \
 > Note the `id` and export it:
 
 ```bash
-export DIVYAM_SELECTOR=7
+export DIVYAM_SELECTOR=<selector-id>
 ```
 
 > Verify whether the state of your selector is `TRAINED`:
@@ -60,7 +60,7 @@ divyam selector update --id $DIVYAM_SELECTOR --lambda 0.5
 
 Separate lambdas for each mode:
 ```bash
-divyam selector update --id $DIVYAM_SELECTOR --high-quality-lambda 0.8 --cost-savings-lambda 0.3
+divyam selector update --id $DIVYAM_SELECTOR --high-quality-lambda 0.8 --cost-savings-lambda 0.2
 ```
 
 ---
