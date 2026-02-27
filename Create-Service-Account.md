@@ -12,7 +12,7 @@ acme-planner-agent-dev-sa
 
 ```bash
 divyam sa create -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_ADMIN_PASSWD \
-  --org-id $DIVYAM_ORG_ID --name <your sa name>
+  --org-id $DIVYAM_ORG_ID --name=<your sa name>
 ```
 
 Expected output:
