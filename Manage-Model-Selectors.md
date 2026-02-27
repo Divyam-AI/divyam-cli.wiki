@@ -13,11 +13,16 @@
 
 ## Prerequisites
 
-Before managing selectors, complete the following setup:
+- [Setup Your Account](Setup-Your-Account)
+After completion, Set the following env vars:
 
-- [Create an Organization](Create-Org) — export `$DIVYAM_ORG_ID`
-- [Create a Service Account](Create-Service-Account) — export `$DIVYAM_SA_ID` and `$DIVYAM_SA_API_KEY`
-- [Register a Model Provider](Manage-Model-Info) — register at least two models 
+```bash
+export DIVYAM_ENDPOINT=<your endpoint>
+export DIVYAM_SA_ID=<your service account id>
+export DIVYAM_TOKEN=<your service account api key>
+export DIVYAM_ORG_ID=<your org id>
+```
+- [Register Model Info](Manage-Model-Info) — register at least two models 
 
 ---
 
