@@ -1,9 +1,8 @@
 ## Overview
-
-
-This page is for self-hosted admins only. If you are not an admin 
-- contact [hello@divyam.ai](mailto:hello@divyam.ai), if you are using Divyam as a fully managed cloud service
-- contact your instance admin if you are using Divyam as a self-managed (on premise or private cloud)
+      
+This page is only for admins of self-managed divyam deployments. If you are not an admin 
+- contact [hello@divyam.ai](mailto:hello@divyam.ai) when using Divyam as a fully managed cloud deployment
+- contact your instance admin when using Divyam as a self-managed (on premise or private cloud) deployment 
 
 
 **Prerequisite:** The Divyam CLI must be installed on your machine before proceeding. See [Installation](Installation).
