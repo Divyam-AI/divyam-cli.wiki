@@ -1,3 +1,15 @@
+## Table of Contents
+
+- [Overview](#overview)
+- [Self Managed Deployment](#self-managed-deployment)
+- [Initialize Divyam](#initialize-divyam)
+- [Basic Verification](#basic-verification)
+- [Change Admin Password](#change-admin-password)
+- [Create Your Org](#create-your-org)
+- [Create a Service Account](#create-a-service-account)
+
+---
+
 ## Overview
       
 This page is only for admins of self-managed divyam deployments. If you are not an admin 

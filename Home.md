@@ -2,23 +2,32 @@
 
 Divyam CLI is the command line tool to manage and configure Divyam and verify Divyam installations. This CLI lets you configure everything: organizations, users, service accounts, model providers, intelligent model selectors, evaluations, and chat directly from your terminal.
 
-**Concept map:**
+## Concept Map
 ```
 Organization
   └── Service Account ──► Model Info  (connect your AI providers)
                       ──► Selector    (intelligent model routing)
                       ──► Evaluations (custom scoring)
 ```
-**Quickstarts**
+## Quickstarts
 - [Divyam CLI Installation](Installation)
 - [Set Up Your Account](Setup-Your-Account)
 - [Onboard Your Application to Divyam](Onboard-Your-Application-to-Divyam)
 - [Setup Model Routing](Setup-Model-Routing)
 - [Safely Remove A Model](Safely-Remove-a-Model)
 
-**Quicklinks**
+## Quicklinks
+
+### Setting Up
+- [Create Your Org](Setup-Your-Account#create-your-org)
+- [Create a Service Account](Setup-Your-Account#create-a-service-account)
+
+### Models & Routing
 - [Manage Model Info](Manage-Model-Info)
+- [Verify Model with Chat Completions](manage-model-info#verify-chat-completions)
 - [Manage Evals](Manage-Evals)
+
+### Resources
 - [References](References)
 - [Contribute](Contributing)
 

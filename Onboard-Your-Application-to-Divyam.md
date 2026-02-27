@@ -1,3 +1,15 @@
+# Onboard Your Application to Divyam
+
+## Table of Contents
+
+- [Prerequisite](#prerequisite)
+- [Add Your Models](#add-your-models)
+- [Add Your Evals](#add-your-evals)
+- [Add Divyam Request Headers (optional)](#add-divyam-request-headers-optional)
+- [Integrate Your App with Divyam](#integrate-your-app-with-divyam)
+
+---
+
 ## Prerequisite
 
 Before proceeding, You will need:
@@ -181,7 +193,7 @@ curl https://api.divyam.ai/v1/chat/completions \
 
 ---
 
-## Point Your App to Divyam
+## Integrate Your App with Divyam
 
 Divyam is OpenAI-compatible — only two things change in your application:
 

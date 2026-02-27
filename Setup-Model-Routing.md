@@ -37,19 +37,21 @@ divyam selector create \
   -m "openai:gpt-4o,openai:gpt-4o-mini"
 ```
 
-Note the `id` and export it:
+> Note the `id` and export it:
+
 ```bash
 export DIVYAM_SELECTOR=7
 ```
 
-Verify whether the state of your selector is TRAINED:
+> Verify whether the state of your selector is `TRAINED`:
+
 ```bash
 divyam selector ls --org-id $DIVYAM_ORG_ID --api-token $DIVYAM_SA_API_KEY --states TRAINED
 ```
 
 ---
 
-## Update WTP for a Selector
+## Update Willingness-to-Pay lambda for a Selector
 
 Single lambda (sets both high-quality and cost-efficient to the same value):
 ```bash
@@ -71,7 +73,9 @@ divyam selector update --id $DIVYAM_SELECTOR --to-prod
 ---
 
 ## Manage traffic to a selector
-Configure traffic split to the new selector. Lets start by routing 10% with the below command
+
+> Configure traffic split to the new selector. To start, route 10% with:
+
 ```bash
 divyam sa update --id $DIVYAM_SA_ID --traffic-allocation-config '{"control": 10.0, "selector_disabled": 80.0, "'"$DIVYAM_SELECTOR"'": 10.0}' -t $DIVYAM_SA_API_KEY
 ```

@@ -17,9 +17,8 @@ Safely remove a model from your service account without breaking active routing.
 
 Before starting, ensure the following are set up and exported:
 
-- [Create an Organization](Create-Org) — export `$DIVYAM_ORG_ID`
-- [Create a Service Account](Create-Service-Account) — export `$DIVYAM_SA_ID` and `$DIVYAM_SA_API_KEY`
-- [Register a Model Provider](Manage-Model-Info) — at least two models registered
+- **Organization** — a Divyam organization; export its ID as `$DIVYAM_ORG_ID`
+- **Service Account** — a service account under that organization; export its ID as `$DIVYAM_SA_ID` and its API key as `$DIVYAM_SA_API_KEY`
 
 You will also need:
 - `$OLD_SELECTOR` — the ID of the selector currently in production
