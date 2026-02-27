@@ -7,15 +7,17 @@
 - [Setup Model Routing](Setup-Model-Routing)
 - [Safely Remove A Model](Safely-Remove-a-Model)
 
-**Setting Up**
+**Quicklinks**
+
+*Setting Up*
 - [Create Your Org](Setup-Your-Account#create-your-org)
 - [Create a Service Account](Setup-Your-Account#create-a-service-account)
 
-**Models & Routing**
+*Models & Routing*
 - [Manage Model Info](Manage-Model-Info)
 - [Verify Chat Completions](Manage-Model-Info#verify-chat-completions)
 - [Manage Evals](Manage-Evals)
 
-**Resources**
+*Resources*
 - [References](References)
 - [Contribute](Contributing)
