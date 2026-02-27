@@ -92,7 +92,7 @@ divyam eval create \
   -t "$DIVYAM_TOKEN"
 ```
 
-> At least one evaluation must be designated as primary. See [Monitor Agent Performance](Monitor-Agent-Performance) for how to set an eval as primary and for full management.
+> At least one evaluation must be designated as primary. See [Manage Evals](Manage-Evals) for how to set an eval as primary and for full management.
 
 ---
 

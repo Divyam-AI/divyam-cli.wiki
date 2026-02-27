@@ -1,6 +1,6 @@
 ![Divyam Logo](images/divyam-logo.svg)
 
-Divyam CLI is the command line tool to manage and configure Divyam and verify Divyam installations. This CLI lets you configure everything: organizations, users, service accounts, model providers, intelligent model selectors, evaluations, and chat directly from your terminal.
+Divyam is an intelligent LLM routing platform. It sits between your application and your AI providers, dynamically selecting the best model per request based on quality scores, cost, and latency — no code changes needed beyond swapping your API endpoint. This wiki covers the Divyam CLI, used to configure and manage every aspect of the platform from your terminal.
 
 ## Concept Map
 ```

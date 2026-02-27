@@ -1,17 +1,21 @@
 **[Home](Home)**
 
-**Quicklinks**
+**Quickstarts**
 - [Installation](Installation)
+- [Set Up Your Account](Setup-Your-Account)
+- [Onboard Your Application](Onboard-Your-Application-to-Divyam)
+- [Setup Model Routing](Setup-Model-Routing)
+- [Safely Remove A Model](Safely-Remove-a-Model)
+
+**Setting Up**
+- [Create Your Org](Setup-Your-Account#create-your-org)
+- [Create a Service Account](Setup-Your-Account#create-a-service-account)
+
+**Models & Routing**
+- [Manage Model Info](Manage-Model-Info)
+- [Verify Chat Completions](Manage-Model-Info#verify-chat-completions)
+- [Manage Evals](Manage-Evals)
+
+**Resources**
 - [References](References)
 - [Contribute](Contributing)
-
-**Quickstarts**
-- [Create an Organization](Create-Org)
-- [Create a Service Account](Create-Service-Account)
-- [Manage Model Info](Manage-Model-Info)
-- [Manage model selectors](Manage-Model-Selector)
-- [Verify chat completions](Getting-Started)
-
-**User Flows**
-- [Onboard to Divyam](Onboard-to-Divyam)
-- [Monitor Agent Performance](Monitor-Agent-Performance)
