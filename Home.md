@@ -13,7 +13,7 @@ Organization
 - [Divyam CLI Installation](Installation)
 - [Set Up Your Account](Setup-Your-Account)
 - [Onboard Your Application to Divyam](Onboard-Your-Application-to-Divyam)
-- [Manage Model Selectors](Manage-Model-Selectors)
+- [Setup Model Routing](Setup-Model-Routing)
 - [Safely Remove A Model](Safely-Remove-a-Model)
 
 **Quicklinks**
