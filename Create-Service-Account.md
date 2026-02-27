@@ -25,7 +25,7 @@ Expected output:
 └──────────────────┴────────────────┴────────┴────────────────┴──────────────────────┘
 ```
 
-> **IMPORTANT:** Save the API Key (starts with `divyam-v1-`) from the output. Client applications will need this key to access Divyam services.
+> **IMPORTANT:** Save the API Key (starts with `divyam-v1-`) from the output. Client applications will need this key to access Divyam services. Make sure to save this API key.
 
 Export the service account ID and API key for use in further commands:
 
