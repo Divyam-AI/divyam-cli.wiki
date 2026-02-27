@@ -10,11 +10,11 @@ Organization
                       ──► Evaluations (custom scoring)
 ```
 **Quickstarts**
-- [Divyam-CLI-Installation](Installation)
-- [Set-Up-Your-Account](Setup-Your-Account)
-- [Onboard-Your-Application-to-Divyam](Onboard-Your-Application-to-Divyam)
-- [Manage-Model-Selectors](Manage-Model-Selectors)
-- [Safely-Remove-A-Model](Safely-Remove-a-Model)
+- [Divyam CLI Installation](Installation)
+- [Set Up Your Account](Setup-Your-Account)
+- [Onboard Your Application to Divyam](Onboard-Your-Application-to-Divyam)
+- [Manage Model Selectors](Manage-Model-Selectors)
+- [Safely Remove A Model](Safely-Remove-a-Model)
 
 **Quicklinks**
 - [Manage Model Info](Manage-Model-Info)
