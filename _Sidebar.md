@@ -15,9 +15,9 @@
 
 *Models & Routing*
 - [Manage Model Info](Manage-Model-Info)
-- [Verify Model with Chat Completions](Manage-Model-Info#verify-chat-completions)
 - [Manage Evals](Manage-Evals)
 
 *Resources*
+- [Test with Chat Completions](Manage-Model-Info#verify-chat-completions)
 - [References](References)
 - [Contribute](Contributing)
