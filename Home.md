@@ -18,16 +18,16 @@ Organization
 
 ## Quicklinks
 
-### Setting Up
+#### Setting Up
 - [Create Your Org](Setup-Your-Account#create-your-org)
 - [Create a Service Account](Setup-Your-Account#create-a-service-account)
 
-### Models & Routing
+#### Models & Evals
 - [Manage Model Info](Manage-Model-Info)
-- [Verify Model with Chat Completions](manage-model-info#verify-chat-completions)
 - [Manage Evals](Manage-Evals)
 
-### Resources
+#### Resources
+- [Test with Chat Completions](manage-model-info#verify-chat-completions)
 - [References](References)
 - [Contribute](Contributing)
 
