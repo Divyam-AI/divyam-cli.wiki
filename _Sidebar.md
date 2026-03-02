@@ -1,11 +1,12 @@
 **[Home](Home)**
 
 **Quickstarts**
-- [Installation](Installation)
 - [Set Up Your Account](Setup-Your-Account)
+- [Diyvam CLIInstallation](Installation)
 - [Onboard Your Application](Onboard-Your-Application-to-Divyam)
 - [Setup Model Routing](Setup-Model-Routing)
 - [Safely Remove A Model](Safely-Remove-a-Model)
+- [Access your Dashboards](Access-your-Dashboards)
 
 **Quicklinks**
 
@@ -13,11 +14,11 @@
 - [Create Your Org](Setup-Your-Account#create-your-org)
 - [Create a Service Account](Setup-Your-Account#create-a-service-account)
 
-*Models & Routing*
-- [Manage Model Info](Manage-Model-Info)
+*Models & Evals*
+- [Manage your LLM Models](Manage-your-LLM-Models)
 - [Manage Evals](Manage-Evals)
 
 *Resources*
-- [Test with Chat Completions](Manage-Model-Info#verify-chat-completions)
+- [Test with Chat Completions](manage-your-llm-models#verify-chat-completions)
 - [References](References)
-- [Contribute](Contributing)
+- [Contributing to CLI](Contributing-to-CLI)

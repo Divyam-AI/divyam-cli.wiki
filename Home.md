@@ -47,7 +47,7 @@ Divyam is available in two deployment models:
 - [Manage Evals](Manage-Evals)
 
 #### Resources
-- [Test with Chat Completions](manage-model-info#verify-chat-completions)
+- [Test with Chat Completions](manage-your-llm-models#verify-chat-completions)
 - [References](References)
 - [Contributing to CLI](Contributing-to-CLI)
 
