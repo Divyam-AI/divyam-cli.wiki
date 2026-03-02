@@ -25,7 +25,7 @@ Organization
 
 Divyam is available in two deployment models:
 
-- **Self-managed deployment** — you or your team hosts and operates the Divyam infrastructure on-premise or in a private cloud. Divyam can be deployed as a self-managed deployment using the [official deployment guide](https://github.com/Divyam-AI/divyam-deployment/tree/main/azure#divyam-deployment-on-azure). After successful deployment, you can start from [Set Up Your Account](Setup-Your-Account).
+- **Self-managed deployment** — you or your team can host and operate the Divyam infrastructure on-premise or in a private cloud using the [official deployment guide](https://github.com/Divyam-AI/divyam-deployment/tree/main/azure#divyam-deployment-on-azure). After a successful deployment, you can start with [Set Up Your Account](Setup-Your-Account).
 - **Fully managed cloud deployment** — Divyam is hosted and managed for you. Contact [hello@divyam.ai](mailto:hello@divyam.ai) to get access. Once onboarded, you can skip the [Set Up Your Account](Setup-Your-Account) step and start directly from [CLI Installation](Installation).
 
 ## Quickstarts
