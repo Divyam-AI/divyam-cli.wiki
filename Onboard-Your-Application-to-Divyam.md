@@ -28,6 +28,8 @@ If you do not have these, Complete [Setup Your Account](Setup-Your-Account)
 
 Register every model your application will call with Divyam. Divyam uses these registrations to route and proxy requests to the correct provider.
 
+Before the running the below command, you should have file containing model pricing details such as [sample-model-pricing.yaml](https://drive.google.com/file/d/10j4t4Px5-Lwp7b8AiHfTOdmzzJzndwTX/view)
+
 ```bash
 divyam model-info create -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_ADMIN_PASSWD \
   --org-id $DIVYAM_ORG_ID \
@@ -36,6 +38,7 @@ divyam model-info create -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_AD
   --provider-baseurl <provider url> \
   --provider-api-key <provider key> \
   --model-names gpt-4.1,gpt-4.1-mini,gpt-4.1-nano,o4-mini
+  --model-pricing-yaml <path-to-model-pricing-yaml-file>
 ```
 
 > The `--provider-api-key` flag can be omitted to be prompted interactively.
@@ -129,54 +132,6 @@ response = client.chat.completions.create(
     messages=messages,
     extra_headers=extra_headers,
 )
-```
-
-**Haystack — `OpenAIChatGenerator`**
-
-```python
-import os
-from haystack.utils import Secret
-from haystack.components.generators.chat import OpenAIChatGenerator
-
-conv_id = "C1234"
-eval_turn_id = "T1234"
-user_id = "U1234"
-
-# Option A — headers fixed at initialization
-llm = OpenAIChatGenerator(
-    api_key=Secret.from_env_var("DIVYAM_API_KEY"),
-    api_base_url=os.environ.get("DIVYAM_OPENAI_BASE_URL"),
-    model="gpt-4o-mini",
-    http_client_kwargs={
-        "headers": {
-            "x-user-id": user_id,
-            "x-session-id": conv_id,
-            "x-eval-request-id": eval_turn_id,
-        }
-    },
-)
-
-# Option B — headers passed per pipeline run
-extra_headers = {
-    "x-user-id": user_id,
-    "x-session-id": conv_id,
-    "x-eval-request-id": eval_turn_id,
-}
-
-results = pipeline.run(
-    {
-        "retriever": {"query": question},
-        "prompt_builder": {"question": question},
-        "llm": {"generation_kwargs": {"extra_headers": extra_headers}},
-    }
-)
-```
-
-Set the required environment variables:
-
-```bash
-export DIVYAM_API_KEY="$DIVYAM_SA_API_KEY"
-export DIVYAM_OPENAI_BASE_URL="https://api.divyam.ai/v1"
 ```
 
 **curl**

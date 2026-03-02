@@ -1,4 +1,4 @@
-# Manage Model Info
+# Manage your LLM Models
 
 ## Table of Contents
 
@@ -27,6 +27,8 @@ export DIVYAM_SA_API_KEY=<your service account api key>
 
 ## Register a New Model
 
+Before the running the below command, you should have file containing model pricing details such as [sample-model-pricing.yaml](https://drive.google.com/file/d/10j4t4Px5-Lwp7b8AiHfTOdmzzJzndwTX/view)
+
 ```bash
 divyam model-info create -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_ADMIN_PASSWD \
   --org-id $DIVYAM_ORG_ID \
@@ -35,6 +37,7 @@ divyam model-info create -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_AD
   --provider-baseurl <provider url> \
   --provider-api-key <provider key> \
   --model-names gpt-4.1,gpt-4.1-mini,gpt-4.1-nano,o4-mini
+  --model-pricing-yaml <path-to-model-pricing-yaml-file>
 ```
 
 > The `--provider-api-key` flag can also be omitted to be prompted for the key interactively.

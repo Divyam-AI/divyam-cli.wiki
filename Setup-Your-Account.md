@@ -25,13 +25,13 @@ This page is only for admins of self-managed divyam deployments. If you are not 
 > ```bash
 > alias divyam="docker run --rm -it \
 >   --entrypoint /bin/bash \
->   asia-south1-docker.pkg.dev/prod-benchmarking/divyam-router-docker-as1/divyam-cli:0.0.12"
+>   asia-south1-docker.pkg.dev/prod-benchmarking/divyam-router-docker-as1/divyam-cli:latest"
 > ```
 
 > If docker is not available locally, it can be run directly on the cluster as a pod:
 > ```bash
 > alias divyam="kubectl -n router-controller-dev-ns run divyam-cli \
->   --image=asia-south1-docker.pkg.dev/prod-benchmarking/divyam-router-docker-as1/divyam-cli:0.0.11 \
+>   --image=asia-south1-docker.pkg.dev/prod-benchmarking/divyam-router-docker-as1/divyam-cli:latest \
 >   --restart=Never --rm -it --"
 > ```
 > Add this alias to your shell profile (e.g. `~/.bashrc` or `~/.zshrc`) and then use the `divyam` command as normal throughout this guide.

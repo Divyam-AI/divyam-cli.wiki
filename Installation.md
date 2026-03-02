@@ -2,9 +2,9 @@
 
 ## Table of Contents
 
+- [Docker](#docker)
 - [macOS](#macos)
 - [Linux](#linux)
-- [Docker](#docker)
 - [Autocomplete](#autocomplete)
 - [Verify Installation](#verify-installation)
 
@@ -19,6 +19,15 @@ This is a native application currently available for:
 Download the appropriate artifact for the [latest release](https://github.com/Divyam-AI/divyam-cli/releases/latest) based on:
 - your OS
 - the CPU architecture (arm64, amd64). The Apple Silicon laptops use arm64 architecture.
+
+---
+
+## Docker
+
+Run the CLI directly from the Docker image without a local installation:
+```bash
+docker run asia-south1-docker.pkg.dev/prod-benchmarking/divyam-router-docker-as1/divyam-cli:latest
+```
 
 ---
 
@@ -58,15 +67,6 @@ Download the `divyam-cli-<version>.x86_64.rpm` or `divyam-cli-<version>.aarch64.
 Install the RPM package:
 ```shell
 sudo rpm -ivh divyam*.rpm
-```
-
----
-
-## Docker
-
-Run the CLI directly from the Docker image without a local installation:
-```bash
-docker run asia-south1-docker.pkg.dev/prod-benchmarking/divyam-router-docker-as1/divyam-cli:0.0.12
 ```
 
 ---

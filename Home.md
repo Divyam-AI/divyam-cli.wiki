@@ -2,37 +2,13 @@
 
 Divyam is an intelligent LLM routing platform. It sits between your application and your AI providers, dynamically selecting the best model per request based on quality scores, cost, and latency — no code changes needed beyond swapping your API endpoint. This wiki covers the Divyam CLI, used to configure and manage every aspect of the platform from your terminal.
 
-## Concept Map
+## Terminology
 ```
 Organization
   └── Service Account ──► Model Info  (connect your AI providers)
                       ──► Selector    (intelligent model routing)
                       ──► Evaluations (custom scoring)
 ```
-## Quickstarts
-- [Divyam CLI Installation](Installation)
-- [Set Up Your Account](Setup-Your-Account)
-- [Onboard Your Application to Divyam](Onboard-Your-Application-to-Divyam)
-- [Setup Model Routing](Setup-Model-Routing)
-- [Safely Remove A Model](Safely-Remove-a-Model)
-
-## Quicklinks
-
-#### Setting Up
-- [Create Your Org](Setup-Your-Account#create-your-org)
-- [Create a Service Account](Setup-Your-Account#create-a-service-account)
-
-#### Models & Evals
-- [Manage Model Info](Manage-Model-Info)
-- [Manage Evals](Manage-Evals)
-
-#### Resources
-- [Test with Chat Completions](manage-model-info#verify-chat-completions)
-- [References](References)
-- [Contribute](Contributing)
-
-## Glossary
-
 | Term | Definition |
 |---|---|
 | **Organization** | Top-level container for all Divyam entities — service accounts, model providers, selectors, and evaluations. |
@@ -43,3 +19,36 @@ Organization
 | **API Key** | Credential (prefixed `divyam-v1-`) used to authenticate requests to the Divyam API. |
 | **WTP Lambda** | Willingness to Pay Lambda — controls the cost vs. quality tradeoff when the selector picks a model. Higher value → quality-focused; lower value → cost-focused. |
 | **Optimization Goal** | Desired outcome for model selection: `HIGH_QUALITY` (maximize response quality) or `COST_EFFICIENT` (minimize cost). Determines which WTP lambda is applied at inference. |
+
+
+## Getting Divyam Services
+
+Divyam is available in two deployment models:
+
+- **Self-managed deployment** — you or your team hosts and operates the Divyam infrastructure on-premise or in a private cloud. Start from [Set Up Your Account](Setup-Your-Account).
+- **Fully managed cloud deployment** — Divyam is hosted and managed for you. Contact [hello@divyam.ai](mailto:hello@divyam.ai) to get access. Once onboarded, you can skip the [Set Up Your Account](Setup-Your-Account) step and start directly from [CLI Installation](Installation).
+
+## Quickstarts
+- [Set Up Your Account](Setup-Your-Account)
+- [Divyam CLI Installation](Installation)
+- [Onboard Your Application to Divyam](Onboard-Your-Application-to-Divyam)
+- [Setup Model Routing](Setup-Model-Routing)
+- [Safely Remove A Model](Safely-Remove-a-Model)
+- [Access your Dashboards](Access-your-Dashboards)
+
+## Quicklinks
+
+#### Setting Up
+- [Create Your Org](Setup-Your-Account#create-your-org)
+- [Create a Service Account](Setup-Your-Account#create-a-service-account)
+
+#### Models & Evals
+- [Manage your LLM Models](Manage-your-LLM-Models)
+- [Manage Evals](Manage-Evals)
+
+#### Resources
+- [Test with Chat Completions](manage-model-info#verify-chat-completions)
+- [References](References)
+- [Contributing to CLI](Contributing-to-CLI)
+
+
