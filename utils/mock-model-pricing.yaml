@@ -1,0 +1,14 @@
+openai:
+  unsloth/Llama-3.1-8B-Instruct:
+    - currency: usd
+      text_input_price: 0.4
+      text_output_price: 1.6
+      per_n_tokens: 1000000
+      effective_start_date: 2025-01-01
+mock_provider:
+  test-gpt-abc:
+    - currency: usd
+      text_input_price: 0.4
+      text_output_price: 1.6
+      per_n_tokens: 1000000
+      effective_start_date: 2025-01-01

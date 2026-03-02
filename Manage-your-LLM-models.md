@@ -27,7 +27,7 @@ export DIVYAM_SA_API_KEY=<your service account api key>
 
 ## Register a New Model
 
-Before the running the below command, you should have file containing model pricing details such as [sample-model-pricing.yaml](https://drive.google.com/file/d/10j4t4Px5-Lwp7b8AiHfTOdmzzJzndwTX/view)
+Before the running the below command, you should have file containing model pricing details such as [mock-model-pricing.yaml](utils/mock-model-pricing.yaml)
 
 ```bash
 divyam model-info create -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_ADMIN_PASSWD \

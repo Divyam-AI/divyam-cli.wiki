@@ -28,7 +28,7 @@ If you do not have these, Complete [Setup Your Account](Setup-Your-Account)
 
 Register every model your application will call with Divyam. Divyam uses these registrations to route and proxy requests to the correct provider.
 
-Before the running the below command, you should have file containing model pricing details such as [sample-model-pricing.yaml](https://drive.google.com/file/d/10j4t4Px5-Lwp7b8AiHfTOdmzzJzndwTX/view)
+Before the running the below command, you should have file containing model pricing details such as [mock-model-pricing.yaml](utils/mock-model-pricing.yaml)
 
 ```bash
 divyam model-info create -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_ADMIN_PASSWD \

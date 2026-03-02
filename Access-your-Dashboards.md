@@ -18,7 +18,7 @@ For **fully managed cloud** deployments, the dashboard home is:
 https://dashboard.divyam.ai/superset/welcome/
 ```
 
-For **self-hosted** deployments, replace the domain with your own: 
+For **self-hosted** deployments, reach out to your instance admin for doman name and replace the domain with your own: 
 ```
 http://<domain-name>/superset/welcome
 ```
@@ -40,6 +40,8 @@ The Training Dashboard provides details about your router training runs.
 | Fully Managed Cloud | https://dashboard.divyam.ai/superset/dashboard/training_dashboard/ |
 | Self-Hosted | `http://<domain-name>/superset/dashboard/training_dashboard/` |
 
+In case of self-hosted deployment, domain name to be provided by instance admin.
+
 ---
 
 ## A/B Dashboard
@@ -57,3 +59,5 @@ The A/B Dashboard provides details about your live traffic performance.
 |---|---|
 | Fully Managed Cloud | https://dashboard.divyam.ai/superset/dashboard/ab_perf_dashboard/ |
 | Self-Hosted | `http://<domain-name>/superset/dashboard/ab_perf_dashboard/` |
+
+In case of self-hosted deployment, domain name to be provided by instance admin.
