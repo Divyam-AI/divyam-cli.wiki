@@ -2,7 +2,7 @@
 
 **Quickstarts**
 - [Set Up Your Account](Setup-Your-Account)
-- [Diyvam CLIInstallation](Installation)
+- [Diyvam CLI Installation](Installation)
 - [Onboard Your Application](Onboard-Your-Application-to-Divyam)
 - [Setup Model Routing](Setup-Model-Routing)
 - [Safely Remove A Model](Safely-Remove-a-Model)
