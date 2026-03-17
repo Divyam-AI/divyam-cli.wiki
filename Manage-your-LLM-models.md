@@ -57,7 +57,7 @@ divyam model-info create \
 
 ## List Registered Models
 
-To view all models registered in your organization, run:
+To view all models registered under your service-account, run:
 
 ```bash
 divyam model-info ls
