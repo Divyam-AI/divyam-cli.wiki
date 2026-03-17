@@ -46,6 +46,7 @@ divyam selector create \
   --name "my-selector" \
   -m "openai:gpt-4o,openai:gpt-4o-mini"
 ```
+Either a config file (-c/--config-file) or an extractor strategy (-x/--extractor-strategy) must be provided with the above command
 
 > Note the `id` and export it:
 
@@ -56,7 +57,7 @@ export DIVYAM_SELECTOR=<selector-id>
 > Verify whether the state of your selector is `TRAINED`:
 
 ```bash
-divyam selector ls --states TRAINED
+divyam selector get --id <model-selector-id>
 ```
 
 ---
