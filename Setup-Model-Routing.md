@@ -19,9 +19,20 @@ After completion, Set the following env vars:
 ```bash
 export DIVYAM_ENDPOINT=<your endpoint>
 export DIVYAM_SA_ID=<your service account id>
-export DIVYAM_SA_API_KEY=<your service account api key>
+export DIVYAM_API_TOKEN=<your service account api token>
 export DIVYAM_ORG_ID=<your org id>
 ```
+
+Once these are set, the corresponding flags can be omitted from all CLI commands below.
+
+> **Tip:** Instead of exporting these values each session, you can save them as a named config:
+> ```bash
+> divyam config set -c <config-name> -e $DIVYAM_ENDPOINT \
+>   -o $DIVYAM_ORG_ID -s $DIVYAM_SA_ID -t $DIVYAM_API_TOKEN
+> divyam config use <config-name>
+> ```
+> See [Manage CLI Configuration](Config) for details. Once activated, the CLI picks up all stored values automatically.
+
 - [Register Model Info](Manage-Model-Info) — register at least two models 
 
 ---
@@ -32,7 +43,6 @@ A selector defines which candidate models to route between for an incoming reque
 
 ```bash
 divyam selector create \
-  -o $DIVYAM_ORG_ID -s $DIVYAM_SA_ID \
   --name "my-selector" \
   -m "openai:gpt-4o,openai:gpt-4o-mini"
 ```
@@ -46,7 +56,7 @@ export DIVYAM_SELECTOR=<selector-id>
 > Verify whether the state of your selector is `TRAINED`:
 
 ```bash
-divyam selector ls --org-id $DIVYAM_ORG_ID --api-token $DIVYAM_SA_API_KEY --states TRAINED
+divyam selector ls --states TRAINED
 ```
 
 ---
@@ -83,7 +93,7 @@ divyam selector update --id $DIVYAM_SELECTOR --to-prod
 > Configure traffic split to the new selector. To start, route 10% with:
 
 ```bash
-divyam sa update --id $DIVYAM_SA_ID --traffic-allocation-config '{"control": 10.0, "selector_disabled": 80.0, "'"$DIVYAM_SELECTOR"'": 10.0}' -t $DIVYAM_SA_API_KEY
+divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabled": 80.0, "'"$DIVYAM_SELECTOR"'": 10.0}'
 ```
 
 ---

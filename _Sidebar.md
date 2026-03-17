@@ -4,6 +4,7 @@
 - [Set Up Your Account](Setup-Your-Account)
 - [Diyvam CLI Installation](Installation)
 - [Onboard Your Application](Onboard-Your-Application-to-Divyam)
+- [Manage CLI Configuration](Config)
 - [Setup Model Routing](Setup-Model-Routing)
 - [Safely Remove A Model](Safely-Remove-a-Model)
 - [Access your Dashboards](Access-your-Dashboards)
@@ -20,5 +21,4 @@
 
 *Resources*
 - [Test with Chat Completions](manage-your-llm-models#verify-chat-completions)
-- [References](References)
 - [Contributing to CLI](Contributing-to-CLI)

@@ -12,15 +12,28 @@
 
 ## Prerequisite
 
-Before proceeding, You will need:
+Before proceeding, export your connection details as environment variables:
 
 ```bash
 export DIVYAM_ENDPOINT=<your endpoint>
+export DIVYAM_USER=<your username>
+export DIVYAM_PASSWORD=<your password>
+export DIVYAM_API_TOKEN=<your service account api token>
+export DIVYAM_ORG_ID=<your org id>
 export DIVYAM_SA_ID=<your service account id>
-export DIVYAM_SA_API_KEY=<your service account api key>
 ```
 
-If you do not have these, Complete [Setup Your Account](Setup-Your-Account)
+Once these are set, the corresponding flags can be omitted from all CLI commands below.
+
+> **Tip:** Instead of exporting these values each session, you can save them as a named config:
+> ```bash
+> divyam config set -c <config-name> -e $DIVYAM_ENDPOINT -u $DIVYAM_USER -p $DIVYAM_PASSWORD \
+>   -o $DIVYAM_ORG_ID -s $DIVYAM_SA_ID -t $DIVYAM_API_TOKEN
+> divyam config use <config-name>
+> ```
+> See [Manage CLI Configuration](Config) for details. Once activated, the CLI picks up all stored values automatically.
+
+If you do not have these values, complete [Setup Your Account](Setup-Your-Account) first.
 
 ---
 
@@ -31,13 +44,11 @@ Register every model your application will call with Divyam. Divyam uses these r
 Before the running the below command, you should have file containing model pricing details such as [mock-model-pricing.yaml](utils/mock-model-pricing.yaml). Add the pricing details of your model and provide the file during model-info creation
 
 ```bash
-divyam model-info create -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_ADMIN_PASSWD \
-  --org-id $DIVYAM_ORG_ID \
-  --service-account-id $DIVYAM_SA_ID \
+divyam model-info create \
   --provider-name openai \
   --provider-baseurl <provider url> \
   --provider-api-key <provider key> \
-  --model-names gpt-4.1,gpt-4.1-mini,gpt-4.1-nano,o4-mini
+  --model-names gpt-4.1,gpt-4.1-mini,gpt-4.1-nano,o4-mini \
   --model-pricing-yaml <path-to-model-pricing-yaml-file>
 ```
 
@@ -63,36 +74,30 @@ Each evaluation is scoped to a granularity level that determines which LLM calls
 
 ```bash
 divyam eval create \
-  -s $DIVYAM_SA_ID \
   --name "response-quality" \
   --granularity LLM_REQUEST_RESPONSE \
   --class-name "com.mycompany.ResponseQualityEvaluator" \
-  --state ACTIVE \
-  -t "$DIVYAM_SA_API_KEY"
+  --state ACTIVE
 ```
 
 **Session level** (requires `x-session-id` on LLM calls):
 
 ```bash
 divyam eval create \
-  -s $DIVYAM_SA_ID \
   --name "session-quality" \
   --granularity SESSION_BASED \
   --class-name "com.mycompany.SessionQualityEvaluator" \
-  --state ACTIVE \
-  -t "$DIVYAM_SA_API_KEY"
+  --state ACTIVE
 ```
 
 **Turn level** (requires `x-eval-request-id` on LLM calls):
 
 ```bash
 divyam eval create \
-  -s $DIVYAM_SA_ID \
   --name "agent-turn-quality" \
   --granularity TURN_BASED \
   --class-name "com.mycompany.AgentTurnEvaluator" \
-  --state ACTIVE \
-  -t "$DIVYAM_SA_API_KEY"
+  --state ACTIVE
 ```
 
 > At least one evaluation must be designated as primary. See [Manage Evals](Manage-Evals) for how to set an eval as primary and for full management.
@@ -138,7 +143,7 @@ response = client.chat.completions.create(
 
 ```bash
 curl https://api.divyam.ai/v1/chat/completions \
-  -H "Authorization: Bearer $DIVYAM_SA_API_KEY" \
+  -H "Authorization: Bearer $DIVYAM_API_TOKEN" \
   -H "Content-Type: application/json" \
   -H "x-user-id: $USER_ID" \
   -H "x-session-id: $SESSION_ID" \
@@ -155,7 +160,7 @@ Divyam is OpenAI-compatible — only two things change in your application:
 | What | Before | After |
 |------|--------|-------|
 | API base URL | Your LLM provider's endpoint | `https://api.divyam.ai/v1` |
-| API key / token | Your provider key (`sk-...`, etc.) | `DIVYAM_SA_API_KEY` (service account token) |
+| API key / token | Your provider key (`sk-...`, etc.) | `DIVYAM_API_TOKEN` (service account token) |
 | Model names | Unchanged | Unchanged |
 | Request / response format | OpenAI-compatible JSON | Identical |
 
@@ -187,16 +192,14 @@ No action is needed. To customize the allocation:
 
 ```bash
 divyam sa update \
-  --id $DIVYAM_SA_ID \
-  --traffic-allocation-config '{"control": 10.0, "selector_disabled": 90.0}' \
-  -t $DIVYAM_SA_API_KEY
+  --traffic-allocation-config '{"control": 10.0, "selector_disabled": 90.0}'
 ```
 
 ### Verify
 
 ```bash
 curl https://api.divyam.ai/v1/chat/completions \
-  -H "Authorization: Bearer $DIVYAM_SA_API_KEY" \
+  -H "Authorization: Bearer $DIVYAM_API_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "gpt-4o",

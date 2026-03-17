@@ -49,7 +49,7 @@ This is a quick way to test/troubleshoot the CLI using Gradle. From the
 `cli` folder with args set to Divyan CLI args, run:
 ```shell
 ../gradlew run args="--help"
-../gradlew run --args="model-info ls -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_ADMIN_PASSWD --org-id $DIVYAM_ORG_ID --service-account-id $DIVYAM_SA_ID"
+../gradlew run --args="model-info ls -e $DIVYAM_ENDPOINT -u $DIVYAM_USER -p $DIVYAM_PASSWORD --org-id $DIVYAM_ORG_ID --service-account-id $DIVYAM_SA_ID"
 ```
 
 ### Build native binary

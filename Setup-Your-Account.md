@@ -56,9 +56,16 @@ Set up environment variables for ease of use in the commands below:
 ```bash
 # E.g. https://divyam.acme.org
 export DIVYAM_ENDPOINT=<your endpoint>
-export DIVYAM_ADMIN_USER=admin@dashboard.divyam.ai
-export DIVYAM_ADMIN_PASSWD="Divyam#2025"
+export DIVYAM_USER=admin@dashboard.divyam.ai
+export DIVYAM_PASSWORD="Divyam#2025"
 ```
+
+> **Tip:** Instead of exporting these values each session, you can save them as a named config:
+> ```bash
+> divyam config set -c <config-name> -e $DIVYAM_ENDPOINT -u $DIVYAM_USER -p $DIVYAM_PASSWORD
+> divyam config use <config-name>
+> ```
+> See [Manage CLI Configuration](Config) for details. Once activated, the CLI picks up all stored values automatically.
 
 ---
 
@@ -67,7 +74,7 @@ export DIVYAM_ADMIN_PASSWD="Divyam#2025"
 Verify that the Divyam API and database are reachable:
 
 ```bash
-divyam org ls -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_ADMIN_PASSWD
+divyam org ls
 ```
 
 Expected output:
@@ -86,14 +93,13 @@ Expected output:
 ## Change Admin Password
 
 ```bash
-divyam user update -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_ADMIN_PASSWD \
-  --email $DIVYAM_ADMIN_USER --user-password
+divyam user update --email $DIVYAM_USER --user-password
 ```
 
 You will be prompted to enter a new password. Then update your environment variable:
 
 ```bash
-export DIVYAM_ADMIN_PASSWD=<new password>
+export DIVYAM_PASSWORD=<new password>
 ```
 
 ---
@@ -103,8 +109,7 @@ export DIVYAM_ADMIN_PASSWD=<new password>
 An organization is the top-level container for all Divyam entities.
 
 ```bash
-divyam org create -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_ADMIN_PASSWD \
-  --name <your org name>
+divyam org create --name <your org name>
 ```
 
 Expected output:
@@ -131,8 +136,7 @@ export DIVYAM_ORG_ID=<id from above>
 A service account is the operational identity your applications use to access the Divyam API. Choose a name that captures the use case and environment, for example `acme-planner-agent-dev-sa`.
 
 ```bash
-divyam sa create -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_ADMIN_PASSWD \
-  --org-id $DIVYAM_ORG_ID --name <your sa name>
+divyam sa create --name <your sa name>
 ```
 
 Expected output:
@@ -147,9 +151,11 @@ Expected output:
 
 > **IMPORTANT:** Save the API Key (starts with `divyam-v1-`) from the output. You will not be able to retrieve it again.
 
-Export the service account ID and API key:
+Export the service account ID and API token:
 
 ```bash
 export DIVYAM_SA_ID=<id from above>
-export DIVYAM_SA_API_KEY=<api key from above>
+export DIVYAM_API_TOKEN=<api key from above>
 ```
+
+> **Tip:** You can save all these values as a named config instead of exporting each session. See [Manage CLI Configuration](Config).

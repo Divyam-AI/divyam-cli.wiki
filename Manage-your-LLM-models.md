@@ -16,12 +16,22 @@ Please ensure you have successfully completed [Set Up Your Account](Setup-Your-A
 
 ```bash
 export DIVYAM_ENDPOINT=<your endpoint>
-export DIVYAM_ADMIN_USER=<your admin username>
-export DIVYAM_ADMIN_PASSWD=<your admin password>
+export DIVYAM_USER=<your username>
+export DIVYAM_PASSWORD=<your password>
+export DIVYAM_API_TOKEN=<your service account api token>
 export DIVYAM_ORG_ID=<your org id>
 export DIVYAM_SA_ID=<your service account id>
-export DIVYAM_SA_API_KEY=<your service account api key>
 ```
+
+Once these are set, the corresponding flags can be omitted from all CLI commands below.
+
+> **Tip:** Instead of exporting these values each session, you can save them as a named config:
+> ```bash
+> divyam config set -c <config-name> -e $DIVYAM_ENDPOINT -u $DIVYAM_USER -p $DIVYAM_PASSWORD \
+>   -o $DIVYAM_ORG_ID -s $DIVYAM_SA_ID -t $DIVYAM_API_TOKEN
+> divyam config use <config-name>
+> ```
+> See [Manage CLI Configuration](Config) for details. Once activated, the CLI picks up all stored values automatically.
 
 ---
 
@@ -30,13 +40,11 @@ export DIVYAM_SA_API_KEY=<your service account api key>
 Before the running the below command, you should have file containing model pricing details such as [mock-model-pricing.yaml](utils/mock-model-pricing.yaml). Add the pricing details of your model and provide the file during model-info creation
 
 ```bash
-divyam model-info create -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_ADMIN_PASSWD \
-  --org-id $DIVYAM_ORG_ID \
-  --service-account-id $DIVYAM_SA_ID \
+divyam model-info create \
   --provider-name openai \
   --provider-baseurl <provider url> \
   --provider-api-key <provider key> \
-  --model-names gpt-4.1,gpt-4.1-mini,gpt-4.1-nano,o4-mini
+  --model-names gpt-4.1,gpt-4.1-mini,gpt-4.1-nano,o4-mini \
   --model-pricing-yaml <path-to-model-pricing-yaml-file>
 ```
 
@@ -49,7 +57,7 @@ divyam model-info create -e $DIVYAM_ENDPOINT -u $DIVYAM_ADMIN_USER -p $DIVYAM_AD
 ## Disable an Existing Model
 
 ```bash
-divyam model-info update --id <model-info-id> --is-selection-enabled false --is-active false -t "$DIVYAM_SA_API_KEY"
+divyam model-info update --id <model-info-id> --is-selection-enabled false --is-active false
 ```
 
 ---
@@ -57,7 +65,7 @@ divyam model-info update --id <model-info-id> --is-selection-enabled false --is-
 ## Enable an Existing Model
 
 ```bash
-divyam model-info update --id <model-info-id> --is-selection-enabled true --is-active true -t "$DIVYAM_SA_API_KEY"
+divyam model-info update --id <model-info-id> --is-selection-enabled true --is-active true
 ```
 
 > After enabling, [verify the model with chat completions](manage-model-info#verify-chat-completions).
@@ -69,7 +77,7 @@ divyam model-info update --id <model-info-id> --is-selection-enabled true --is-a
 Run the sample CLI based chat-bot to ensure Divyam routes the chat completions successfully to the target model:
 
 ```bash
-divyam chat -e $DIVYAM_ENDPOINT -t $DIVYAM_SA_API_KEY --model-name gpt-4.1
+divyam chat --model-name gpt-4.1
 ```
 
 You should see successful responses to your prompts:

@@ -14,6 +14,22 @@
 
 Complete the onboarding steps before managing evaluations. Follow [Onboard Your Application to Divyam](Onboard-Your-Application-to-Divyam).
 
+Before proceeding, export your connection details:
+
+```bash
+export DIVYAM_SA_ID=<your service account id>
+export DIVYAM_API_TOKEN=<your service account api token>
+```
+
+Once these are set, the corresponding flags can be omitted from all CLI commands below.
+
+> **Tip:** Instead of exporting these values each session, you can save them as a named config:
+> ```bash
+> divyam config set -c <config-name> -s $DIVYAM_SA_ID -t $DIVYAM_API_TOKEN
+> divyam config use <config-name>
+> ```
+> See [Manage CLI Configuration](Config) for details. Once activated, the CLI picks up all stored values automatically.
+
 ---
 
 ## How Evaluations Work
@@ -40,37 +56,31 @@ Each evaluation is scoped to a granularity level that controls which LLM calls a
 
 ```bash
 divyam eval create \
-  -s $DIVYAM_SA_ID \
   --name "response-quality" \
   --granularity LLM_REQUEST_RESPONSE \
   --class-name "com.mycompany.ResponseQualityEvaluator" \
-  --state ACTIVE \
-  -t "$DIVYAM_SA_API_KEY"
+  --state ACTIVE
 ```
 
 **Session level** — scores the full conversation at session end (requires `x-session-id` on LLM calls):
 
 ```bash
 divyam eval create \
-  -s $DIVYAM_SA_ID \
   --name "session-quality" \
   --granularity SESSION_BASED \
   --class-name "com.mycompany.SessionQualityEvaluator" \
-  --state ACTIVE \
-  -t "$DIVYAM_SA_API_KEY"
+  --state ACTIVE
 ```
 
 **Turn level** — scores all LLM calls from a single agent input together (requires `x-eval-request-id` on LLM calls):
 
 ```bash
 divyam eval create \
-  -s $DIVYAM_SA_ID \
   --name "agent-turn-quality" \
   --granularity TURN_BASED \
   --class-name "com.mycompany.AgentTurnEvaluator" \
   --class-init-config '{"threshold": 0.8, "metric": "accuracy"}' \
-  --state ACTIVE \
-  -t "$DIVYAM_SA_API_KEY"
+  --state ACTIVE
 ```
 
 ---
@@ -80,13 +90,13 @@ divyam eval create \
 List all evaluations for a service account:
 
 ```bash
-divyam eval ls -s $DIVYAM_SA_ID -t "$DIVYAM_SA_API_KEY"
+divyam eval ls
 ```
 
 Get details of a specific evaluation:
 
 ```bash
-divyam eval get --id <eval-id> -s $DIVYAM_SA_ID -t "$DIVYAM_SA_API_KEY"
+divyam eval get --id <eval-id>
 ```
 
 ---
@@ -96,17 +106,17 @@ divyam eval get --id <eval-id> -s $DIVYAM_SA_ID -t "$DIVYAM_SA_API_KEY"
 **Set as primary** — designate this eval as the primary evaluator:
 
 ```bash
-divyam eval update --id <eval-id> -s $DIVYAM_SA_ID --is-primary true -t "$DIVYAM_SA_API_KEY"
+divyam eval update --id <eval-id> --is-primary true
 ```
 
 **Deactivate:**
 
 ```bash
-divyam eval update --id <eval-id> -s $DIVYAM_SA_ID --state INACTIVE -t "$DIVYAM_SA_API_KEY"
+divyam eval update --id <eval-id> --state INACTIVE
 ```
 
 **Reactivate:**
 
 ```bash
-divyam eval update --id <eval-id> -s $DIVYAM_SA_ID --state ACTIVE -t "$DIVYAM_SA_API_KEY"
+divyam eval update --id <eval-id> --state ACTIVE
 ```

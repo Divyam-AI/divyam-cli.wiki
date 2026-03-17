@@ -46,9 +46,11 @@ Divyam is available in two deployment models:
 - [Manage your LLM Models](Manage-your-LLM-Models)
 - [Manage Evals](Manage-Evals)
 
+#### CLI Configuration
+- [Manage CLI Configs](Config)
+
 #### Resources
 - [Test with Chat Completions](manage-your-llm-models#verify-chat-completions)
-- [References](References)
 - [Contributing to CLI](Contributing-to-CLI)
 
 
