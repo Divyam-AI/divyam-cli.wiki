@@ -161,6 +161,16 @@ Divyam is OpenAI-compatible — only two things change in your application:
 
 Find where your application sets the LLM base URL and API key — typically an environment variable, config file, or SDK initializer — and replace both with the Divyam equivalents.
 
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://api.divyam.ai/v1",
+    api_key="divyam-v1-*****"
+)
+```
+
+
 ### Traffic Allocation (Optional)
 
 Divyam applies a default traffic allocation automatically — 10% to `control` and 90% to `selector_disabled`. This routes traffic through Divyam (enabling observability) without activating model selection, giving you a safe rollout window.
