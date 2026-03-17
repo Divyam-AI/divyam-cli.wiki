@@ -4,6 +4,7 @@
 
 - [Prerequisites](#prerequisites)
 - [Register a New Model](#register-a-new-model)
+- [List Registered Models](#list-registered-models)
 - [Disable an Existing Model](#disable-an-existing-model)
 - [Enable an Existing Model](#enable-an-existing-model)
 - [Verify Chat Completions](#verify-chat-completions)
@@ -51,6 +52,16 @@ divyam model-info create \
 > The `--provider-api-key` flag can also be omitted to be prompted for the key interactively.
 
 > Once registered, [verify the model with chat completions](manage-model-info#verify-chat-completions).
+
+---
+
+## List Registered Models
+
+To view all models registered in your organization, run:
+
+```bash
+divyam model-info ls
+```
 
 ---
 
