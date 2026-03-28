@@ -9,6 +9,7 @@
 - [Change Admin Password](#change-admin-password)
 - [Create Your Org](#create-your-org)
 - [Create a Service Account](#create-a-service-account)
+- [Set Retry, Fallback and Circuit Breaker parameters)
 
 ---
 
@@ -163,3 +164,29 @@ export DIVYAM_API_TOKEN=<api key from above>
 ```
 
 > **Tip:** You can save all these values as a named config instead of exporting each session. See [Manage CLI Configuration](Config).
+
+---
+
+## Set Retry, Fallback and Circuit Breaker parameters
+
+Divyam supports retries, fallbacks and circuit breakers for LLM calls.
+if an LLM call fails, the Divyam router retries the call. If that also fails, and alternate models are specified, then it falls back to those models.
+If calls to a particular model and provider from a service account fails repeatedly, then the circuit breaker for that model and provider for that service account opens for a specific duration. All calls will fail for that duration. The call is tried after that duration, and the circuit breaker closes if the call succeeds.
+The following parameters can be specified to customize this behaviour per service account. These can be set during creation of the service account or later with an update command. Use --help with create and update service account commands for syntax.
+
+    # Retry settings
+    retry_delay_s: [int], default=1, must be greater than 0, Initial time in seconds to wait before retrying
+    retry_delay_multiplier:[int], default=2, must be greater than 0, Multiplier for retry delay on successive retries
+    max_retries: [int], default=5, greater than or equal to 0, Maximum number of tries (includes first attempt)
+    max_request_latency_s: [int], default=0, greater than or equal to 0, Max latency in seconds before timing out. 0 means no timeout.
+
+    # Fallback settings
+    max_fallback_hops: [int], default=2, greater than or equal to 0, Maximum number of fallback hops (includes first attempt)
+
+    # Circuit breaker settings
+    circuit_breaker_request_threshold: [int], default=20, greater than 0, Min requests before checking circuit breaker
+    circuit_breaker_failure_threshold_pct: [int], default=50, greater than or equal to 0, less than or equal to 100, Failure percentage to trigger circuit breaker
+    circuit_breaker_duration_s: [int], default=60, greater than 0, Duration in seconds to keep circuit breaker open
+    circuit_breaker_sliding_window_time_s: [int], default=60, greater than 0, Time window in seconds for circuit breaker, should be a multiple of resolution
+    circuit_breaker_sliding_window_resolution_s: [int], default=3, greater than 0, Bucket size in seconds for circuit breaker
+
