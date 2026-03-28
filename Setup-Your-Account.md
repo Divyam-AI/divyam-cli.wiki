@@ -9,7 +9,7 @@
 - [Change Admin Password](#change-admin-password)
 - [Create Your Org](#create-your-org)
 - [Create a Service Account](#create-a-service-account)
-- [Set Retry, Fallback and Circuit Breaker parameters)
+- [Set Retry, Fallback and Circuit Breaker parameters](#Set Retry, Fallback and Circuit Breaker parameters)
 
 ---
 
