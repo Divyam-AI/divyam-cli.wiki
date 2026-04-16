@@ -63,7 +63,7 @@ export DIVYAM_PASSWORD="Divyam#2025"
 
 > **Tip:** Instead of exporting these values each session, you can save them as a named config:
 > ```bash
-> divyam config set -c <config-name> -e <divyam-endpoint> -u <user> -p <password>
+> divyam config set -c <config-name> -e $DIVYAM_ENDPOINT -u $DIVYAM_USER -p $DIVYAM_PASSWORD
 > divyam config use -c <config-name>
 > ```
 > See [Manage CLI Configuration](Config) for details. Once activated, the CLI picks up all stored values automatically.
