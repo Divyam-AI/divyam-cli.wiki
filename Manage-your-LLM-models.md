@@ -30,7 +30,7 @@ Once these are set, the corresponding flags can be omitted from all CLI commands
 > ```bash
 > divyam config set -c <config-name> -e $DIVYAM_ENDPOINT -u $DIVYAM_USER -p $DIVYAM_PASSWORD \
 >   -o $DIVYAM_ORG_ID -s $DIVYAM_SA_ID -t $DIVYAM_API_TOKEN
-> divyam config use <config-name>
+> divyam config use -c <config-name>
 > ```
 > See [Manage CLI Configuration](Config) for details. Once activated, the CLI picks up all stored values automatically.
 
