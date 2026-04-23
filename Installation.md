@@ -28,6 +28,10 @@ Run the CLI directly from the Docker image without a local installation:
 ```bash
 docker run asia-south1-docker.pkg.dev/prod-benchmarking/divyam-public-docker-as1/divyam-cli:latest
 ```
+or you can get into the container and run the divyam CLI commands
+```
+docker run -it --entrypoint /bin/bash asia-south1-docker.pkg.dev/prod-benchmarking/divyam-public-docker-as1/divyam-cli:latest
+```
 
 ---
 
