@@ -78,6 +78,8 @@ divyam eval create \
   --granularity LLM_REQUEST_RESPONSE \
   --class-name "com.mycompany.ResponseQualityEvaluator" \
   --state ACTIVE
+  --is-primary true
+  --class-init-config '{"judge_model_provider_id":<model-provider-id>}'
 ```
 
 **Session level** (requires `x-session-id` on LLM calls):
@@ -88,6 +90,8 @@ divyam eval create \
   --granularity SESSION_BASED \
   --class-name "com.mycompany.SessionQualityEvaluator" \
   --state ACTIVE
+  --is-primary true
+  --class-init-config '{"judge_model_provider_id":<model-provider-id>}'
 ```
 
 **Turn level** (requires `x-eval-request-id` on LLM calls):
@@ -98,6 +102,8 @@ divyam eval create \
   --granularity TURN_BASED \
   --class-name "com.mycompany.AgentTurnEvaluator" \
   --state ACTIVE
+  --is-primary true
+  --class-init-config '{"judge_model_provider_id":<model-provider-id>}'
 ```
 
 > At least one evaluation must be designated as primary. See [Manage Evals](Manage-Evals) for how to set an eval as primary and for full management.
