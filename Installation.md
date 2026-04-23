@@ -26,7 +26,7 @@ Download the appropriate artifact for the [latest release](https://github.com/Di
 
 Run the CLI directly from the Docker image without a local installation:
 ```bash
-docker run asia-south1-docker.pkg.dev/prod-benchmarking/divyam-router-docker-as1/divyam-cli:latest
+docker run asia-south1-docker.pkg.dev/prod-benchmarking/divyam-public-docker-as1/divyam-cli:latest
 ```
 
 ---
