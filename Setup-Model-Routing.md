@@ -40,6 +40,10 @@ Once these are set, the corresponding flags can be omitted from all CLI commands
 ## Create a Selector
 
 A selector defines which candidate models to route between for an incoming request.
+When using `-c/--config-file`, the file captures the selector training and evaluation setup:
+datasets, stage settings, and model provider metadata used to build routing behavior.
+For a minimal starter example, use
+[`mmlu-pro-selector-config.yaml`](utils/mmlu-pro-selector-config.yaml).
 
 ```bash
 divyam selector create \
@@ -52,7 +56,7 @@ divyam selector create \
 divyam selector create \
   --name "my-selector" \
   -m "openai:gpt-4o,openai:gpt-4o-mini"
-  -c <path/to/file>
+  -c <path/to/config/file>
 ```
 Either a config file (-c/--config-file) or an extractor strategy (-x/--extractor-strategy) must be provided with the above command
 

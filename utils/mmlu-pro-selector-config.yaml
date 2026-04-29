@@ -1,0 +1,95 @@
+evaluator:
+  eval_id: 1
+  name: "mmlupro"
+  eval_class_path: "divyamlibs.evaluator.strategies.mmlu_pro_evaluation_criteria.MMLUProEvaluationCriteria"
+  eval_class_init_config: {}
+  eval_sampling_config: {}
+
+datasets:
+  train_ds:
+    name: mmlu-pro-train-demo
+    reuse_existing: true
+    source_specs:
+      start_date: "2024-01-01T00:00:00"
+      end_date: "2024-01-31T23:59:59"
+  eval_ds:
+    name: mmlu-pro-eval-demo
+    reuse_existing: true
+    source_specs:
+      start_date: "2024-01-01T00:00:00"
+      end_date: "2024-01-31T23:59:59"
+
+stages:
+  enrichment:
+    skip_evaluation: true
+    skip_response_collection: true
+    skip_cost_calculation: true
+    concurrency: 20
+    rate_limit_rps: 20
+    mock_model: false
+    reuse_existing: true
+
+  selector_training:
+    run: true
+    epochs: 2000
+    device: "cpu"
+    model_params: {}
+
+  selector_evaluation:
+    generate_artifacts: true
+    run: true
+    embedder_model: "all-MiniLM-L6-v2"
+    device: "cpu"
+    k: 50
+    extractor_strategy: "mmlupro"
+    candidate_model_ids: [44, 45, 46]
+    base_model_id: 57
+
+model_provider_list:
+  - id: 44
+    provider: "gemini"
+    model: "gemini-1.5-pro-002"
+    api_key: ""
+    endpoint: ""
+    supported_modalities: ["text"]
+    pricing:
+      input: 1.25
+      output: 5.0
+    currency: "USD"
+    per_n_tokens: 1000000
+
+  - id: 45
+    provider: "gemini"
+    model: "gemini-2.0-flash-exp"
+    api_key: ""
+    endpoint: ""
+    supported_modalities: ["text"]
+    pricing:
+      input: 0.10
+      output: 0.40
+    currency: "USD"
+    per_n_tokens: 1000000
+
+  - id: 46
+    provider: "openai"
+    model: "gpt-4.1-mini"
+    api_key: ""
+    endpoint: ""
+    supported_modalities: ["text"]
+    pricing:
+      input: 0.4
+      output: 1.6
+    currency: "USD"
+    per_n_tokens: 1000000
+
+  - id: 57
+    provider: "azure_openai"
+    model: "model-router-2"
+    api_key: ""
+    endpoint: "https://dummy.azure.openai.endpoint/models"
+    supported_modalities: ["text"]
+    pricing:
+      input: 0.0
+      output: 0.0
+    currency: "USD"
+    per_n_tokens: 1000000
