@@ -45,6 +45,14 @@ A selector defines which candidate models to route between for an incoming reque
 divyam selector create \
   --name "my-selector" \
   -m "openai:gpt-4o,openai:gpt-4o-mini"
+  -x message_history
+```
+
+```bash
+divyam selector create \
+  --name "my-selector" \
+  -m "openai:gpt-4o,openai:gpt-4o-mini"
+  -c <path/to/file>
 ```
 Either a config file (-c/--config-file) or an extractor strategy (-x/--extractor-strategy) must be provided with the above command
 
