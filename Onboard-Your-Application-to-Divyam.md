@@ -46,7 +46,7 @@ Before the running the below command, you should have file containing model pric
 ```bash
 divyam model-info create \
   --provider-name openai \
-  --provider-baseurl <provider url> \
+  --provider-base-url <provider url> \
   --provider-api-key <provider key> \
   --model-names gpt-4.1,gpt-4.1-mini,gpt-4.1-nano,o4-mini \
   --model-pricing-yaml <path-to-model-pricing-yaml-file>
