@@ -54,7 +54,7 @@ divyam model-info create \
 
 > The `--provider-api-key` flag can be omitted to be prompted interactively.
 
-> **Google Gemini:** See [Gemini model info (`model-info create`)](https://github.com/Divyam-AI/divyam-cli/blob/main/docs/gemini-model-info.md) for AI Studio, Vertex SA key, Vertex ADC, and impersonation (WIF) examples. API field reference and GCP commands: [divyam_router_controller — Gemini model provider config](https://github.com/Divyam-AI/divyam_router_controller/blob/main/docs/gemini_model_provider_config.md).
+> **Google Gemini:** See [Gemini model info (`model-info create`)](https://github.com/Divyam-AI/divyam-cli/blob/main/docs/gemini-model-info.md) for AI Studio, Vertex SA key, Vertex ADC, and impersonation (WIF) examples.
 
 > See [Manage your LLM Models](Manage-your-LLM-models) for disable/enable and full reference.
 
