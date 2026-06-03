@@ -54,7 +54,11 @@ divyam model-info create \
 
 > The `--provider-api-key` flag can be omitted to be prompted interactively.
 
-> See [Manage Model Info](Manage-Model-Info) for disable/enable and full reference.
+> **Fine-tuned models:** Use `<fine-tuned-name>:<base-model-name>` in `--model-names` to associate a fine-tuned model with its base model (model names must not contain colons).
+> Example: `--model-names <fine-tuned-model-name>:<base-model-name>`
+> You can also set or change the base model later: `divyam model-info update --id <model-info-id> --base-model-name <base-model-name>`
+
+> See [Manage your LLM Models](Manage-your-LLM-models) for disable/enable and full reference.
 
 ---
 

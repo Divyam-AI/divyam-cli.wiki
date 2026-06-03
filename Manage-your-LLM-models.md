@@ -4,6 +4,7 @@
 
 - [Prerequisites](#prerequisites)
 - [Register a New Model](#register-a-new-model)
+- [Register a Fine-tuned Model](#fine-tuned-models)
 - [List Registered Models](#list-registered-models)
 - [Disable an Existing Model](#disable-an-existing-model)
 - [Enable an Existing Model](#enable-an-existing-model)
@@ -51,7 +52,36 @@ divyam model-info create \
 
 > The `--provider-api-key` flag can also be omitted to be prompted for the key interactively.
 
-> Once registered, [verify the model with chat completions](manage-model-info#verify-chat-completions).
+> Once registered, [verify the model with chat completions](#verify-chat-completions).
+
+---
+
+## Fine-tuned Models
+
+To associate a fine-tuned model with its base model at registration time,
+use `<fine-tuned-name>:<base-model-name>` in `--model-names`
+(model names must not contain colons):
+
+```bash
+divyam model-info create \
+  --provider-name <provider> \
+  --provider-base-url <provider url> \
+  --provider-api-key <provider key> \
+  --model-names <fine-tuned-model-name>:<base-model-name> \
+  --model-pricing-yaml <path-to-model-pricing-yaml-file>
+```
+
+To set or update the base model on an already-registered model:
+
+```bash
+divyam model-info update --id <model-info-id> --base-model-name <base-model-name>
+```
+
+To remove the base model association:
+
+```bash
+divyam model-info update --id <model-info-id> --unset-base-model-name
+```
 
 ---
 
@@ -88,7 +118,7 @@ divyam model-info update --id <model-info-id> --is-selection-enabled true --is-a
 Run the sample CLI based chat-bot to ensure Divyam routes the chat completions successfully to the target model:
 
 ```bash
-divyam chat --model-name gpt-4.1
+divyam chat --model-name <your-model-name>
 ```
 
 You should see successful responses to your prompts:
@@ -118,3 +148,19 @@ Divyam: As an AI, I don't have a birthday like humans do. I was created by OpenA
 development has gone through many versions and updates over time, rather than a single
 birthdate. But thanks for asking! If you have a birthday coming up, I'd love to hear about it.
 ```
+
+### Test with a production payload
+
+Test the onboarded model with a production-representative payload:
+
+```bash
+curl $DIVYAM_ENDPOINT/v1/chat/completions \
+  -H "Authorization: Bearer $DIVYAM_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "<your-model-name>",
+    "messages": <your-production-messages>
+  }'
+```
+
+> Replace `<your-production-messages>` with the actual messages array from your production payload.
