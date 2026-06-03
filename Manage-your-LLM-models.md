@@ -58,6 +58,8 @@ divyam model-info create \
 
 ## Fine-tuned Models
 
+Divyam maintains a catalog of known model names to determine the API request/response format schema for each model. Fine-tuned model IDs are not in this catalog, so without a base model, Divyam cannot resolve the correct format schema for the fine-tuned model. Setting a base model tells Divyam to use the base model's catalog entry for format resolution instead.
+
 To associate a fine-tuned model with its base model at registration time,
 use `<fine-tuned-name>:<base-model-name>` in `--model-names`
 (model names must not contain colons):
