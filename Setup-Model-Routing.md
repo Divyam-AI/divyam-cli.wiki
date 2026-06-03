@@ -39,7 +39,7 @@ Once these are set, the corresponding flags can be omitted from all CLI commands
 
 ## Create a Selector
 
-A selector defines which candidate models to route between for an incoming request. Either a config file (-c/--config-file) or an extractor strategy (-x/--extractor-strategy) must be provided with the above command.
+A selector defines which candidate models to route between for an incoming request. Either a config file (-c/--config-file) or an extractor strategy (-x/--extractor-strategy) must be provided with the selector create command.
 
 ```bash
 divyam selector create \

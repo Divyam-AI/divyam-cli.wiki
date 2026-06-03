@@ -46,7 +46,7 @@ Before the running the below command, you should have file containing model pric
 ```bash
 divyam model-info create \
   --provider-name openai \
-  --provider-baseurl <provider url> \
+  --provider-base-url <provider url> \
   --provider-api-key <provider key> \
   --model-names gpt-4.1,gpt-4.1-mini,gpt-4.1-nano,o4-mini \
   --model-pricing-yaml <path-to-model-pricing-yaml-file>
@@ -57,6 +57,8 @@ divyam model-info create \
 > **Fine-tuned models:** Use `<fine-tuned-name>:<base-model-name>` in `--model-names` to associate a fine-tuned model with its base model (model names must not contain colons).
 > Example: `--model-names <fine-tuned-model-name>:<base-model-name>`
 > You can also set or change the base model later: `divyam model-info update --id <model-info-id> --base-model-name <base-model-name>`
+
+> **Google Gemini:** See [Gemini model info (`model-info create`)](https://github.com/Divyam-AI/divyam-cli/blob/main/docs/gemini-model-info.md) for AI Studio, Vertex SA key, Vertex ADC, and impersonation (WIF) examples.
 
 > See [Manage your LLM Models](Manage-your-LLM-models) for disable/enable and full reference.
 
