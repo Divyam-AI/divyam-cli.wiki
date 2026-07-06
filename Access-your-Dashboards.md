@@ -37,8 +37,8 @@ The Training Dashboard provides details about your router training runs.
 
 | Deployment | URL |
 |---|---|
-| Fully Managed Cloud | https://dashboard.divyam.ai/superset/dashboard/training_dashboard/ |
-| Self-Hosted | `http://<domain-name>/superset/dashboard/training_dashboard/` |
+| Fully Managed Cloud | https://dashboard.divyam.ai/superset/dashboard/training-dashboard/ |
+| Self-Hosted | `http://<domain-name>/superset/dashboard/training-dashboard/` |
 
 In case of self-hosted deployment, domain name to be provided by instance admin.
 
@@ -57,7 +57,7 @@ The A/B Dashboard provides details about your live traffic performance.
 
 | Deployment | URL |
 |---|---|
-| Fully Managed Cloud | https://dashboard.divyam.ai/superset/dashboard/ab_perf_dashboard/ |
-| Self-Hosted | `http://<domain-name>/superset/dashboard/ab_perf_dashboard/` |
+| Fully Managed Cloud | https://dashboard.divyam.ai/superset/dashboard/ab_perf_dashboard_client_side/ |
+| Self-Hosted | `http://<domain-name>/superset/dashboard/ab_perf_dashboard_client_side/` |
 
 In case of self-hosted deployment, domain name to be provided by instance admin.
