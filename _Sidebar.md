@@ -1,5 +1,8 @@
 **[Home](Home)**
 
+**Guides**
+- [Router + Evalm8 Integration](Router-and-Evalm8-Integration)
+
 **Quickstarts**
 - [Set Up Your Account](Setup-Your-Account)
 - [Diyvam CLI Installation](Installation)
