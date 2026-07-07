@@ -1,6 +1,6 @@
 ![Divyam Logo](images/divyam-logo.svg)
 
-Divyam is an intelligent LLM routing platform. It sits between your application and your AI providers, dynamically selecting the best model per request based on quality scores, cost, and latency — no code changes needed beyond swapping your API endpoint. This wiki covers the Divyam CLI, used to configure and manage every aspect of the platform from your terminal.
+Divyam is an intelligent LLM routing platform. It sits between your application and your AI providers, dynamically selecting the best model per request based on quality scores, cost, and latency, with no code changes needed beyond swapping your API endpoint. This wiki covers the Divyam CLI, used to configure and manage every aspect of the platform from your terminal.
 
 ## Terminology
 ```
@@ -11,13 +11,13 @@ Organization
 ```
 | Term | Definition |
 |---|---|
-| **Organization** | Top-level container for all Divyam entities — service accounts, model providers, selectors, and evaluations. |
+| **Organization** | Top-level container for all Divyam entities, service accounts, model providers, selectors, and evaluations. |
 | **Service Account** | Operational identity your app uses to access Divyam. Holds model info, selectors, and its own API key. |
 | **Model Info** | Configuration that registers an AI provider (e.g., OpenAI, Anthropic) and its models under a service account. |
 | **Selector** | Intelligent routing rule that automatically picks the best-performing model based on evaluation signals. |
-| **Evaluation** | Custom scoring logic that measures LLM response quality; drives selector routing decisions. |
+| **Evaluation** | Custom scoring logic that measures LLM response quality, which drives selector routing decisions. |
 | **API Key** | Credential (prefixed `divyam-v1-`) used to authenticate requests to the Divyam API. |
-| **WTP Lambda** | Willingness to Pay Lambda — controls the cost vs. quality tradeoff when the selector picks a model. Higher value → quality-focused; lower value → cost-focused. |
+| **WTP Lambda** | Willingness to Pay Lambda that controls the cost vs. quality tradeoff when the selector picks a model. Higher value → quality-focused, lower value → cost-focused. |
 | **Optimization Goal** | Desired outcome for model selection: `HIGH_QUALITY` (maximize response quality) or `COST_EFFICIENT` (minimize cost). Determines which WTP lambda is applied at inference. |
 
 
@@ -25,10 +25,16 @@ Organization
 
 Divyam is available in two deployment models:
 
-- **Self-managed deployment** — you or your team can host and operate the Divyam infrastructure on-premise or in a private cloud using the [official deployment guide](https://github.com/Divyam-AI/divyam-deployment/tree/main). After a successful deployment, you can start with [Set Up Your Account](Setup-Your-Account).
-- **Fully managed cloud deployment** — Divyam is hosted and managed for you. Contact [hello@divyam.ai](mailto:hello@divyam.ai) to get access. 
+- **Self-managed deployment**: you or your team can host and operate the Divyam infrastructure on-premise or in a private cloud using the [official deployment guide](https://github.com/Divyam-AI/divyam-deployment/tree/main). After a successful deployment, you can start with [Set Up Your Account](Setup-Your-Account).
+- **Fully managed cloud deployment**: Divyam is hosted and managed for you. Contact [hello@divyam.ai](mailto:hello@divyam.ai) to get access. 
 
 Once onboarded, you can start directly from [CLI Installation](Installation).
+
+## Guides
+
+End-to-end walkthrough that ties the pieces together.
+
+- [Router + Evalm8 Integration](Router-and-Evalm8-Integration): onboard, build an eval in Evalm8, register it on the router, and route on quality.
 
 ## Quickstarts
 - [Set Up Your Account](Setup-Your-Account)
