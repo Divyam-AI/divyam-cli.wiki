@@ -1,6 +1,7 @@
 **[Home](Home)**
 
 **Guides**
+- [How Router and Evalm8 Work Together](How-Router-and-Evalm8-Work-Together)
 - [Router + Evalm8 Integration](Router-and-Evalm8-Integration)
 
 **Quickstarts**

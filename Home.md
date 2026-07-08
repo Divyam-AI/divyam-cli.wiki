@@ -32,8 +32,9 @@ Once onboarded, you can start directly from [CLI Installation](Installation).
 
 ## Guides
 
-End-to-end walkthrough that ties the pieces together.
+Understand the platform, then walk through it end to end.
 
+- [How Router and Evalm8 Work Together](How-Router-and-Evalm8-Work-Together): the closed loop, in one diagram.
 - [Router + Evalm8 Integration](Router-and-Evalm8-Integration): onboard, build an eval in Evalm8, register it on the router, and route on quality.
 
 ## Quickstarts

@@ -67,6 +67,8 @@ divyam model-info create --provider-name openai \
   --model-names gpt-4o,gpt-4o-mini
 ```
 
+Test a model you just added by chatting to it through the router, passing the model name as an argument: `divyam chat --model-name openai:gpt-4o`.
+
 Point your app at the router (OpenAI SDK):
 
 ```python
@@ -91,9 +93,6 @@ divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabl
 | `x-session-id` | required for `SESSION_BASED` evals |
 | `x-eval-request-id` | required for `TURN_BASED` evals (agentic flows) |
 | `x-flow-id` | tag traffic for analytics |
-
-**Tip:** test any model through the router without touching your app: `divyam chat --model-name openai:gpt-4o`.
-
 ---
 
 ## Step 2: Build an eval in Evalm8
