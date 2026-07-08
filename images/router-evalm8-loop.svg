@@ -68,8 +68,7 @@
       <animate attributeName="y" values="186;240;294;186" keyTimes="0;0.34;0.67;1" dur="4.2s" repeatCount="indefinite"/>
     </rect>
   </g>
-  <line x1="434" y1="212" x2="450" y2="212" stroke="#4f1587" stroke-width="2" marker-end="url(#aP)"/>
-  <text x="443" y="205" text-anchor="middle" class="faint" font-size="9">routes</text>
+  <line x1="434" y1="209" x2="450" y2="209" stroke="#4f1587" stroke-width="2" marker-end="url(#aP)"/>
   <g class="enter d4">
     <rect x="452" y="354" width="186" height="58" rx="12" fill="#5a1a9e"/>
     <text x="545" y="384" text-anchor="middle" class="white" font-size="14" font-weight="800">Selector</text>
