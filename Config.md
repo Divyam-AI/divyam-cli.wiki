@@ -41,7 +41,6 @@ divyam config set \
 | `-u` | `DIVYAM_USER` | Username |
 | `-p` | `DIVYAM_PASSWORD` | Password |
 
-You can omit any flag whose value is already set as an environment variable.
 
 ---
 
