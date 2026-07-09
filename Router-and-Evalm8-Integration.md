@@ -45,7 +45,7 @@ These are two different keys. Do not swap them.
 
 How you get these depends on your deployment.
 
-- **Managed Divyam** (Divyam-hosted at `https://api.divyam.ai`): create them yourself. Save the printed API key, it is shown only once.
+- **Managed Divyam** (Divyam-hosted at `https://api.divyam.ai`): create them yourself. Save the printed API key, it is shown only once. Export  DIVYAM_ORG_ID and DIVYAM_API_TOKEN only if you're going to work with one org and/ore service account. Otherwise follow the steps in [Configure the CLI](#configure-the-cli).
 
   ```bash
   divyam org create --name "Acme"
