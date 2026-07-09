@@ -50,7 +50,7 @@ You can omit any flag whose value is already set as an environment variable.
 Make a config the active one. Once activated, its values are automatically applied to all subsequent commands — you no longer need to pass connection flags explicitly.
 
 ```bash
-divyam config use <config-name>
+divyam config use -c <config-name>
 ```
 
 ---
@@ -66,7 +66,7 @@ divyam config current
 Inspect the stored values for a specific config:
 
 ```bash
-divyam config get <config-name>
+divyam config get -c <config-name>
 ```
 
 ---
@@ -106,7 +106,7 @@ divyam config ls
 Remove a config permanently:
 
 ```bash
-divyam config delete <config-name>
+divyam config delete -c <config-name>
 ```
 
 > **Note:** You cannot delete the currently active config. Switch to a different config first with `divyam config use <other-config-name>`, then delete the one you want to remove.
