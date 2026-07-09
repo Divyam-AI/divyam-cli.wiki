@@ -41,7 +41,7 @@ These are two different keys. Do not swap them.
 
 ### On-prem Divyam
 
-Your organization, user accounts, service accounts, and credentials will be set up by the Divyam team and provided to you.
+Divyam will provide the deployment to your team.
 
 ### Managed Divyam deployment
 
