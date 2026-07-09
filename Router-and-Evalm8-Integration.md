@@ -82,12 +82,14 @@ divyam config use -c <service-account-name>
 
 Register a provider and the model(s) you run today.
 
+```bash
+
 # model-provider-name: the name of the model provider, such as openai
 # model-provider-base-url: the base URL for the model provider, such as https://api.openai.com/v1
 # your-openai-key: your key for the open ai provider
 # model-names: model names such as gpt-4o,gpt-4o-mini
 
-```bash
+
 divyam model-info create --provider-name <model-provider-name> \
   --provider-base-url <model-provider-base-url> \
   --provider-api-key <your-openai-key> \
