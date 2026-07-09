@@ -39,11 +39,11 @@ These are two different keys. Do not swap them.
 
 ## Step 1: Onboard and route (drop-in)
 
-### Hosted Divyam
+### On-prem Divyam
 
 Your organization, user accounts, service accounts, and credentials will be set up by the Divyam team and provided to you.
 
-### On-prem Divyam deployment
+### Managed Divyam deployment
 
 > Wiki: [Setup Your Account](Setup-Your-Account) · [Config](Config) · [Manage your LLM models](Manage-your-LLM-models) · [Onboard Your Application](Onboard-Your-Application-to-Divyam)
 
