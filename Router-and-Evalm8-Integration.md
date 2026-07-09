@@ -66,15 +66,15 @@ How you get these depends on your deployment. Once the org and service accounts 
 Save a reusable config profile and activate it. This step is the same for both deployments. Only the endpoint differs: use `https://api.divyam.ai` for managed, or your internal router host for on-prem.
 
 ```bash
-# SERVICE_ACCOUNT_NAME: the name of the service account set up for you, acme-prod for example
-# ENDPOINT: https://api.divyam.ai (managed) or your internal router host (on-prem)
-# DIVYAM_ORGID: the org id set up for you, Acme for example
-# SERVICE_ACCOUNT_ID: the ID of the service account set up for you
+# service-account-name: the name of the service account set up for you, acme-prod for example
+# endpoint: https://api.divyam.ai (managed) or your internal router host (on-prem)
+# divyam-org-id: the org id set up for you, Acme for example
+# service-account-id: the ID of the service account set up for you
 # DIVYAM_API_KEY: the Divyam API ID set up for you
 
-divyam config set -c <SERVICE_ACCOUNT_NAME> -e <ENDPOINT> \
-  -o <DIVYAM_ORG_ID< -s <SERVICE_ACCOUNT_ID> -t <DIVYAM_API_KEY>
-divyam config use -c <SERVICE_ACCOUNT_NAME>
+divyam config set -c <service-account-name> -e <endpoint> \
+  -o <divyam-org-id> -s <service-account-id> -t <divyam-api-key>
+divyam config use -c <service-account-name>
 ```
 
 
