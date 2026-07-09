@@ -39,28 +39,45 @@ These are two different keys. Do not swap them.
 
 ## Step 1: Onboard and route (drop-in)
 
-### On-prem Divyam
-
-Divyam will provide the deployment to your team.
-
-### Managed Divyam deployment
-
 > Wiki: [Setup Your Account](Setup-Your-Account) · [Config](Config) · [Manage your LLM models](Manage-your-LLM-models) · [Onboard Your Application](Onboard-Your-Application-to-Divyam)
 
+### Get your org and service account
+
+How you get these depends on your deployment.
+
+- **Managed Divyam** (Divyam-hosted at `https://api.divyam.ai`): create them yourself. Save the printed API key, it is shown only once.
+
+  ```bash
+  divyam org create --name "Acme"
+  export DIVYAM_ORG_ID=<org-id-from-output>
+
+  divyam sa create --name "acme-prod"
+  export DIVYAM_API_TOKEN=divyam-v1-********        # from output
+  ```
+- **On-prem Divyam** (deployed in your environment): Divyam provides the deployment to your team. Your install administrators give you the org id, service account id, and API token. Export them the same way:
+
+  ```bash
+  export DIVYAM_ORG_ID=<org-id>
+  export DIVYAM_API_TOKEN=divyam-v1-********
+  ```
+
+### Configure the CLI
+
+Save a reusable config profile and activate it. This step is the same for both deployments. Only the endpoint differs: use `https://api.divyam.ai` for managed, or your internal router host for on-prem.
+
 ```bash
-# a. Create your org and a service account. Save the printed API key, it is shown only once.
-divyam org create --name "Acme"
-export DIVYAM_ORG_ID=<org-id-from-output>
-
-divyam sa create --name "acme-prod"
-export DIVYAM_API_TOKEN=divyam-v1-********        # from output
-
-# b. Save a reusable CLI config and activate it.
-divyam config set -c acme-prod -e https://api.divyam.ai \
+# ENDPOINT: https://api.divyam.ai (managed) or your internal router host (on-prem)
+divyam config set -c acme-prod -e <ENDPOINT> \
   -o $DIVYAM_ORG_ID -s <service-account-id> -t $DIVYAM_API_TOKEN
 divyam config use acme-prod
+```
 
-# c. Register a provider and the model(s) you run today.
+
+### Register providers and models
+
+Register a provider and the model(s) you run today.
+
+```bash
 divyam model-info create --provider-name openai \
   --provider-base-url https://api.openai.com/v1 \
   --provider-api-key <your-openai-key> \
