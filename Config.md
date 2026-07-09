@@ -8,6 +8,7 @@ Once a config is set and activated with `divyam config use`, the CLI picks up al
 
 - [Set a Config](#set-a-config)
 - [Activate a Config](#activate-a-config)
+- [View Active Config](#view-active-config)
 - [View a Config](#view-a-config)
 - [Update a Config](#update-a-config)
 - [List All Configs](#list-all-configs)
@@ -53,6 +54,12 @@ divyam config use <config-name>
 ```
 
 ---
+
+## View Active Config
+
+```bash
+divyam config current
+```
 
 ## View a Config
 
