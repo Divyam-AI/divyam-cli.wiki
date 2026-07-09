@@ -67,9 +67,9 @@ Save a reusable config profile and activate it. This step is the same for both d
 
 ```bash
 # ENDPOINT: https://api.divyam.ai (managed) or your internal router host (on-prem)
-divyam config set -c acme-prod -e <ENDPOINT> \
+divyam config set -c acme-prod-conf -e <ENDPOINT> \
   -o $DIVYAM_ORG_ID -s <service-account-id> -t $DIVYAM_API_TOKEN
-divyam config use acme-prod
+divyam config use -c acme-prod-conf
 ```
 
 
