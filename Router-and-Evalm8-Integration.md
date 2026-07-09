@@ -96,10 +96,13 @@ divyam model-info create --provider-name <model-provider-name> \
   --model-names <model-names>
 ```
 
-Test a model you just added by chatting to it through the router, passing the model name as an argument.
+Test a model you just added by chatting to it through the router, passing the model name as an argument. Adding a --debug flag to divyam chat will run it in debug mode where it'll print a bunch of additional information.
 
 ```bash
-divyam chat --model-name openai:gpt-4o`.
+# model-name: the model name you want to chat with, for example gpt-4o
+
+divyam chat --model-name <model-name>
+
 ```
 
 Point your app at the router (OpenAI SDK):
