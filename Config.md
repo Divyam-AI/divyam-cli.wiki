@@ -2,7 +2,7 @@
 
 The `divyam config` command lets you save named connection profiles (configs) so you don't need to pass `--endpoint`, `--username`, `--password`, `--api-token`, `--org-id`, or `--service-account-id` on every command.
 
-Once a config is set and activated with `divyam config use`, the CLI picks up all stored values automatically for subsequent commands.
+Once a config is set and activated, the CLI picks up all stored values automatically for subsequent commands.
 
 ## Table of Contents
 
