@@ -82,14 +82,23 @@ divyam config use -c <service-account-name>
 
 Register a provider and the model(s) you run today.
 
+# model-provider-name: the name of the model provider, such as openai
+# model-provider-base-url: the base URL for the model provider, such as https://api.openai.com/v1
+# your-openai-key: your key for the open ai provider
+# model-names: model names such as gpt-4o,gpt-4o-mini
+
 ```bash
-divyam model-info create --provider-name openai \
-  --provider-base-url https://api.openai.com/v1 \
+divyam model-info create --provider-name <model-provider-name> \
+  --provider-base-url <model-provider-base-url> \
   --provider-api-key <your-openai-key> \
-  --model-names gpt-4o,gpt-4o-mini
+  --model-names <model-names>
 ```
 
-Test a model you just added by chatting to it through the router, passing the model name as an argument: `divyam chat --model-name openai:gpt-4o`.
+Test a model you just added by chatting to it through the router, passing the model name as an argument.
+
+```bash
+divyam chat --model-name openai:gpt-4o`.
+```
 
 Point your app at the router (OpenAI SDK):
 
