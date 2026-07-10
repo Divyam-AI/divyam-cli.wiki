@@ -213,7 +213,6 @@ The example used throughout: a **Tutor Eval** scoring tutor answers on Correctne
 ```json
 {
   "type": "llm",
-  "origin": "fine_tuned",
   "name": "Correctness JUDGE",
   "inputs": [
     {
