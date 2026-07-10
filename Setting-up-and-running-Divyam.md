@@ -120,20 +120,34 @@ Register a provider and the model(s) you run today.
 # PROVIDER-BASE-URL: the base URL for the model provider, such as https://api.openai.com/v1
 # PROVIDER-API-KEY: your key for the open ai provider
 # MODEL-NAMES: comma separated list of model names such as gpt-4o,gpt-4o-mini
+# PRICING-YAML: path to a yaml file that has model pricing information, optional.
 
 
 divyam model-info create --provider-name <PROVIDER-NAME> \
   --provider-base-url <PROVIDER-BASE-URL> \
   --provider-api-key <PROVIDER-API-KEY> \
-  --model-names <MODEL-NAMES>
+  --model-names <MODEL-NAMES> 
+  --model-pricing-yaml<PRICING-YAML>  # optional parameter
+```
+
+If the model isn't publicly hosted and does not have pricing associated with it, then you'd need to provide the pricing information in a yaml file like so:
+
+```yaml
+openai:
+  unsloth/Llama-3.1-8B-Instruct:
+    - currency: usd
+      text_input_price: 0.4
+      text_output_price: 1.6
+      per_n_tokens: 1000000
+      effective_start_date: 2025-01-01
 ```
 
 Test a model you just added by chatting to it through the router, passing the model name as an argument. Adding a --debug flag to divyam chat will run it in debug mode where it'll print a bunch of additional information.
 
 ```bash
-# model-name: the model name you want to chat with, for example gpt-4o
+# MODEL-NAME: the model name you want to chat with, for example gpt-4o
 
-divyam chat --model-name <model-name>
+divyam chat --model-name <MODEL-NAME>
 
 ```
 
