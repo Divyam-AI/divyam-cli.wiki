@@ -106,10 +106,9 @@ Save a reusable config profile and activate it. This step is the same for both d
 # DIVYAM-API-KEY: the Divyam API ID set up for you
 
 divyam config set -c <SERVICE-ACCOUNT-NAME> -e <DIVYAM-ENDPOINT> \
-  -o <DIVYAM-ORG-ID> -s <SERVICE-ACCOUNT-ID> -t <divyam-api-key>
-divyam config use -c <service-account-name>
+  -o <DIVYAM-ORG-ID> -s <SERVICE-ACCOUNT-ID> -t <DIVYAM-API-KEY>
+divyam config use -c <SERVICE-ACCOUNT-NAME>
 ```
-
 
 ### Register providers and models
 
@@ -117,16 +116,16 @@ Register a provider and the model(s) you run today.
 
 ```bash
 
-# model-provider-name: the name of the model provider, such as openai
-# model-provider-base-url: the base URL for the model provider, such as https://api.openai.com/v1
-# your-openai-key: your key for the open ai provider
-# model-names: model names such as gpt-4o,gpt-4o-mini
+# PROVIDER-NAME: the name of the model provider, such as openai
+# PROVIDER-BASE-URL: the base URL for the model provider, such as https://api.openai.com/v1
+# PROVIDER-API-KEY: your key for the open ai provider
+# MODEL-NAMES: comma separated list of model names such as gpt-4o,gpt-4o-mini
 
 
-divyam model-info create --provider-name <model-provider-name> \
-  --provider-base-url <model-provider-base-url> \
-  --provider-api-key <your-openai-key> \
-  --model-names <model-names>
+divyam model-info create --provider-name <PROVIDER-NAME> \
+  --provider-base-url <PROVIDER-BASE-URL> \
+  --provider-api-key <PROVIDER-API-KEY> \
+  --model-names <MODEL-NAMES>
 ```
 
 Test a model you just added by chatting to it through the router, passing the model name as an argument. Adding a --debug flag to divyam chat will run it in debug mode where it'll print a bunch of additional information.
