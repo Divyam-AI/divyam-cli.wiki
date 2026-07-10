@@ -1,13 +1,22 @@
-# Divyam Router + Evalm8: Route on Quality
+# Router + Evalm8: Route on Quality
 
-This guide walks you through the bare-minimum essential steps to use and train Divyam Router leveraging evals from Divyam Evalm8, to achieve your quality and cost-saving goals.
+This guide walks you through the steps to use and train Divyam Router leveraging evals from Divyam Evalm8, to achieve your quality and cost-saving goals.
 
-You drive both from the `divyam` CLI and the Evalm8 web UI. Full command reference and per-topic guides live in the [divyam CLI wiki](Home). New to the CLI? Start with [Installation](Installation).
+You can drive both from the `divyam` CLI and the Evalm8 web UI. Full command reference and per-topic guides live in the [divyam CLI wiki](Home).
 
 ```text
 Your app ──▶ Divyam Router ──▶ chosen model (OpenAI, Gemini, Claude, ...)
                    │
-                   └─ scores (sampled) traffic with your Evalm8 eval ──▶ dashboards + selectors
+                   │
+                   └─ captures traces for interactions with models in the model garden (online)
+                   │
+                   └─ Evalm8 eval scores (sampled) traffic (offline)
+                   │
+                   └─ train selectors (offline)
+                   │
+                   └─ feedback loop into the Router for better routing (offline)
+                   │
+                   └─ Retrained router directs traffic from your app to models (online)
 ```
 
 ### TLDR: The Loop
@@ -19,14 +28,26 @@ Your app ──▶ Divyam Router ──▶ chosen model (OpenAI, Gemini, Claude,
 
 Repeat as new models ship.
 
+# Setup and deploy
+
+## Installing the CLI
+
+New to the CLI? Start with [Installation](Installation).
+
 ### Keys You'll Need
 
 | Key | Where you get it | Where it's used |
 | --- | --- | --- |
-| **Router API key** | `divyam sa create` output (Step 1) | Your app's `api_key` when calling the router, and pasted into the Evalm8 Connection (Step 2e) |
+| **Router API key** | `divyam sa create` output | Your app's `api_key` when calling the router, and pasted into the Evalm8 Connection |
 | **Evalm8 API key** | Provisioned by Divyam | `--class-init-config` when registering the eval on the router (Step 3) |
 
 These are two different keys. Do not swap them.
+
+## Other access you'll need
+
+**Access to dashboards** Username and password. For hosted divyam, the dashboard would be available at https://dashboard.divyam.ai/
+**Provider API keys and base URLs for models**: an example provider base URL could be https://generativelanguage.googleapis.com/
+
 
 ### Endpoints
 
