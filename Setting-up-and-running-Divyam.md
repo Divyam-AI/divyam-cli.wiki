@@ -140,12 +140,20 @@ openai:
       text_output_price: 1.6
       per_n_tokens: 1000000
       effective_start_date: 2025-01-01
+
+vllm:
+  google/gemma-4-E4B-it:
+    - currency: usd
+      text_input_price: 0.06
+      text_output_price: 0.24
+      per_n_tokens: 1000000
+      effective_start_date: 2025-01-01
 ```
 
 Test a model you just added by chatting to it through the router, passing the model name as an argument. Adding a --debug flag to divyam chat will run it in debug mode where it'll print a bunch of additional information.
 
 ```bash
-# MODEL-NAME: the model name you want to chat with, for example gpt-4o
+# MODEL-NAME: the model name you want to chat with, for example google/gemma-4-E4B-it
 
 divyam chat --model-name <MODEL-NAME>
 
