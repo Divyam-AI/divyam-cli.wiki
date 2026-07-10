@@ -34,7 +34,7 @@ Repeat as new models ship.
 
 New to the CLI? Start with [Installation](Installation).
 
-## Setup
+## Before you start with setup
 
 ### Access you'll need
 
@@ -71,23 +71,27 @@ These are two different keys. Do not swap them.
 How you get these depends on your deployment. Once the org and service accounts are created in either of the deployment types described below, export the variables DIVYAM_ORG_ID and DIVYAM_API_TOKEN if you're going to work with one org and/or service account. Otherwise follow the steps in [Configure the CLI](#configure-the-cli).
 
 #### Managed Divyam (Divyam-hosted at `https://api.divyam.ai`)
-Create the org and the service account yourself. Save the printed API key, it is shown only once. 
+Create the org and the service account yourself. Org creation will output and org ID and service account creation will output a service account ID and a divyam API key. Save the API key printed for the service account, it is shown only once. 
 
   ```bash
-# ORG-NAME: the name for the org, such as Acme
+# ORG-NAME: the name for the org, such as Acme. 
+# You'll need the ORG ID from the output for configuring the CLI.
+
   divyam org create --name <ORG-NAME>
   export DIVYAM_ORG_ID=<ORG-ID-FROM-OUTPUT>
 
-# SERVICE-ACCOUNT-NAME: the name for the service account, such as acme-prod
+# SERVICE-ACCOUNT-NAME: the name for the service account, such as acme-prod. 
+# You'll need the service account ID and the API Key from the output for configuring the CLI.
+
   divyam sa create --name <SERVICE-ACCOUNT-NAME>
-  export DIVYAM_API_TOKEN= <API-KEY-FROM-OUTPUT>       # for ex. divyam-v1-********
+  export DIVYAM_API_TOKEN= <API-KEY-FROM-OUTPUT> # for ex. divyam-v1-********
   ```
 #### On-prem Divyam
-Deployed in your environment: Divyam provides the deployment to your environment. Your administrators give you the org id, service account id, and API token. Export them the same way:
+Deployed in your environment: Divyam provides the deployment to your environment. Your administrators give you the org id, service account id, and API key. Export them the same way:
 
   ```bash
   export DIVYAM_ORG_ID=<ORG-ID>
-  export DIVYAM_API_TOKEN=divyam-v1-********
+  export DIVYAM_API_TOKEN=<API-KEY>            # for ex. divyam-v1-********
   ```
 
 ### Configure the CLI
@@ -95,14 +99,14 @@ Deployed in your environment: Divyam provides the deployment to your environment
 Save a reusable config profile and activate it. This step is the same for both deployments. Only the endpoint differs: use `https://api.divyam.ai` for managed, or your internal router host for on-prem.
 
 ```bash
-# service-account-name: the name of the service account set up for you, acme-prod for example
-# endpoint: https://api.divyam.ai (managed) or your internal router host (on-prem)
-# divyam-org-id: the org id set up for you, Acme for example
-# service-account-id: the ID of the service account set up for you
-# DIVYAM_API_KEY: the Divyam API ID set up for you
+# SERVICE-ACCOUNT-NAME: the name of the service account set up for you, acme-prod for example
+# DIVYAM-ENDPOINT: https://api.divyam.ai (managed) or your internal router host (on-prem)
+# DIVYAM-ORG-ID: the org id set up for you, output of `divyam org create` 
+# SERVICE-ACCOUNT-ID: the ID of the service account set up for you
+# DIVYAM-API-KEY: the Divyam API ID set up for you
 
-divyam config set -c <service-account-name> -e <endpoint> \
-  -o <divyam-org-id> -s <service-account-id> -t <divyam-api-key>
+divyam config set -c <SERVICE-ACCOUNT-NAME> -e <DIVYAM-ENDPOINT> \
+  -o <DIVYAM-ORG-ID> -s <SERVICE-ACCOUNT-ID> -t <divyam-api-key>
 divyam config use -c <service-account-name>
 ```
 
