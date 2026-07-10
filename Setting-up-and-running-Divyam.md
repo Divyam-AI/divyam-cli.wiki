@@ -2,7 +2,7 @@
 
 This guide walks you through the steps to use and train Divyam Router leveraging evals from Divyam Evalm8, to achieve your quality and cost-saving goals.
 
-You can drive both from the `divyam` CLI and the Evalm8 web UI. Full command reference and per-topic guides live in the [divyam CLI wiki](Home).
+You can drive the router from the `divyam` CLI and evalm8 via the Evalm8 web UI. Full command reference and per-topic guides live in the [divyam CLI wiki](Home).
 
 ```text
 Your app ──▶ Divyam Router ──▶ chosen model (OpenAI, Gemini, Claude, ...)
@@ -19,7 +19,7 @@ Your app ──▶ Divyam Router ──▶ chosen model (OpenAI, Gemini, Claude,
                    └─ Retrained router directs traffic from your app to models (online)
 ```
 
-### TLDR: The Loop
+### TLDR: The Loop for running Divyam
 
 1. **Onboard**: point your app at the router (transparent passthrough).
 2. **Define quality**: build a rubric, judges, and an eval in Evalm8.
@@ -45,8 +45,9 @@ These are two different keys. Do not swap them.
 
 ## Other access you'll need
 
-**Access to dashboards** Username and password. For hosted divyam, the dashboard would be available at https://dashboard.divyam.ai/
-**Provider API keys and base URLs for models**: an example provider base URL could be https://generativelanguage.googleapis.com/
+**Access to the Evalm8 UI**- Username and password
+**Access to dashboards**- Username and password. For hosted divyam, the dashboard would be available at https://dashboard.divyam.ai/
+**Provider API keys and base URLs for models**- an example provider base URL could be https://generativelanguage.googleapis.com/
 
 
 ### Endpoints
