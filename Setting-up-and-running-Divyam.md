@@ -34,6 +34,16 @@ Repeat as new models ship.
 
 New to the CLI? Start with [Installation](Installation).
 
+## Setup
+
+### Access you'll need
+
+| Accesses | Details | Notes |
+| --- | --- | --- |
+| **Access to the Evalm8 UI** | Username and password | For hosted divyam, Evalm8 UI is at https://evalm8.divyam.ai/ |
+| **Access to dashboards** | Username and password | For hosted divyam, the dashboard is at https://dashboard.divyam.ai/ |
+| **Provider Name, API keys and base URL for model** | Needed for registering models with the router | Example provider base URL: https://generativelanguage.googleapis.com/ |
+
 ### Keys You'll Need
 
 | Key | Where you get it | Where it's used |
@@ -42,15 +52,6 @@ New to the CLI? Start with [Installation](Installation).
 | **Evalm8 API key** | Provisioned by Divyam | `--class-init-config` when registering the eval on the router (Step 3) |
 
 These are two different keys. Do not swap them.
-
-## Other access you'll need
-
-| Accesses | Details | Notes |
-| --- | --- | --- |
-| **Access to the Evalm8 UI** | Username and password | For hosted divyam, Evalm8 UI is at https://evalm8.divyam.ai/ |
-| **Access to dashboards** | Username and password | For hosted divyam, the dashboard is at https://dashboard.divyam.ai/ |
-| **Provider Name, API keys and base URL for model** | Needed for registering models with the router | Example provider base URL: https://generativelanguage.googleapis.com/ |
-
 
 ### Endpoints for hosted divyam
 
@@ -61,7 +62,7 @@ These are two different keys. Do not swap them.
 
 ---
 
-## Step 1: Onboard and route (drop-in)
+## Onboard and route (drop-in)
 
 > Wiki: [Setup Your Account](Setup-Your-Account) · [Config](Config) · [Manage your LLM models](Manage-your-LLM-models) · [Onboard Your Application](Onboard-Your-Application-to-Divyam)
 
