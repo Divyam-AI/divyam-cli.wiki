@@ -45,12 +45,14 @@ These are two different keys. Do not swap them.
 
 ## Other access you'll need
 
-**Access to the Evalm8 UI**- Username and password
-**Access to dashboards**- Username and password. For hosted divyam, the dashboard would be available at https://dashboard.divyam.ai/
-**Provider API keys and base URLs for models**- an example provider base URL could be https://generativelanguage.googleapis.com/
+| Accesses | Details | Notes |
+| --- | --- | --- |
+| **Access to the Evalm8 UI** | Username and password | For hosted divyam, Evalm8 UI is at https://evalm8.divyam.ai/ |
+| **Access to dashboards** | Username and password | For hosted divyam, the dashboard is at https://dashboard.divyam.ai/ |
+| **Provider Name, API keys and base URL for model** | Needed for registering models with the router | Example provider base URL: https://generativelanguage.googleapis.com/ |
 
 
-### Endpoints
+### Endpoints for hosted divyam
 
 | Use | URL |
 | --- | --- |
