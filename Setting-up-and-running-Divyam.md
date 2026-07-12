@@ -165,11 +165,9 @@ You can get a list of registered models with the `divyam model-info ls` command
 divyam model-info ls
 ```
 ---
-The Router is OpenAI-compatible. If your app already uses the OpenAI SDK, keep
-  your code and just point the client at Divyam. In most cases that's a single
-  line.
+The Router is OpenAI-compatible. If your app already uses the OpenAI SDK, keep your code and just point the client at Divyam. In most cases that's a single line.
 
-  *Before* — talking directly to the provider:
+*Before* — talking directly to the provider:
 
 ```python
   from openai import OpenAI
@@ -178,16 +176,13 @@ The Router is OpenAI-compatible. If your app already uses the OpenAI SDK, keep
   client.chat.completions.create(model="gpt-4o", messages=[...])
 ```
 
-  *After* — through the Divyam Router:
+*After* — through the Divyam Router:
 
 ```python
   from openai import OpenAI
   
-  client = OpenAI(
-      base_url="https://api.divyam.ai/v1",   # ← the only change: point at the 
-  Router
-      api_key="divyam-v1-********",           # ← your Divyam service-account 
-  key
+  client = OpenAI( base_url="https://api.divyam.ai/v1",   # the only change: point at the Router
+                   api_key="divyam-v1-********",          # your Divyam service-account key
   )
   client.chat.completions.create(model="gpt-4o", messages=[...])   # your existing call, unchanged
 ```
