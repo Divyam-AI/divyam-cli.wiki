@@ -276,22 +276,24 @@ The example used throughout: a **Tutor Eval** scoring tutor answers on Correctne
 
 ```json
 {
-  "name": "Tutor Effectiveness",
-  "description": "Correctness and understandability of tutor responses",
+  "name": "Recipe Usefulness",
+  "description": "How correct and how understandable Sous's cooking answers are.",
   "dimensions": [
     {
-      "name": "Understandability",
+      "name": "Correctness",
+      "description": "Factual accuracy of quantities, conversions, scaling, substitutions and food-safety temperatures. Saying a question cannot be answered from what was given is correct; inventing a figure is not.",
       "scale": {
         "type": "integer",
         "min": 1,
         "max": 5
       },
-      "min_passing_score": 2,
-      "weight": 1,
+      "min_passing_score": 3,
+      "weight": 2,
       "is_inverted": false
     },
     {
-      "name": "Correctness",
+      "name": "Understandability",
+      "description": "Can a home cook follow the answer without re-reading it? Plain language, key number easy to find. Judge clarity only, not correctness.",
       "scale": {
         "type": "integer",
         "min": 1,
