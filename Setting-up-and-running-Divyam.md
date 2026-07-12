@@ -19,7 +19,7 @@ Your app ──▶ Divyam Router ──▶ chosen model (OpenAI, Gemini, Claude,
                    └─ Retrained router directs traffic from your app to models (online)
 ```
 
-### TLDR: The Loop for running Divyam
+## TLDR: The Loop for running Divyam
 
 1. **Onboard**: point your app at the router (transparent passthrough).
 2. **Define quality**: build a rubric, judges, and an eval in Evalm8.
@@ -28,13 +28,11 @@ Your app ──▶ Divyam Router ──▶ chosen model (OpenAI, Gemini, Claude,
 
 Repeat as new models ship.
 
-# Setup and deploy
+## Setup and deploy
 
-## Installing the CLI
+### Installing the CLI
 
 New to the CLI? Start with [Installation](Installation).
-
-## Before you start with setup
 
 ### Access you'll need
 
@@ -44,7 +42,7 @@ New to the CLI? Start with [Installation](Installation).
 | **Access to dashboards** | Username and password | For hosted divyam, the dashboard is at https://dashboard.divyam.ai/ |
 | **Provider Name, API keys and base URL for model** | Needed for registering models with the router | Example provider base URL: https://generativelanguage.googleapis.com/ |
 
-### Keys You'll Need
+### Keys you'll need
 
 | Key | Where you get it | Where it's used |
 | --- | --- | --- |
@@ -62,7 +60,7 @@ These are two different keys. Do not swap them.
 
 ---
 
-## Onboard and route (drop-in)
+## Step 1: Onboard and route (drop-in)
 
 > Wiki: [Setup Your Account](Setup-Your-Account) · [Config](Config) · [Manage your LLM models](Manage-your-LLM-models) · [Onboard Your Application](Onboard-Your-Application-to-Divyam)
 
@@ -204,7 +202,8 @@ divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabl
 | `x-eval-request-id` | required for `TURN_BASED` evals (agentic flows) |
 | `x-flow-id` | tag traffic for analytics |
 
-**Note** For a demo, this is where you send a batch of questions through the Router (via your app, or a small script using the same OpenAI SDK call) to generate the traffic that becomes your raw dataset for evaluation and training the model selector in later steps.
+*Note:* For a demo, this is where you send a batch of questions through the Router (via your app, or a small script using the same OpenAI SDK call) to generate the traffic that becomes your raw dataset for evaluation and training the model selector in later steps.
+
 ---
 
 ## Step 2: Build an eval in Evalm8
