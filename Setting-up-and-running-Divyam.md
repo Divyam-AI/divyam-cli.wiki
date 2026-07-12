@@ -203,6 +203,8 @@ divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabl
 | `x-session-id` | required for `SESSION_BASED` evals |
 | `x-eval-request-id` | required for `TURN_BASED` evals (agentic flows) |
 | `x-flow-id` | tag traffic for analytics |
+
+**Note** For a demo, this is where you send a batch of questions through the Router (via your app, or a small script using the same OpenAI SDK call) to generate the traffic that becomes your raw dataset for evaluation and training the model selector in later steps.
 ---
 
 ## Step 2: Build an eval in Evalm8
