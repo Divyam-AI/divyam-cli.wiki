@@ -1,4 +1,4 @@
-# Router + Evalm8: Route on Quality
+# Setting up and running Divyam with a Demo Chatbot
 
 This guide walks you through the steps to use and train Divyam Router leveraging evals from Divyam Evalm8, to achieve your quality and cost-saving goals.
 
@@ -27,6 +27,10 @@ Your app ──▶ Divyam Router ──▶ chosen model (OpenAI, Gemini, Claude,
 4. **Route**: train a selector and let it pick the best model per request.
 
 Repeat as new models ship.
+
+**The demo used throughout:** **Sous**, a small recipe chatbot (scaling, unit conversions, substitutions, food-safety temps). Every request goes through the Divyam Router, which routes between two models — `gemini-2.5-flash` (hosted by Google) and `google/gemma-4-E4B-it` (self-hosted on vLLM). The app sends a default model; the Router decides which one actually answers. The app never picks the model.
+
+> Sous code: _link to be added_.
 
 ## Setup and deploy
 
@@ -148,6 +152,25 @@ vllm:
       effective_start_date: 2025-01-01
 ```
 
+For the Sous demo, register the two models it routes between. Gemini Flash is publicly hosted; Gemma is self-hosted on vLLM, so it needs a pricing yaml (the `vllm` block above).
+
+```bash
+# Gemini 2.5 Flash - hosted by Google
+divyam model-info create --provider-name google \
+  --provider-base-url https://generativelanguage.googleapis.com \
+  --provider-api-key <YOUR-GOOGLE-API-KEY> \
+  --model-names gemini-2.5-flash
+
+# Gemma - self-hosted on vLLM
+divyam model-info create --provider-name vllm \
+  --provider-base-url <YOUR-VLLM-BASE-URL> \
+  --provider-api-key <YOUR-VLLM-API-KEY> \
+  --model-names google/gemma-4-E4B-it \
+  --model-pricing-yaml pricing.yaml
+```
+
+Model names are used as-is (no `provider:` prefix): the string you pass is exactly what's registered, e.g. `gemini-2.5-flash` and `google/gemma-4-E4B-it`.
+
 Test a model you just added by chatting to it through the router, passing the model name as an argument. Adding a --debug flag to divyam chat will run it in debug mode where it'll print a bunch of additional information.
 
 ```bash
@@ -187,11 +210,15 @@ The Router is OpenAI-compatible. If your app already uses the OpenAI SDK, keep y
 
 The router is now a transparent passthrough, returning the same responses as before with full logging. Watch requests arrive in real time on your [dashboards](Access-your-Dashboards).
 
+In Sous this lives in `backend/app/llm_client.py` - the one module that talks to the Router. The `base_url`, key, and default model all come from environment variables, so the key stays server-side and the model name is never hardcoded.
+
 Set your baseline traffic split so the router logs traffic for later selector training: a small held-out `control` baseline (never used for training) and the rest routed with your default model (`selector_disabled`). The percentages are your call.
 
 ```bash
 divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabled": 90.0}'
 ```
+
+> For the Sous demo, leave the split here while you collect traces. No selector exists yet (that's Step 4), so both buckets send the model the request asked for, and everything is logged for training later.
 
 **Optional request headers** for analytics and multi-turn evals:
 
@@ -202,7 +229,25 @@ divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabl
 | `x-eval-request-id` | required for `TURN_BASED` evals (agentic flows) |
 | `x-flow-id` | tag traffic for analytics |
 
-*Note:* For a demo, this is where you send a batch of questions through the Router (via your app, or a small script using the same OpenAI SDK call) to generate the traffic that becomes your raw dataset for evaluation and training the model selector in later steps.
+### Generate traffic with the dataset runner
+
+Now send a batch of questions through the Router so it logs traces - the raw material for the eval in Step 2. Sous ships a standalone runner, `scripts/run_dataset.py`, that uses the same OpenAI SDK call as the app.
+
+It reads a CSV of questions (the demo uses a set of ~200 recipe questions), sends each through the Router tagged with `x-flow-id=recipe-bot-dataset` (so these filter apart from live app traffic), runs it once per model, and writes `results.csv`.
+
+```bash
+# from the Sous repo root
+python3 scripts/run_dataset.py --input recipe-questions.csv \
+  --models gemini-2.5-flash,google/gemma-4-E4B-it
+```
+
+Handy flags:
+- `--filter bucket=easy --limit 5` - quick smoke test before the full run.
+- `--concurrency 1` - ease off a slow self-hosted model that returns 502 under load.
+- `--max-retries` / `--retry-backoff` - auto-retry transient 502s (on by default).
+- `--verbose` - print each call as it finishes (otherwise a tick every 20).
+
+Watch the traces arrive on your [dashboards](Access-your-Dashboards). They become the raw dataset in Step 2.
 
 ---
 
