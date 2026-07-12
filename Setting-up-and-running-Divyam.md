@@ -159,6 +159,12 @@ divyam chat --model-name <MODEL-NAME>
 
 ```
 
+You can get a list of registered models with the `divyam model-info` command
+
+```bash
+divyam model-info ls
+```
+
 Point your app at the router (OpenAI SDK):
 
 ```python
