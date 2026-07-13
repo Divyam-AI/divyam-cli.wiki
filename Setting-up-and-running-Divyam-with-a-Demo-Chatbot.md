@@ -135,13 +135,6 @@ divyam model-info create --provider-name <PROVIDER-NAME> \
 If the model isn't publicly hosted and does not have pricing associated with it, then you'd need to provide the pricing information in a yaml file like so:
 
 ```yaml
-openai:
-  unsloth/Llama-3.1-8B-Instruct:
-    - currency: usd
-      text_input_price: 0.4
-      text_output_price: 1.6
-      per_n_tokens: 1000000
-      effective_start_date: 2025-01-01
 
 vllm:
   google/gemma-4-E4B-it:
@@ -233,7 +226,7 @@ divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabl
 
 Now send a batch of questions through the Router so it logs traces - the raw material for the eval in Step 2. Sous ships a standalone runner, `scripts/run_dataset.py`, that uses the same OpenAI SDK call as the app.
 
-It reads a CSV of questions (the demo uses a set of ~200 recipe questions), sends each through the Router tagged with `x-flow-id=recipe-bot-dataset` (so these filter apart from live app traffic), runs it once per model, and writes `results.csv`.
+It reads a CSV of questions (the demo uses a set of ~200 recipe questions in data/recipe-questions.csv), sends each through the Router tagged with `x-flow-id=recipe-bot-dataset` (so these filter apart from live app traffic), runs it once per model, and writes `results.csv`.
 
 ```bash
 # from the Sous repo root
@@ -271,6 +264,7 @@ The example used throughout: a **Tutor Eval** scoring tutor answers on Correctne
 ### 2a. Rubric
 
 *Evaluation → Rubrics.* Sets the dimensions, scales, and pass threshold.
+The Rubric can be set either via the Evalmate UI or via the API. The JSON is for the API, but for the UI you can just cut and paste the values from the JSON in the crresponding UI fields.
 
 <details><summary>Rubric definition (JSON)</summary>
 
