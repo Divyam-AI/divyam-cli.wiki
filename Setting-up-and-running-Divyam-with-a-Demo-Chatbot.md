@@ -321,6 +321,8 @@ Every field on the UI Form maps one-to-one — including each dimension's `descr
 }
 ```
 
+**Evalm8 → Rubric builder**
+
 ![Rubric builder](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/rubric-builder.png)
 
 The dimension descriptions are not decoration — the judges read them. *"Saying a question cannot be answered from what was given is correct; inventing a figure is not"* is what stops a judge from rewarding a confidently invented number when the user never supplied the original recipe. *"Judge clarity only, not correctness"* is what stops the two dimensions from collapsing into a single blurred score.
@@ -339,7 +341,7 @@ The dimension descriptions are not decoration — the judges read them. *"Saying
   "endpoint": "https://generativelanguage.googleapis.com",
   "base_model_name": null,
   "description": null,
-  "api_key": "AIzaSyCpxTfsI3rCpVN3SVnnx_FbUxK5-rDOfzs",
+  "api_key": "<YOUR-GOOGLE-API-KEY>",
   "api_type": "COMPLETIONS",
   "supported_modalities": [
     "text"
@@ -355,11 +357,9 @@ The dimension descriptions are not decoration — the judges read them. *"Saying
 }
 ```
 
-<details><summary>🖼️ Evalm8 → Model providers</summary>
+**Evalm8 → Model providers**
 
-![Rubric builder](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/model-providers.png)
-
-</details>
+![Model providers](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/model-providers.png)
 
 ### 2c. Judges
 
