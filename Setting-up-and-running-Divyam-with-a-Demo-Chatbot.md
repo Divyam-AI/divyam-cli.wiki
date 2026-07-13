@@ -365,28 +365,32 @@ The model provider for gemma will have the same format. To get the actual model 
 
 ### 2c. Judges
 
-*Evaluation → Judges.* One LLM judge per dimension. The judge name becomes its slug ID (`Correctness JUDGE` becomes `correctness-judge`), which the eval references. Use origin `bespoke` for a fixed prompt, or `fine_tuned` so the judge learns from your golden dataset over time. The template holds the 1-to-5 scoring guide and reads `{{query}}` and `{{response}}`.
+*Evaluation → Judges.* One LLM judge per dimension. For example, for the Correctness dimension in the rubric defined earlier, you can define a Recipe Correctness Judge. 
+Use origin `bespoke` for a fixed prompt, or `fine_tuned` so the judge learns from your golden dataset over time. The template holds the 1-to-5 scoring guide and reads `{{query}}` and `{{response}}`.
 
-<details><summary>Judge definition (JSON)</summary>
+*Note*: If you're creating the judge via the UI Form, then you can specify the model by starting to type the model name for one of the models for which you've added a provider. If you're creating via JSON, then leave the model as "null" and then save and edit the judge via UI Form to specify the model. This is a UI issue which we'll resolve.
 
 ```json
 {
   "type": "llm",
   "origin": "fine_tuned",
-  "name": "Correctness JUDGE",
+  "name": "Recipe Correctness Judge",
   "inputs": [
     {
       "name": "query",
       "target_type": "string",
-      "description": "The prompt sent to the model."
+      "description": "The prompt sent to the model",
+      "annotation_template": null
     },
     {
       "name": "response",
       "target_type": "string",
-      "description": "The model response to evaluate."
+      "description": "The model response to evaluate.",
+      "annotation_template": null
     }
   ],
   "template": "You are an expert evaluator assessing the correctness of a model response. Score 1 to 5, then explain briefly. Query: {{query}} Response: {{response}}",
+  "model": "null",
   "mode": {
     "type": "pointwise",
     "scale": {
@@ -395,14 +399,12 @@ The model provider for gemma will have the same format. To get the actual model 
       "max": 5
     }
   }
-}
 ```
 
-</details>
+**Evalm8 → Judges**
 
-<details><summary>🖼️ Evalm8 → Judge builder</summary>
+![Judges](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/judges.png)
 
-![Judge builder](images/Router-Evalm8-Integration-Guide/judge-builder.png)
 
 </details>
 
