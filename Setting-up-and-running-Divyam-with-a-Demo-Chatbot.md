@@ -201,14 +201,16 @@ The Router is OpenAI-compatible. If your app already uses the OpenAI SDK, keep y
   client.chat.completions.create(model="gpt-4o", messages=[...])   # your existing call, unchanged
 ```
 
-**Request headers** for analytics and multi-turn evals to be sent while uploading the dataset to the router:
+That `base_url` and key are the only change needed to **route** — your `messages` and the rest of your code are untouched, and no headers are required.
 
-| Header | Optional? | Needed for
+**Optional request headers.** None of these are needed to route; a call works without them. Add them (via `extra_headers` on your OpenAI SDK call, from your app or the dataset runner) when you want the analytics or eval features they unlock:
+
+| Header | Optional? | Needed for |
 | --- | --- | --- |
 | `x-user-id` | Yes | per-user analytics; needed for sticky routing  |
 | `x-flow-id` | Yes | filtering traffic by flow in dashboards |
 | `x-session-id` | Yes | required for SESSION_BASED evals |
-| `x-flow-id` | Yes | required for `TURN_BASED` evals (agentic flows) |
+| `x-eval-request-id` | Yes | required for `TURN_BASED` evals (agentic flows) |
 
 In Sous this lives in `backend/app/llm_client.py` - the one module that talks to the Router. The `base_url`, key, and default model all come from environment variables, so the key stays server-side and the model name is never hardcoded.
 
