@@ -357,6 +357,8 @@ The dimension descriptions are not decoration — the judges read them. *"Saying
 }
 ```
 
+The model provider for gemma will have the same format. To get the actual model information, run the `divyam model-info ls | gemma`. This model does not need an API key to be set up, you can paste any string you'd like in that field.
+
 **Evalm8 → Model providers**
 
 ![Model providers](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/model-providers.png)
