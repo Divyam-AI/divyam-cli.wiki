@@ -203,7 +203,9 @@ The Router is OpenAI-compatible. If your app already uses the OpenAI SDK, keep y
 
 That `base_url` and key are the only change needed to **route** — your `messages` and the rest of your code are untouched, and no headers are required.
 
-**Optional request headers.** None of these are needed to route; a call works without them. Add them (via `extra_headers` on your OpenAI SDK call, from your app or the dataset runner) when you want the analytics or eval features they unlock:
+*Optional request headers* 
+
+None of these are needed to route; a call works without them. Add them (via `extra_headers` on your OpenAI SDK call, from your app or the dataset runner) when you want the analytics or eval features they unlock:
 
 | Header | Optional? | Needed for |
 | --- | --- | --- |
