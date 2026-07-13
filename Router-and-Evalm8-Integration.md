@@ -560,7 +560,7 @@ Evalm8 keeps scoring live traffic throughout, so you see the quality and cost im
 ## Inspect and manage
 
 ```bash
-divyam eval ls                              # your registered evals
+divyam eval ls --primary-only               # your registered evals
 divyam model-info ls                        # registered providers and models
 divyam selector get --id $DIVYAM_SELECTOR   # state: TRAINED, SHADOW, PROD, INACTIVE, ...
 ```
