@@ -272,13 +272,18 @@ If your judges are good enough out of the box, you can skip sub-steps 2e through
 
 ### 2a. Rubric
 
-*Evaluation → Rubrics.* Sets the dimensions, scales, and pass threshold.
-The Rubric can be set either via the Evalmate UI or via the evalm8 API. The openAI spec for the API is available at https://evalm8.divyam.ai/api/v1/openapi.json - you can point the output to https://jsoneditoronline.org/. 
-For the UI you can just cut and paste the values from the JSON in the corresponding UI fields.
+*Evaluation → Rubrics.* A rubric defines what "good" means: the dimensions you score on, their scales, how much each one counts, and the bar for passing.
 
-*Note*: 
+Sous uses a single rubric, **Recipe Usefulness**, with two dimensions:
 
-<details><summary>Rubric definition (JSON)</summary>
+| Dimension | Scale | Min passing | Weight |
+| --- | --- | --- | --- |
+| **Correctness** | 1–5 | 3 | 2 |
+| **Understandability** | 1–5 | 2 | 1 |
+
+Correctness is weighted double, with a higher floor. `min_passing_score` is a hard gate: miss it on any dimension and the answer fails, however good the average looks. So a clear, confident, wrong answer still fails, which is the point. `passing_score_threshold` (0.7) is a separate bar the weighted average has to clear.
+
+Create the rubric in the UI and fill each field from the JSON below. Every field maps one-to-one — including each dimension's `description`, which is **required**, not optional.
 
 ```json
 {
@@ -313,6 +318,12 @@ For the UI you can just cut and paste the values from the JSON in the correspond
   "passing_score_threshold": 0.7
 }
 ```
+
+![Rubric builder](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/rubric-builder.png)
+
+The dimension descriptions are not decoration — the judges read them. *"Saying a question cannot be answered from what was given is correct; inventing a figure is not"* is what stops a judge from rewarding a confidently invented number when the user never supplied the original recipe. *"Judge clarity only, not correctness"* is what stops the two dimensions from collapsing into a single blurred score.
+
+> **Creating a rubric through the API.** There is an endpoint — `POST /api/v1/workspace/{org_name}/{project_name}/evals/rubrics`, taking exactly the JSON above as its body — and the spec is published at `https://evalm8.divyam.ai/api/v1/openapi.json`. It has no documented authentication scheme today, and `/docs` and `/redoc` are not exposed by the ingress, so the UI is the supported path for now.
 
 </details>
 
