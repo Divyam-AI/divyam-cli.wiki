@@ -96,6 +96,12 @@ divyam model-info create --provider-name <model-provider-name> \
   --model-names <model-names>
 ```
 
+Set your baseline traffic split so the router logs traffic for later selector training: a small held-out `control` baseline (never used for training) and the rest routed with your default model (`selector_disabled`). The percentages are your call.
+
+```bash
+divyam sa update --id <service_account_id> --traffic-allocation-config '{"control": 10.0, "selector_disabled": 90.0}'
+```
+
 Test a model you just added by chatting to it through the router, passing the model name as an argument. Adding a --debug flag to divyam chat will run it in debug mode where it'll print a bunch of additional information.
 
 ```bash
@@ -114,12 +120,6 @@ client.chat.completions.create(model="openai:gpt-4o", messages=[...])
 ```
 
 The router is now a transparent passthrough, returning the same responses as before with full logging. Watch requests arrive in real time on your [dashboards](Access-your-Dashboards).
-
-Set your baseline traffic split so the router logs traffic for later selector training: a small held-out `control` baseline (never used for training) and the rest routed with your default model (`selector_disabled`). The percentages are your call.
-
-```bash
-divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabled": 90.0}'
-```
 
 **Optional request headers** for analytics and multi-turn evals:
 
@@ -549,7 +549,7 @@ divyam selector update --id $DIVYAM_SELECTOR --to-prod
 **4e. Ramp its traffic share.** Now that it is `PROD`, raise the selector's share of the split and lower `selector_disabled`. The percentages are your call: for example, route most traffic through the selector while keeping a `control` baseline to measure against. Monitor routing and the model split on your [dashboards](Access-your-Dashboards).
 
 ```bash
-divyam sa update --traffic-allocation-config \
+divyam sa update --id <service_account_id> --traffic-allocation-config \
   '{"'"$DIVYAM_SELECTOR"'": 80.0, "selector_disabled": 10.0, "control": 10.0}'
 ```
 
