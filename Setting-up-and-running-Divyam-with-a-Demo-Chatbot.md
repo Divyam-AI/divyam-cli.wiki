@@ -201,9 +201,21 @@ The Router is OpenAI-compatible. If your app already uses the OpenAI SDK, keep y
   client.chat.completions.create(model="gpt-4o", messages=[...])   # your existing call, unchanged
 ```
 
-The router is now a transparent passthrough, returning the same responses as before with full logging. Watch requests arrive in real time on your [dashboards](Access-your-Dashboards).
+**Request headers** for analytics and multi-turn evals to be sent while uploading the dataset to the router:
+
+| Header | Optional? | Needed for
+| --- | --- | --- |
+| `x-user-id` | Yes | per-user analytics; needed for sticky routing  |
+| `x-flow-id` | Yes | filtering traffic by flow in dashboards |
+| `x-session-id` | Yes | required for SESSION_BASED evals |
+| `x-flow-id` | Yes | required for `TURN_BASED` evals (agentic flows) |
 
 In Sous this lives in `backend/app/llm_client.py` - the one module that talks to the Router. The `base_url`, key, and default model all come from environment variables, so the key stays server-side and the model name is never hardcoded.
+
+
+The router is now a transparent passthrough, returning the same responses as before with full logging. Watch requests arrive in real time on your [dashboards](Access-your-Dashboards).
+
+---
 
 Set your baseline traffic split so the router logs traffic for later selector training: a small held-out `control` baseline (never used for training) and the rest routed with your default model (`selector_disabled`). The percentages are your call.
 
@@ -213,14 +225,7 @@ divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabl
 
 > For the Sous demo, leave the split here while you collect traces. No selector exists yet (that's Step 4), so both buckets send the model the request asked for, and everything is logged for training later.
 
-**Optional request headers** for analytics and multi-turn evals:
-
-| Header | Purpose |
-| --- | --- |
-| `x-user-id` | consistent routing and per-user analytics |
-| `x-session-id` | required for `SESSION_BASED` evals |
-| `x-eval-request-id` | required for `TURN_BASED` evals (agentic flows) |
-| `x-flow-id` | tag traffic for analytics |
+---
 
 ### Generate traffic with the dataset runner
 
@@ -242,6 +247,8 @@ Handy flags:
 
 Watch the traces arrive on your [dashboards](Access-your-Dashboards). They become the raw dataset in Step 2.
 
+Note for the demo: If you see many 502's from gemma, you could do separate runs - one for gemma with lower concurrency (say 1) and one for flash with the default concurrency.
+
 ---
 
 ## Step 2: Build an eval in Evalm8
@@ -257,14 +264,15 @@ The eval is built in the following sub-steps:
 
 If your judges are good enough out of the box, you can skip sub-steps 2e through 2h and jump straight to Step 3.
 
-The example used throughout: a **Tutor Eval** scoring tutor answers on Correctness and Understandability.
-
 > **Note:** this guide covers single-turn (`LLM_REQUEST_RESPONSE`) evals only. For multi-turn or session-based evals see the [divyam CLI wiki](Home).
 
 ### 2a. Rubric
 
 *Evaluation → Rubrics.* Sets the dimensions, scales, and pass threshold.
-The Rubric can be set either via the Evalmate UI or via the API. The JSON is for the API, but for the UI you can just cut and paste the values from the JSON in the crresponding UI fields.
+The Rubric can be set either via the Evalmate UI or via the evalm8 API. The openAI spec for the API is available at https://evalm8.divyam.ai/api/v1/openapi.json - you can point the output to https://jsoneditoronline.org/. 
+For the UI you can just cut and paste the values from the JSON in the corresponding UI fields.
+
+*Note*: 
 
 <details><summary>Rubric definition (JSON)</summary>
 
@@ -306,7 +314,7 @@ The Rubric can be set either via the Evalmate UI or via the API. The JSON is for
 
 <details><summary>🖼️ Evalm8 → Rubric builder</summary>
 
-![Rubric builder](images/Router-Evalm8-Integration-Guide/rubric-builder.png)
+![Rubric builder](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/rubric-builder.png)
 
 </details>
 
