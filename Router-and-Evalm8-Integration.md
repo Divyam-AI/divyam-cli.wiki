@@ -161,7 +161,7 @@ The example used throughout: a **Tutor Eval** scoring tutor answers on Correctne
   "dimensions": [
     {
       "name": "Understandability",
-      "description": "Understandability of tutor responses"
+      "description": "Understandability of tutor responses",
       "scale": {
         "type": "integer",
         "min": 1,
@@ -173,7 +173,7 @@ The example used throughout: a **Tutor Eval** scoring tutor answers on Correctne
     },
     {
       "name": "Correctness",
-      "description": "Correctness of tutor responses"
+      "description": "Correctness of tutor responses",
       "scale": {
         "type": "integer",
         "min": 1,
