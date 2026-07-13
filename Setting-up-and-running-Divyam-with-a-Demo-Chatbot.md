@@ -283,7 +283,9 @@ Sous uses a single rubric, **Recipe Usefulness**, with two dimensions:
 
 Correctness is weighted double, with a higher floor. `min_passing_score` is a hard gate: miss it on any dimension and the answer fails, however good the average looks. So a clear, confident, wrong answer still fails, which is the point. `passing_score_threshold` (0.7) is a separate bar the weighted average has to clear.
 
-Create the rubric in the UI and fill each field from the JSON below. Every field maps one-to-one — including each dimension's `description`, which is **required**, not optional.
+Create the rubric in the UI via the UI Form and fill each field from the JSON below. Or navigate to the JSON tab and just paste the JSON here.
+
+Every field on the UI Form maps one-to-one — including each dimension's `description`, which is **required**, not optional.
 
 ```json
 {
@@ -325,21 +327,37 @@ The dimension descriptions are not decoration — the judges read them. *"Saying
 
 > **Creating a rubric through the API.** There is an endpoint — `POST /api/v1/workspace/{org_name}/{project_name}/evals/rubrics`, taking exactly the JSON above as its body — and the spec is published at `https://evalm8.divyam.ai/api/v1/openapi.json`. It has no documented authentication scheme today, and `/docs` and `/redoc` are not exposed by the ingress, so the UI is the supported path for now.
 
-</details>
-
-<details><summary>🖼️ Evalm8 → Rubric builder</summary>
-
-![Rubric builder](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/rubric-builder.png)
-
-</details>
-
 ### 2b. Model providers
 
-*Integrations → Model Providers.* Add the models the judges and your candidates run on.
+*Integrations → Model Providers.* Add the models the judges and your candidates run on. Create the model providers in the UI via the UI Form and fill each field from the JSON below. Or navigate to the JSON tab and just paste the JSON here.
+
+```json
+{
+  "id": "gemini-2.5-flash",
+  "provider": "google",
+  "model": "gemini-2.5-flash",
+  "endpoint": "https://generativelanguage.googleapis.com",
+  "base_model_name": null,
+  "description": null,
+  "api_key": "AIzaSyCpxTfsI3rCpVN3SVnnx_FbUxK5-rDOfzs",
+  "api_type": "COMPLETIONS",
+  "supported_modalities": [
+    "text"
+  ],
+  "model_configs": {},
+  "pricing": {
+    "input": 0.3,
+    "output": 2.5
+  },
+  "currency": "USD",
+  "per_n_tokens": 1000000,
+  "default_model": true
+}
+```
 
 <details><summary>🖼️ Evalm8 → Model providers</summary>
 
-![Model providers](images/Router-Evalm8-Integration-Guide/model-providers.png)
+![Rubric builder](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/model-providers.png)
 
 </details>
 
