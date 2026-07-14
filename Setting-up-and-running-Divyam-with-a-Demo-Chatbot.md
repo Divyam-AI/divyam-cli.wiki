@@ -453,13 +453,36 @@ Use origin `bespoke` for a fixed prompt, or `fine_tuned` so the judge learns fro
 
 *Evaluation → Evals.* 
 
-Name it, select the rubric, and for each dimension click Configure Judge, set `judge_id` to the judge slug, and paste the pipeline. The pipeline runs per trace: pick the last LLM span, guard against missing spans, extract `query` and `response` from `llm.input_messages` and `llm.output_messages`, then call the judge for a 1-to-5 score. No ground-truth field is needed, so it works on raw production traces.
+### 2d. Eval
 
-If your traces have LLM calls and need evaluation only at the query and response level, you do not need a custom pipeline.
+*Evaluation → Evals.* An eval is a rubric plus the judges that grade it. Name it, select the
+rubric, then add **one binding per rubric dimension**. Each binding holds a single judge.
 
-The example pipeline below adds guard and extraction steps before evaluation.
+Two dimensions means **two bindings with one judge each** — not one binding holding two judges,
+and not two separate evals. It stays a single eval; the rubric's weighting and pass threshold
+only combine the dimensions if they live in the same one.
 
-**Eval pipeline JSON for the Correctness binding**
+> **Bindings are matched to dimensions by position, not by name.** The rubric lists Correctness
+> first, so binding 0 must be the Correctness judge and binding 1 the Understandability judge.
+> Reverse them and Correctness gets scored by the clarity judge — with no error, just wrong
+> numbers.
+
+**The pipeline is optional.** A binding with exactly one judge can leave it empty, and Evalm8
+synthesizes a default: a heuristic extract step, then a call to the judge. The heuristic
+resolver finds the last LLM span, takes the user's question as `query` and the model's reply as
+`response`, and skips your system prompt. No ground-truth field is needed, so it works on raw
+production traces.
+
+Sous supplies an explicit pipeline anyway, so that a malformed trace fails cleanly instead of
+reaching the judge with empty input. Three steps:
+
+1. **guard** — exit early if the trace has no LLM span.
+2. **extract** — use the built-in `heuristic` resolver, the same one the default uses. Don't
+   hand-write CEL paths into span attributes: the heuristic resolver already knows to skip the
+   system message, which a naive `llm.input_messages[0]` does not.
+3. **call** — invoke the judge for a 1-to-5 score.
+
+`judge_id` in the call step must match the `id` you gave that judge in the binding.
 
 ```json
 {
@@ -505,51 +528,11 @@ The example pipeline below adds guard and extraction steps before evaluation.
 }
 ```
 
-**Eval pipeline JSON for the Understandability binding**
+The Understandability pipeline is identical except `judge_id` is `recipe-understandability-judge`.
 
-```json
-{
-  "steps": [
-    {
-      "id": "guard_llm_span",
-      "type": "guard",
-      "condition": {
-        "type": "cel",
-        "condition": "size(trace.spans.filter(s, s[\"openinference.span.kind\"] == \"LLM\")) > 0"
-      },
-      "on_fail": {
-        "result": {
-          "score": 1,
-          "reason": "No LLM span in this trace."
-        },
-        "reason": "Trace has no LLM span; nothing to grade."
-      }
-    },
-    {
-      "id": "extract",
-      "type": "extract",
-      "resolver": {
-        "type": "heuristic"
-      }
-    },
-    {
-      "id": "evaluate",
-      "type": "call",
-      "judge_id": "recipe-understandability-judge",
-      "input_mapping": {
-        "query": {
-          "type": "declarative",
-          "value": "extract.query"
-        },
-        "response": {
-          "type": "declarative",
-          "value": "extract.response"
-        }
-      }
-    }
-  ]
-}
-```
+> A guard exit scores the trace **1**, which reads as "a terrible answer" rather than "no
+> answer". Keep failed calls out of the raw dataset in the first place — the guard is a safety
+> net, not a data-cleaning step.
 
 **Evalm8 → Eval builder**
 
