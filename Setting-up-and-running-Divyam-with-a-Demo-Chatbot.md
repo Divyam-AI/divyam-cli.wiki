@@ -221,7 +221,15 @@ The router is now a transparent passthrough, returning the same responses as bef
 
 ---
 
-Set your baseline traffic split so the router logs traffic for later selector training: a small held-out `control` baseline (never used for training) and the rest routed with your default model (`selector_disabled`). The percentages are your call. In Step 4e you'll add the trained selector as a third bucket and shrink selector_disabled to make room for it, keeping control held back throughout.
+Set your baseline traffic split so the router logs traffic for later selector training: a small held-out `control` baseline (never used for training) and the rest routed with your default model (`selector_disabled`).  
+
+Traffic allocation puts every request into a bucket. The percentages are your call but they must add up to 100 — there is no default bucket.
+
+Right now you have two:
+* selector_disabled — served with your app's model. These are the prompts the selector will later be trained on.
+* control — also served with your app's model, but never used for training. It stays clean, so you have an honest before/after comparison once the selector is live.
+
+In Step 4e you'll add the trained selector as a third bucket and shrink selector_disabled to make room for it, keeping control held back throughout.
 
 ```bash
 divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabled": 90.0}'
@@ -251,7 +259,7 @@ Handy flags:
 
 Watch the traces arrive on your [dashboards](Access-your-Dashboards). They become the raw dataset in Step 2.
 
-Note for the demo: If you see many 502's or 429's from gemma, you could do separate runs - one for gemma with lower concurrency (say 1) and one for flash with the default concurrency.
+Note for the demo: If you see many 502s or 429s from Gemma, run the models separately — Gemma at --concurrency 1, Flash at the default. A 502 means the self-hosted box is struggling under load; a 429 means you're being rate-limited. Either way, ease off.
 
 ---
 
