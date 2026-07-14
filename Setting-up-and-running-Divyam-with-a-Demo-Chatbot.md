@@ -410,7 +410,7 @@ Use origin `bespoke` for a fixed prompt, or `fine_tuned` so the judge learns fro
   }
 }
 ```
-**JSON for Recipe Understandability Judge""
+**JSON for Recipe Understandability Judge**
 
 ```json
 
@@ -459,61 +459,45 @@ If your traces have LLM calls and need evaluation only at the query and response
 
 The example pipeline below adds guard and extraction steps before evaluation.
 
-<details><summary>Eval pipeline (JSON, abbreviated)</summary>
+**Eval pipeline JSON for the Correctness binding**
 
 ```json
 {
   "steps": [
     {
-      "id": "correctness_prompt_prefix",
-      "type": "static",
-      "result": "You are an expert evaluator assessing correctness..."
-    },
-    {
-      "id": "llm_span",
-      "type": "select",
-      "selector": {
-        "type": "cel",
-        "expression": "[last(sortByKey(trace.spans.filter(s, s[\"openinference.span.kind\"] == \"LLM\"), \"end_time\"))[\"span_id\"]]"
-      }
-    },
-    {
       "id": "guard_llm_span",
       "type": "guard",
       "condition": {
         "type": "cel",
-        "condition": "size(trace.spans) > 0"
+        "condition": "size(trace.spans.filter(s, s[\"openinference.span.kind\"] == \"LLM\")) > 0"
       },
       "on_fail": {
         "result": {
-          "reason": "No LLM span found.",
-          "score": 1
-        }
+          "score": 1,
+          "reason": "No LLM span in this trace."
+        },
+        "reason": "Trace has no LLM span; nothing to grade."
       }
     },
     {
-      "id": "extracted_inputs",
+      "id": "extract",
       "type": "extract",
       "resolver": {
-        "type": "cel",
-        "mapping": {
-          "query": "trace.spans[0].attributes[\"llm.input_messages\"][0][\"message.content\"]",
-          "response": "trace.spans[0].attributes[\"llm.output_messages\"][0][\"message.content\"]"
-        }
+        "type": "heuristic"
       }
     },
     {
-      "id": "correctness_score",
+      "id": "evaluate",
       "type": "call",
-      "judge_id": "correctness-judge",
+      "judge_id": "recipe-correctness-judge",
       "input_mapping": {
         "query": {
           "type": "declarative",
-          "value": "extracted_inputs.query"
+          "value": "extract.query"
         },
         "response": {
           "type": "declarative",
-          "value": "extracted_inputs.response"
+          "value": "extract.response"
         }
       }
     }
@@ -521,15 +505,55 @@ The example pipeline below adds guard and extraction steps before evaluation.
 }
 ```
 
-The Understandability pipeline is identical except `judge_id` is `understandability-judge`.
+**Eval pipeline JSON for the Understandability binding**
 
-</details>
+```json
+{
+  "steps": [
+    {
+      "id": "guard_llm_span",
+      "type": "guard",
+      "condition": {
+        "type": "cel",
+        "condition": "size(trace.spans.filter(s, s[\"openinference.span.kind\"] == \"LLM\")) > 0"
+      },
+      "on_fail": {
+        "result": {
+          "score": 1,
+          "reason": "No LLM span in this trace."
+        },
+        "reason": "Trace has no LLM span; nothing to grade."
+      }
+    },
+    {
+      "id": "extract",
+      "type": "extract",
+      "resolver": {
+        "type": "heuristic"
+      }
+    },
+    {
+      "id": "evaluate",
+      "type": "call",
+      "judge_id": "recipe-understandability-judge",
+      "input_mapping": {
+        "query": {
+          "type": "declarative",
+          "value": "extract.query"
+        },
+        "response": {
+          "type": "declarative",
+          "value": "extract.response"
+        }
+      }
+    }
+  ]
+}
+```
 
-<details><summary>🖼️ Evalm8 → Eval builder</summary>
+**Evalm8 → Eval builder**
 
-![Eval builder](images/Router-Evalm8-Integration-Guide/eval-builder.png)
-
-</details>
+![Eval builder](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/evals.png)
 
 ### 2e. Connection to the router
 
