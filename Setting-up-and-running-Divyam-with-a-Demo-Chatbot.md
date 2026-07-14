@@ -145,7 +145,7 @@ vllm:
       effective_start_date: 2025-01-01
 ```
 
-For the Sous demo, register the two models it routes between. Gemini Flash is publicly hosted; Gemma is self-hosted on vLLM, so it needs a pricing yaml (the `vllm` block above).
+For the Sous demo, register the two models it routes between. Gemini Flash is publicly hosted; Gemma is self-hosted on vLLM, so it needs a pricing yaml (the `vllm` block above). Also, Gemma doesn't need a provider API key, so you can put in any string of your choice.
 
 ```bash
 # Gemini 2.5 Flash - hosted by Google
@@ -203,16 +203,16 @@ The Router is OpenAI-compatible. If your app already uses the OpenAI SDK, keep y
 
 That `base_url` and key are the only change needed to **route** — your `messages` and the rest of your code are untouched, and no headers are required.
 
-*Optional request headers* 
+*Request headers that are optional but still needed* 
 
 None of these are needed to route; a call works without them. Add them (via `extra_headers` on your OpenAI SDK call, from your app or the dataset runner) when you want the analytics or eval features they unlock:
 
-| Header | Optional? | Needed for |
-| --- | --- | --- |
-| `x-user-id` | Yes | per-user analytics; needed for sticky routing  |
-| `x-flow-id` | Yes | filtering traffic by flow in dashboards |
-| `x-session-id` | Yes | required for SESSION_BASED evals |
-| `x-eval-request-id` | Yes | required for `TURN_BASED` evals (agentic flows) |
+| Header |  Needed for |
+| --- | --- |
+| `x-user-id` | per-user analytics; **needed** for sticky routing  |
+| `x-flow-id` | "needed* for filtering traffic by flow in dashboards |
+| `x-session-id` | required for SESSION_BASED evals |
+| `x-eval-request-id` | required for `TURN_BASED` evals (agentic flows) |
 
 In Sous this lives in `backend/app/llm_client.py` - the one module that talks to the Router. The `base_url`, key, and default model all come from environment variables, so the key stays server-side and the model name is never hardcoded.
 
@@ -221,7 +221,7 @@ The router is now a transparent passthrough, returning the same responses as bef
 
 ---
 
-Set your baseline traffic split so the router logs traffic for later selector training: a small held-out `control` baseline (never used for training) and the rest routed with your default model (`selector_disabled`). The percentages are your call.
+Set your baseline traffic split so the router logs traffic for later selector training: a small held-out `control` baseline (never used for training) and the rest routed with your default model (`selector_disabled`). The percentages are your call. In Step 4e you'll add the trained selector as a third bucket and shrink selector_disabled to make room for it, keeping control held back throughout.
 
 ```bash
 divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabled": 90.0}'
