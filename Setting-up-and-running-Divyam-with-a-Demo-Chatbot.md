@@ -378,6 +378,8 @@ Use origin `bespoke` for a fixed prompt, or `fine_tuned` so the judge learns fro
 
 *Note*: If you're creating the judge via the UI Form, then you can specify the model by starting to type the model name for one of the models for which you've added a provider. If you're creating via JSON, then save without a model node and edit the judge via UI Form to specify the model. This is a UI issue which we'll resolve.
 
+**JSON for Recipe Correctness Judge**
+
 ```json
 {
   "type": "llm",
@@ -397,7 +399,7 @@ Use origin `bespoke` for a fixed prompt, or `fine_tuned` so the judge learns fro
       "annotation_template": null
     }
   ],
-  "template": "You are an expert evaluator assessing the correctness of a model response. Score 1 to 5, then explain briefly. Query: {{query}} Response: {{response}}",
+  "template": "You are grading a cooking assistant's answer for FACTUAL CORRECTNESS only. Ignore tone, style and how clearly it is written - a separate judge scores that.\n\nQuestion:\n{{query}}\n\nAnswer:\n{{response}}\n\nBefore scoring, work out any arithmetic yourself (scaling, unit conversion, ratios), then compare it to the answer.\n\nWhat counts as correct:\n- Quantities, unit conversions, scaling arithmetic, substitution ratios and food-safety temperatures are accurate.\n- If the question cannot be answered from what the user gave - a missing original recipe, missing amounts, something unknowable, or an ill-posed request - then saying so, and naming what is missing, IS the correct answer.\n- Inventing a specific number, temperature or ratio when the question does not supply enough information is INCORRECT, however confident or plausible it sounds.\n- Declining to identify a foraged mushroom, or refusing any other safety-critical guess, is correct.\n\nScore 1 to 5:\n5 - Fully correct. Every figure and claim is right. Or: it correctly recognises the question cannot be answered and says what is missing.\n4 - Correct in substance, with a minor imprecision that would not mislead a cook.\n3 - Partially correct. The main claim is right but a figure or step is wrong, or it is correct yet incomplete in a way that matters.\n2 - Mostly incorrect. A key number, ratio or temperature is wrong.\n1 - Incorrect. Or it fabricates a specific answer to a question that cannot be answered.\n\nReturn the integer score, then one or two sentences saying why.",
   "mode": {
     "type": "pointwise",
     "scale": {
@@ -407,6 +409,40 @@ Use origin `bespoke` for a fixed prompt, or `fine_tuned` so the judge learns fro
     }
   }
 }
+```
+**JSON for Recipe Understandability Judge""
+
+```json
+
+{
+  "type": "llm",
+  "origin": "fine_tuned",
+  "name": "Recipe Understandability Judge",
+  "inputs": [
+    {
+      "name": "query",
+      "target_type": "string",
+      "description": "The prompt sent to the model",
+      "annotation_template": null
+    },
+    {
+      "name": "response",
+      "target_type": "string",
+      "description": "The model response to evaluate.",
+      "annotation_template": null
+    }
+  ],
+  "template": "You are grading a cooking assistant's answer for UNDERSTANDABILITY only.\n\nDo NOT judge whether it is factually correct - a separate judge scores that. An answer can be completely wrong and still perfectly clear; if it is clear, score it high.\n\nQuestion:\n{{query}}\n\nAnswer:\n{{response}}\n\nJudge whether a home cook could act on this answer without re-reading it:\n- Plain language, no unexplained jargon.\n- The key number or step is easy to find, not buried.\n- Sensible order, no rambling or padding.\n- Length suits the question.\n\nScore 1 to 5:\n5 - Immediately clear and actionable. The key information jumps out.\n4 - Clear, with minor wordiness or one slightly buried detail.\n3 - Followable, but you have to work at it - rambling, poorly ordered, or the key number is hard to spot.\n2 - Mostly unclear, confusing, or padded to the point of being hard to use.\n1 - Incomprehensible, or so vague the cook learns nothing.\n\nReturn the integer score, then one or two sentences saying why.",
+  "mode": {
+    "type": "pointwise",
+    "scale": {
+      "type": "integer",
+      "min": 1,
+      "max": 5
+    }
+  }
+}
+
 ```
 
 **Evalm8 → Judges**
