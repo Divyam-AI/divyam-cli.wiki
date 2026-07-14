@@ -129,7 +129,7 @@ divyam model-info create --provider-name <PROVIDER-NAME> \
   --provider-base-url <PROVIDER-BASE-URL> \
   --provider-api-key <PROVIDER-API-KEY> \
   --model-names <MODEL-NAMES> 
-  --model-pricing-yaml<PRICING-YAML>  # optional parameter
+  --model-pricing-yaml <PRICING-YAML>  # optional parameter
 ```
 
 If the model isn't publicly hosted and does not have pricing associated with it, then you'd need to provide the pricing information in a yaml file like so:
@@ -203,14 +203,14 @@ The Router is OpenAI-compatible. If your app already uses the OpenAI SDK, keep y
 
 That `base_url` and key are the only change needed to **route** — your `messages` and the rest of your code are untouched, and no headers are required.
 
-*Request headers that are optional but still needed* 
+*Optional request headers* 
 
-None of these are needed to route; a call works without them. Add them (via `extra_headers` on your OpenAI SDK call, from your app or the dataset runner) when you want the analytics or eval features they unlock:
+Add them (via `extra_headers` on your OpenAI SDK call, from your app or the dataset runner) when you want the analytics or eval features they unlock:
 
 | Header |  Needed for |
 | --- | --- |
 | `x-user-id` | per-user analytics; **needed** for sticky routing  |
-| `x-flow-id` | "needed* for filtering traffic by flow in dashboards |
+| `x-flow-id` | **needed** for filtering traffic by flow in dashboards |
 | `x-session-id` | required for SESSION_BASED evals |
 | `x-eval-request-id` | required for `TURN_BASED` evals (agentic flows) |
 
@@ -239,7 +239,7 @@ It reads a CSV of questions (the demo uses a set of ~200 recipe questions in dat
 
 ```bash
 # from the Sous repo root
-python3 scripts/run_dataset.py --input recipe-questions.csv \
+python3 scripts/run_dataset.py --input data/recipe-questions.csv \
   --models gemini-2.5-flash,google/gemma-4-E4B-it
 ```
 
@@ -251,7 +251,7 @@ Handy flags:
 
 Watch the traces arrive on your [dashboards](Access-your-Dashboards). They become the raw dataset in Step 2.
 
-Note for the demo: If you see many 502's from gemma, you could do separate runs - one for gemma with lower concurrency (say 1) and one for flash with the default concurrency.
+Note for the demo: If you see many 502's or 429's from gemma, you could do separate runs - one for gemma with lower concurrency (say 1) and one for flash with the default concurrency.
 
 ---
 
@@ -357,7 +357,7 @@ The dimension descriptions are not decoration — the judges read them. *"Saying
 }
 ```
 
-The model provider for gemma will have the same format. To get the actual model information, run the `divyam model-info ls | gemma`. This model does not need an API key to be set up, you can paste any string you'd like in that field.
+The model provider for gemma will have the same format. To get the actual model information, run the `divyam model-info ls | grep gemma`. This model does not need an API key to be set up, you can paste any string you'd like in that field.
 
 **Evalm8 → Model providers**
 
@@ -365,7 +365,7 @@ The model provider for gemma will have the same format. To get the actual model 
 
 ### 2c. Judges
 
-*Evaluation → Judges.* One LLM judge per dimension. For example, for the Correctness dimension in the rubric defined earlier, you can define a Recipe Correctness Judge. 
+*Evaluation → Judges.* One LLM judge per dimension. For example, for the Correctness dimension in the rubric defined earlier, you can define a Recipe Correctness Judge, which slugs to recipe-correctness-judge.
 Use origin `bespoke` for a fixed prompt, or `fine_tuned` so the judge learns from your golden dataset over time. The template holds the 1-to-5 scoring guide and reads `{{query}}` and `{{response}}`.
 
 *Note*: If you're creating the judge via the UI Form, then you can specify the model by starting to type the model name for one of the models for which you've added a provider. If you're creating via JSON, then save without a model node and edit the judge via UI Form to specify the model. This is a UI issue which we'll resolve.
@@ -398,14 +398,12 @@ Use origin `bespoke` for a fixed prompt, or `fine_tuned` so the judge learns fro
       "max": 5
     }
   }
+}
 ```
 
 **Evalm8 → Judges**
 
 ![Judges](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/judges.png)
-
-
-</details>
 
 ### 2d. Eval
 
