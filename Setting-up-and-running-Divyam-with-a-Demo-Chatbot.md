@@ -451,7 +451,9 @@ Use origin `bespoke` for a fixed prompt, or `fine_tuned` so the judge learns fro
 
 ### 2d. Eval
 
-*Evaluation → Evals.* Name it, select the rubric, and for each dimension click Configure Judge, set `judge_id` to the judge slug, and paste the pipeline. The pipeline runs per trace: pick the last LLM span, guard against missing spans, extract `query` and `response` from `llm.input_messages` and `llm.output_messages`, then call the judge for a 1-to-5 score. No ground-truth field is needed, so it works on raw production traces.
+*Evaluation → Evals.* 
+
+Name it, select the rubric, and for each dimension click Configure Judge, set `judge_id` to the judge slug, and paste the pipeline. The pipeline runs per trace: pick the last LLM span, guard against missing spans, extract `query` and `response` from `llm.input_messages` and `llm.output_messages`, then call the judge for a 1-to-5 score. No ground-truth field is needed, so it works on raw production traces.
 
 If your traces have LLM calls and need evaluation only at the query and response level, you do not need a custom pipeline.
 
