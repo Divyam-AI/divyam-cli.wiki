@@ -246,12 +246,12 @@ divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabl
 
 Now send a batch of questions through the Router so it logs traces — the raw material for the eval in Step 2. Sous ships a standalone runner, `scripts/run_dataset.py`, that uses the same OpenAI SDK call as the app.
 
-It reads a CSV of questions (the demo uses a set of ~200 recipe questions in data/recipe-questions.csv), sends each through the Router tagged with `x-flow-id=recipe-bot-dataset` (so these filter apart from live app traffic), runs it once per model, and writes `results.csv`.
+The dataset runner reads a CSV of questions (the demo uses a set of ~200 recipe questions in data/recipe-questions.csv), sends each through the Router tagged with `x-flow-id=recipe-bot-dataset` (so these filter apart from live app traffic), runs it once per model, and writes `results.csv`.
 
 ```bash
 # from the Sous repo root
 python3 scripts/run_dataset.py --input data/recipe-questions.csv \
-  --models gemini-2.5-flash,google/gemma-4-E4B-it
+  --models gemini-2.5-flash,google/gemma-4-E4B-it --flow-id recipe-bot-dataset
 ```
 
 Handy flags:
@@ -259,6 +259,7 @@ Handy flags:
 - `--concurrency 1` — ease off a slow self-hosted model that returns 502 under load.
 - `--max-retries` / `--retry-backoff` — auto-retry transient 502s (on by default).
 - `--verbose` — print each call as it finishes (otherwise a tick every 20).
+- `--flow-id` - tag the traffic with the specified flow id in the http header
 
 Watch the traces arrive on your [dashboards](Access-your-Dashboards). They become the raw dataset in Step 2.
 
@@ -571,23 +572,25 @@ Pick **DivyamConnection**, set the Base URL, paste your **Router** service accou
 
 Use the **Create Raw Dataset** workflow to pull router traces into Evalm8.
 
-*Workflows → Create Raw Dataset.* Pick the connection and run.
+*Workflows → Create Raw Dataset.* 
 
-<details><summary>🖼️ Evalm8 → Workflows → Create Raw Dataset</summary>
+Pick the connection you created and run it. You can scope the run by providing dates for which you want traces to be collected. Also, if you specified the flow-id in your data run, you can use it here to further filter the data that will be used to train the router's selector.
 
-![Create Raw Dataset](images/Router-Evalm8-Integration-Guide/create-raw-dataset.png)
+**Evalm8 → Workflows → Create Raw Dataset**
 
-</details>
+![Create Raw Dataset](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/raw-dataset.png)
 
-On successful completion you should see the raw dataset under *Evalm8 → Datasets → Raw*.
+The `Create Raw Dataset Execution` screen shows the progress of execution.
 
-<details><summary>The dataset looks something like this</summary>
+![Create Raw Dataset Execution](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/raw-dataset-execution.png)
 
-![Raw Dataset table view](images/Router-Evalm8-Integration-Guide/raw-dataset-1.png)
+*Evalm8 → Datasets → Raw*
 
-![Raw Dataset traces view](images/Router-Evalm8-Integration-Guide/raw-dataset-2.png)
+On successful completion you should see the raw dataset under Evalm8 → Datasets → Raw. Clicking on te dataset will show you the traces in the dataset.
 
-</details>
+![Raw Dataset](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/raw-dataset-traces.png)
+
+
 
 **Smoke test (optional).** To set a baseline for your seed judges, run evaluation on the raw dataset: *Workflows → Evaluate Dataset*, pick the eval and the raw dataset, then Run. It scores every trace 1 to 5 (aggregate normalised 0 to 1) with judge reasoning, visible in the Evaluations tab.
 
