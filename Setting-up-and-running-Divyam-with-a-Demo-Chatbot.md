@@ -2,7 +2,7 @@
 
 This guide walks you through the steps to use and train Divyam Router leveraging evals from Divyam Evalm8, to achieve your quality and cost-saving goals.
 
-You can drive the router from the `divyam` CLI and evalm8 via the Evalm8 web UI. Full command reference and per-topic guides live in the [divyam CLI wiki](Home).
+You can drive the `divyam` CLI and Evalm8 via the Evalm8 web UI. Full command reference and per-topic guides live in the [divyam CLI wiki](Home).
 
 ```text
 Your app ──▶ Divyam Router ──▶ chosen model (OpenAI, Gemini, Claude, ...)
@@ -21,9 +21,9 @@ Your app ──▶ Divyam Router ──▶ chosen model (OpenAI, Gemini, Claude,
 
 ## TLDR: The Loop for running Divyam
 
-1. **Onboard**: point your app at the router (transparent passthrough).
+1. **Onboard**: point your app at the Router (transparent passthrough).
 2. **Define quality**: build a rubric, judges, and an eval in Evalm8.
-3. **Connect**: register the eval on your router service account.
+3. **Connect**: register the eval on your Router service account.
 4. **Route**: train a selector and let it pick the best model per request.
 
 Repeat as new models ship.
@@ -42,16 +42,16 @@ New to the CLI? Start with [Installation](Installation).
 
 | Accesses | Details | Notes |
 | --- | --- | --- |
-| **Access to the Evalm8 UI** | Username and password | For hosted divyam, Evalm8 UI is at https://evalm8.divyam.ai/ |
-| **Access to dashboards** | Username and password | For hosted divyam, the dashboard is at https://dashboard.divyam.ai/ |
-| **Provider Name, API keys and base URL for model** | Needed for registering models with the router | Example provider base URL: https://generativelanguage.googleapis.com/ |
+| **Access to the Evalm8 UI** | Username and password | For hosted Divyam, Evalm8 UI is at https://evalm8.divyam.ai/ |
+| **Access to dashboards** | Username and password | For hosted Divyam, the dashboard is at https://dashboard.divyam.ai/ |
+| **Provider Name, API keys and base URL for model** | Needed for registering models with the Router | Example provider base URL: https://generativelanguage.googleapis.com/ |
 
 ### Keys you'll need
 
 | Key | Where you get it | Where it's used |
 | --- | --- | --- |
-| **Router API key** | `divyam sa create` output | Your app's `api_key` when calling the router, and pasted into the Evalm8 Connection |
-| **Evalm8 API key** | Provisioned by Divyam | `--class-init-config` when registering the eval on the router (Step 3) |
+| **Router API key** | `divyam sa create` output | Your app's `api_key` when calling the Router, and pasted into the Evalm8 Connection |
+| **Evalm8 API key** | Provisioned by Divyam | `--class-init-config` when registering the eval on the Router (Step 3) |
 
 These are two different keys. Do not swap them.
 
@@ -73,37 +73,37 @@ These are two different keys. Do not swap them.
 How you get these depends on your deployment. Once the org and service accounts are created in either of the deployment types described below, export the variables DIVYAM_ORG_ID and DIVYAM_API_TOKEN if you're going to work with one org and/or service account. Otherwise follow the steps in [Configure the CLI](#configure-the-cli).
 
 #### Managed Divyam (Divyam-hosted at `https://api.divyam.ai`)
-Create the org and the service account yourself. Org creation will output and org ID and service account creation will output a service account ID and a divyam API key. Save the API key printed for the service account, it is shown only once. 
+Create the org and the service account yourself. Org creation will output and org ID and service account creation will output a service account ID and a divyam API key. Save the API key printed for the service account, it is shown only once.
 
-  ```bash
-# ORG-NAME: the name for the org, such as Acme. 
+```bash
+# ORG-NAME: the name for the org, such as Acme.
 # You'll need the ORG ID from the output for configuring the CLI.
 
-  divyam org create --name <ORG-NAME>
-  export DIVYAM_ORG_ID=<ORG-ID-FROM-OUTPUT>
+divyam org create --name <ORG-NAME>
+export DIVYAM_ORG_ID=<ORG-ID-FROM-OUTPUT>
 
-# SERVICE-ACCOUNT-NAME: the name for the service account, such as acme-prod. 
+# SERVICE-ACCOUNT-NAME: the name for the service account, such as acme-prod.
 # You'll need the service account ID and the API Key from the output for configuring the CLI.
 
-  divyam sa create --name <SERVICE-ACCOUNT-NAME>
-  export DIVYAM_API_TOKEN= <API-KEY-FROM-OUTPUT> # for ex. divyam-v1-********
-  ```
+divyam sa create --name <SERVICE-ACCOUNT-NAME>
+export DIVYAM_API_TOKEN= <API-KEY-FROM-OUTPUT> # for ex. divyam-v1-********
+```
 #### On-prem Divyam
 Deployed in your environment: Divyam provides the deployment to your environment. Your administrators give you the org id, service account id, and API key. Export them the same way:
 
-  ```bash
-  export DIVYAM_ORG_ID=<ORG-ID>
-  export DIVYAM_API_TOKEN=<API-KEY>            # for ex. divyam-v1-********
-  ```
+```bash
+export DIVYAM_ORG_ID=<ORG-ID>
+export DIVYAM_API_TOKEN=<API-KEY>            # for ex. divyam-v1-********
+```
 
 ### Configure the CLI
 
-Save a reusable config profile and activate it. This step is the same for both deployments. Only the endpoint differs: use `https://api.divyam.ai` for managed, or your internal router host for on-prem.
+Save a reusable config profile and activate it. This step is the same for both deployments. Only the endpoint differs: use `https://api.divyam.ai` for managed, or your internal Router host for on-prem.
 
 ```bash
 # SERVICE-ACCOUNT-NAME: the name of the service account set up for you, acme-prod for example
 # DIVYAM-ENDPOINT: https://api.divyam.ai (managed) or your internal router host (on-prem)
-# DIVYAM-ORG-ID: the org id set up for you, output of `divyam org create` 
+# DIVYAM-ORG-ID: the org id set up for you, output of `divyam org create`
 # SERVICE-ACCOUNT-ID: the ID of the service account set up for you
 # DIVYAM-API-KEY: the Divyam API ID set up for you
 
@@ -117,7 +117,6 @@ divyam config use -c <SERVICE-ACCOUNT-NAME>
 Register a provider and the model(s) you run today.
 
 ```bash
-
 # PROVIDER-NAME: the name of the model provider, such as openai
 # PROVIDER-BASE-URL: the base URL for the model provider, such as https://api.openai.com/v1
 # PROVIDER-API-KEY: your key for the open ai provider
@@ -128,14 +127,13 @@ Register a provider and the model(s) you run today.
 divyam model-info create --provider-name <PROVIDER-NAME> \
   --provider-base-url <PROVIDER-BASE-URL> \
   --provider-api-key <PROVIDER-API-KEY> \
-  --model-names <MODEL-NAMES> 
+  --model-names <MODEL-NAMES>
   --model-pricing-yaml <PRICING-YAML>  # optional parameter
 ```
 
 If the model isn't publicly hosted and does not have pricing associated with it, then you'd need to provide the pricing information in a yaml file like so:
 
 ```yaml
-
 vllm:
   google/gemma-4-E4B-it:
     - currency: usd
@@ -164,7 +162,7 @@ divyam model-info create --provider-name vllm \
 
 Model names are used as-is (no `provider:` prefix): the string you pass is exactly what's registered, e.g. `gemini-2.5-flash` and `google/gemma-4-E4B-it`.
 
-Test a model you just added by chatting to it through the router, passing the model name as an argument. Adding a --debug flag to divyam chat will run it in debug mode where it'll print a bunch of additional information.
+Test a model you just added by chatting to it through the Router, passing the model name as an argument. Adding a `--debug` flag to `divyam chat` will run it in debug mode where it prints additional diagnostic information.
 
 ```bash
 # MODEL-NAME: the model name you want to chat with, for example google/gemma-4-E4B-it
@@ -179,13 +177,16 @@ You can get a list of registered models with the `divyam model-info ls` command
 divyam model-info ls
 ```
 ---
+
+### Point your app at the Router
+
 The Router is OpenAI-compatible. If your app already uses the OpenAI SDK, keep your code and just point the client at Divyam. In most cases that's a single line.
 
 *Before* — talking directly to the provider:
 
 ```python
   from openai import OpenAI
-  
+
   client = OpenAI(api_key="sk-...")
   client.chat.completions.create(model="gpt-4o", messages=[...])
 ```
@@ -194,7 +195,7 @@ The Router is OpenAI-compatible. If your app already uses the OpenAI SDK, keep y
 
 ```python
   from openai import OpenAI
-  
+
   client = OpenAI( base_url="https://api.divyam.ai/v1",   # the only change: point at the Router
                    api_key="divyam-v1-********",          # your Divyam service-account key
   )
@@ -203,33 +204,35 @@ The Router is OpenAI-compatible. If your app already uses the OpenAI SDK, keep y
 
 That `base_url` and key are the only change needed to **route** — your `messages` and the rest of your code are untouched, and no headers are required.
 
-*Optional request headers* 
+*Optional request headers*
 
 Add them (via `extra_headers` on your OpenAI SDK call, from your app or the dataset runner) when you want the analytics or eval features they unlock:
 
-| Header |  Needed for |
+| Header | Needed for |
 | --- | --- |
 | `x-user-id` | per-user analytics; **needed** for sticky routing  |
 | `x-flow-id` | **needed** for filtering traffic by flow in dashboards |
 | `x-session-id` | required for SESSION_BASED evals |
 | `x-eval-request-id` | required for `TURN_BASED` evals (agentic flows) |
 
-In Sous this lives in `backend/app/llm_client.py` - the one module that talks to the Router. The `base_url`, key, and default model all come from environment variables, so the key stays server-side and the model name is never hardcoded.
+In Sous this lives in `backend/app/llm_client.py` — the one module that talks to the Router. The `base_url`, key, and default model all come from environment variables, so the key stays server-side and the model name is never hardcoded.
 
 
-The router is now a transparent passthrough, returning the same responses as before with full logging. Watch requests arrive in real time on your [dashboards](Access-your-Dashboards).
+The Router is now a transparent passthrough, returning the same responses as before with full logging. Watch requests arrive in real time on your [dashboards](Access-your-Dashboards).
 
 ---
 
-Set your baseline traffic split so the router logs traffic for later selector training: a small held-out `control` baseline (never used for training) and the rest routed with your default model (`selector_disabled`).  
+### Set the baseline traffic split
+
+Set your baseline traffic split so the Router logs traffic for later selector training: a small held-out `control` baseline (never used for training) and the rest routed with your default model (`selector_disabled`).
 
 Traffic allocation puts every request into a bucket. The percentages are your call but they must add up to 100 — there is no default bucket.
 
 Right now you have two:
-* selector_disabled — served with your app's model. These are the prompts the selector will later be trained on.
-* control — also served with your app's model, but never used for training. It stays clean, so you have an honest before/after comparison once the selector is live.
+- `selector_disabled` — served with your app's model. These are the prompts the selector will later be trained on.
+- `control` — also served with your app's model, but never used for training. It stays clean, so you have an honest before/after comparison once the selector is live.
 
-In Step 4e you'll add the trained selector as a third bucket and shrink selector_disabled to make room for it, keeping control held back throughout.
+In Step 4e you'll add the trained selector as a third bucket and shrink `selector_disabled` to make room for it, keeping `control` held back throughout.
 
 ```bash
 divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabled": 90.0}'
@@ -241,7 +244,7 @@ divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabl
 
 ### Generate traffic with the dataset runner
 
-Now send a batch of questions through the Router so it logs traces - the raw material for the eval in Step 2. Sous ships a standalone runner, `scripts/run_dataset.py`, that uses the same OpenAI SDK call as the app.
+Now send a batch of questions through the Router so it logs traces — the raw material for the eval in Step 2. Sous ships a standalone runner, `scripts/run_dataset.py`, that uses the same OpenAI SDK call as the app.
 
 It reads a CSV of questions (the demo uses a set of ~200 recipe questions in data/recipe-questions.csv), sends each through the Router tagged with `x-flow-id=recipe-bot-dataset` (so these filter apart from live app traffic), runs it once per model, and writes `results.csv`.
 
@@ -252,25 +255,25 @@ python3 scripts/run_dataset.py --input data/recipe-questions.csv \
 ```
 
 Handy flags:
-- `--filter bucket=easy --limit 5` - quick smoke test before the full run.
-- `--concurrency 1` - ease off a slow self-hosted model that returns 502 under load.
-- `--max-retries` / `--retry-backoff` - auto-retry transient 502s (on by default).
-- `--verbose` - print each call as it finishes (otherwise a tick every 20).
+- `--filter bucket=easy --limit 5` — quick smoke test before the full run.
+- `--concurrency 1` — ease off a slow self-hosted model that returns 502 under load.
+- `--max-retries` / `--retry-backoff` — auto-retry transient 502s (on by default).
+- `--verbose` — print each call as it finishes (otherwise a tick every 20).
 
 Watch the traces arrive on your [dashboards](Access-your-Dashboards). They become the raw dataset in Step 2.
 
-Note for the demo: If you see many 502s or 429s from Gemma, run the models separately — Gemma at --concurrency 1, Flash at the default. A 502 means the self-hosted box is struggling under load; a 429 means you're being rate-limited. Either way, ease off.
+Note for the demo: If you see many 502s or 429s from Gemma, run the models separately — Gemma at `--concurrency 1`, Flash at the default. A 502 means the self-hosted box is struggling under load; a 429 means you're being rate-limited. Either way, ease off.
 
 ---
 
 ## Step 2: Build an eval in Evalm8
 
-**Access first:** Divyam provisions the service accounts and API keys you need (one for the router and one for Evalm8), or ask your Divyam installation administrators for these. Your account must be added to the org with the **Evaluator** project role (Settings → Project Roles). Then sign in to Evalm8 (`https://evalm8.divyam.ai`) and switch to your project.
+**Access first:** Divyam provisions the service accounts and API keys you need (one for the Router and one for Evalm8), or ask your Divyam installation administrators for these. Your account must be added to the org with the **Evaluator** project role (Settings → Project Roles). Then sign in to Evalm8 (`https://evalm8.divyam.ai`) and switch to your project.
 
 The eval is built in the following sub-steps:
 
 - **(2a-2d) Define** the evaluation criteria (rubric) and create seed judges.
-- **(2e-2f) Raw dataset**: pull router traces to serve as the raw dataset without any annotations.
+- **(2e-2f) Raw dataset**: pull Router traces to serve as the raw dataset without any annotations.
 - **(2g) Golden dataset**: sample traces and collect human annotations from your domain experts.
 - **(2h) Refine**: refine the judges to better align with the human-annotated golden dataset.
 
@@ -341,6 +344,8 @@ The dimension descriptions are not decoration — the judges read them. *"Saying
 
 *Integrations → Model Providers.* Add the models the judges run on. Create the model providers in the UI via the UI Form and fill each field from the JSON below. Or navigate to the JSON tab and just paste the JSON here.
 
+**JSON for the Gemini Flash model provider**
+
 ```json
 {
   "id": "gemini-2.5-flash",
@@ -365,7 +370,8 @@ The dimension descriptions are not decoration — the judges read them. *"Saying
 }
 ```
 
-To get the actual model information, run the `divyam model-info ls | grep gemini-2.5-flash`. 
+To get the actual model information, run `divyam model-info ls | grep gemini-2.5-flash` to read its endpoint and pricing values.
+
 **Evalm8 → Model providers**
 
 ![Model providers](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/model-providers.png)
@@ -375,7 +381,7 @@ To get the actual model information, run the `divyam model-info ls | grep gemini
 *Evaluation → Judges.* One LLM judge per dimension. For example, for the Correctness dimension in the rubric defined earlier, you can define a Recipe Correctness Judge, which slugs to recipe-correctness-judge.
 Use origin `bespoke` for a fixed prompt, or `fine_tuned` so the judge learns from your golden dataset over time. The template holds the 1-to-5 scoring guide and reads `{{query}}` and `{{response}}`.
 
-The judge will by default pick your default model that you've registered with evalm8, or the first one. If no model providers are registered, the judge will error out.
+The judge will by default pick your default model that you've registered with Evalm8, or the first one. If no model providers are registered, the judge will error out.
 
 *Note*: If you're creating the LLM judge via the UI Form, then you can also specify the associated model by starting to type the model name for one of the models for which you've added a provider. If you're creating via JSON, then save without a model node and edit the judge via UI Form to specify the model. This is a UI issue which we'll resolve.
 
@@ -414,7 +420,6 @@ The judge will by default pick your default model that you've registered with ev
 **JSON for Recipe Understandability Judge**
 
 ```json
-
 {
   "type": "llm",
   "origin": "fine_tuned",
@@ -449,10 +454,6 @@ The judge will by default pick your default model that you've registered with ev
 **Evalm8 → Judges**
 
 ![Judges](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/judges.png)
-
-### 2d. Eval
-
-*Evaluation → Evals* 
 
 ### 2d. Eval
 
@@ -541,12 +542,12 @@ The Understandability pipeline is identical except `judge_id` is `recipe-underst
 
 ![Eval builder](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/evals.png)
 
-### 2e. Connection to the router
+### 2e. Connection to the Router
 
-Register a **Connection** so Evalm8 can pull traces from your router.
+Register a **Connection** so Evalm8 can pull traces from your Router.
 
-*Integrations → Connections → Create New Connection.* 
-Pick **DivyamConnection**, set the Base URL, paste your **router** service account API key, click Test Connection, then Register.
+*Integrations → Connections → Create New Connection.*
+Pick **DivyamConnection**, set the Base URL, paste your **Router** service account API key, click Test Connection, then Register.
 
 **JSON for Recipe Trace Connector**
 
@@ -560,7 +561,9 @@ Pick **DivyamConnection**, set the Base URL, paste your **router** service accou
 }
 ```
 
-While running the demo, you may run into a 'too many requests' error. If you do, then change the base_url to `http://router-controller-prod-svc.router-controller-prod-ns/`
+> While running the demo, you may run into a 'too many requests' error. If you do, then change the base_url to `http://router-controller-prod-svc.router-controller-prod-ns/`
+
+**Evalm8 → Connections**
 
 ![Create Connection](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/connections.png)
 
