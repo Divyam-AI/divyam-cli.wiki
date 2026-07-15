@@ -582,9 +582,9 @@ Pick the connection you created and run it. You can scope the run by providing d
 
 The `Create Raw Dataset Execution` screen shows the progress of execution.
 
-![Create Raw Dataset Execution](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/raw-dataset-execution.png)
+![Create Raw Dataset Execution](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/raw-dataset-exec.png)
 
-*Evalm8 → Datasets → Raw*
+**Evalm8 → Datasets → Raw**
 
 On successful completion you should see the raw dataset under Evalm8 → Datasets → Raw. Clicking on te dataset will show you the traces in the dataset.
 
