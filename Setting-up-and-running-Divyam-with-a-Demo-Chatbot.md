@@ -339,7 +339,7 @@ The dimension descriptions are not decoration — the judges read them. *"Saying
 
 ### 2b. Model providers
 
-*Integrations → Model Providers.* Add the models the judges and your candidates run on. Create the model providers in the UI via the UI Form and fill each field from the JSON below. Or navigate to the JSON tab and just paste the JSON here.
+*Integrations → Model Providers.* Add the models the judges run on. Create the model providers in the UI via the UI Form and fill each field from the JSON below. Or navigate to the JSON tab and just paste the JSON here.
 
 ```json
 {
@@ -365,8 +365,7 @@ The dimension descriptions are not decoration — the judges read them. *"Saying
 }
 ```
 
-The model provider for gemma will have the same format. To get the actual model information, run the `divyam model-info ls | grep gemma`. This model does not need an API key to be set up, you can paste any string you'd like in that field.
-
+To get the actual model information, run the `divyam model-info ls | grep gemini-2.5-flash`. 
 **Evalm8 → Model providers**
 
 ![Model providers](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/model-providers.png)
@@ -376,7 +375,9 @@ The model provider for gemma will have the same format. To get the actual model 
 *Evaluation → Judges.* One LLM judge per dimension. For example, for the Correctness dimension in the rubric defined earlier, you can define a Recipe Correctness Judge, which slugs to recipe-correctness-judge.
 Use origin `bespoke` for a fixed prompt, or `fine_tuned` so the judge learns from your golden dataset over time. The template holds the 1-to-5 scoring guide and reads `{{query}}` and `{{response}}`.
 
-*Note*: If you're creating the judge via the UI Form, then you can specify the model by starting to type the model name for one of the models for which you've added a provider. If you're creating via JSON, then save without a model node and edit the judge via UI Form to specify the model. This is a UI issue which we'll resolve.
+The judge will by default pick your default model that you've registered with evalm8, or the first one. If no model providers are registered, the judge will error out.
+
+*Note*: If you're creating the LLM judge via the UI Form, then you can also specify the associated model by starting to type the model name for one of the models for which you've added a provider. If you're creating via JSON, then save without a model node and edit the judge via UI Form to specify the model. This is a UI issue which we'll resolve.
 
 **JSON for Recipe Correctness Judge**
 
@@ -451,7 +452,7 @@ Use origin `bespoke` for a fixed prompt, or `fine_tuned` so the judge learns fro
 
 ### 2d. Eval
 
-*Evaluation → Evals.* 
+*Evaluation → Evals* 
 
 ### 2d. Eval
 
@@ -474,7 +475,7 @@ resolver finds the last LLM span, takes the user's question as `query` and the m
 production traces.
 
 Sous supplies an explicit pipeline anyway, so that a malformed trace fails cleanly instead of
-reaching the judge with empty input. Three steps:
+reaching the judge with empty input. The pipeline has steps:
 
 1. **guard** — exit early if the trace has no LLM span.
 2. **extract** — use the built-in `heuristic` resolver, the same one the default uses. Don't
@@ -483,6 +484,8 @@ reaching the judge with empty input. Three steps:
 3. **call** — invoke the judge for a 1-to-5 score.
 
 `judge_id` in the call step must match the `id` you gave that judge in the binding.
+
+**JSON for Recipe Usefulness Eval Pipeline**
 
 ```json
 {
@@ -542,13 +545,24 @@ The Understandability pipeline is identical except `judge_id` is `recipe-underst
 
 Register a **Connection** so Evalm8 can pull traces from your router.
 
-*Integrations → Connections → Create New Connection.* Pick **DivyamConnection**, set the Base URL, paste your **router** service account API key, click Test Connection, then Register.
+*Integrations → Connections → Create New Connection.* 
+Pick **DivyamConnection**, set the Base URL, paste your **router** service account API key, click Test Connection, then Register.
 
-<details><summary>🖼️ Evalm8 → Create Connection</summary>
+**JSON for Recipe Trace Connector**
 
-![Create Connection](images/Router-Evalm8-Integration-Guide/connection.png)
+```json
+{
+  "name": "Recipe Trace Connector",
+  "description": "Connector for router traces for the Sous chatbot",
+  "kind": "divyam",
+  "base_url": "https://api.divyam.ai",
+  "api_key": "**********"
+}
+```
 
-</details>
+While running the demo, you may run into a 'too many requests' error. If you do, then change the base_url to `http://router-controller-prod-svc.router-controller-prod-ns/`
+
+![Create Connection](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/connections.png)
 
 ### 2f. Raw dataset from router traces
 
