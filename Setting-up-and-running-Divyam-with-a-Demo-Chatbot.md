@@ -655,9 +655,16 @@ A guard exit (a trace with no usable LLM span) also shows 0.00, because it recor
 </details>
 
 
-### 2g. Golden dataset (human annotation)
+### 2g. Creating a Golden dataset
 
-**2g-i. Create the golden dataset.** *Workflows → Create Eval Golden Dataset.* Pick the eval and raw dataset, then Run. It samples traces, creates an annotation task, and pauses at **Await Data Annotation** for human reviewers.
+*Workflows → Create Eval Golden Dataset* 
+
+Pick the eval and the raw dataset, then launch the workflow. The sample size of 400 questions (200 each for gemma and flash 2.5) is not large, so here `Sampled Records` is set to 400. The Train vs Test ratio is 0.7.
+
+![Creating a Golden Dataset](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/create-golden-dataset.png)
+
+
+This workflow samples traces, creates an annotation task, and pauses at **Await Data Annotation** for human reviewers.
 
 <details><summary>🖼️ Evalm8 → Create Eval Golden Dataset (completed)</summary>
 
