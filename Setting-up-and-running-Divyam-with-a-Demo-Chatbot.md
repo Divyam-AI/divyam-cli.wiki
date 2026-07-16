@@ -586,19 +586,26 @@ The `Create Raw Dataset Execution` screen shows the progress of execution.
 
 **Evalm8 → Datasets → Raw**
 
-On successful completion you should see the raw dataset under Evalm8 → Datasets → Raw. Clicking on te dataset will show you the traces in the dataset.
+On successful completion you should see the raw dataset under Evalm8 → Datasets → Raw. Clicking on the dataset will show you the traces in the dataset.
 
 ![Raw Dataset](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/raw-dataset-traces.png)
 
+**Evaluate the raw dataset.** 
+Before collecting any human labels, run your eval once over the traces you just imported. It scores every trace with your two
+judges — a 1-to-5 per dimension, normalised to 0–1 and combined by the rubric, each with the judge's written reasoning — so you can see how the judges behave on real traffic and catch problems before you invest in annotation. If a batch of traces comes back pinned at the bottom of the scale, that usually means the responses are empty or malformed (for example, model calls that failed) — far
+cheaper to spot here than after you've annotated.
 
+There are a couple of things to know about this evaluate run. It's a **prerequisite for refining the judges** in the next steps — Refine expects this workflow to have run first. But it is **not** reused by the golden-dataset step or by selector training; both of those score responses themselves. So this is more of a sanity check on your judges — not a step that feeds the pipeline. If your judges already score sensibly and you don't plan to refine them, you can skip it.
 
-**Smoke test (optional).** To set a baseline for your seed judges, run evaluation on the raw dataset: *Workflows → Evaluate Dataset*, pick the eval and the raw dataset, then Run. It scores every trace 1 to 5 (aggregate normalised 0 to 1) with judge reasoning, visible in the Evaluations tab.
+*Workflows → Evaluate Dataset.* 
+Pick the eval and the raw dataset, then Run. Scores appear in the Evaluations tab.
 
-<details><summary>🖼️ Evalm8 → Evaluate Dataset (running)</summary>
+![Evaluate Dataset Workflow](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-dataset-workflow.png)
 
-![Evaluate Dataset](images/Router-Evalm8-Integration-Guide/evaluate-run.png)
+Click on start, then fill in the JSON URL (start typing `raw...` and it'll show up a list of raw datasets for you, in this case could be just one dataset if you ran `Create Raw Dataset` just this one time. Launch the workflow.
 
-</details>
+![Evaluate Dataset Execution](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-dataset-exec.png)
+
 
 <details><summary>What the normalised scores mean</summary>
 
