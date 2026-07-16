@@ -666,11 +666,8 @@ Pick the eval and the raw dataset, then launch the workflow. The sample size of 
 
 This workflow samples traces, creates an annotation task, and pauses at **Await Data Annotation** for human reviewers.
 
-<details><summary>🖼️ Evalm8 → Create Eval Golden Dataset (completed)</summary>
+![Creating a Golden Dataset Execution](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/golden-dataset-execution.png)
 
-![Golden Dataset workflow](images/Router-Evalm8-Integration-Guide/golden-dataset.png)
-
-</details>
 
 **2g-ii. Annotate in Argilla.** Each record shows the `query`, the `response`, and the judge's pre-scored suggestion as a starting point. Enter your own score (1 to 5) and reasoning, then **Submit** each record (drafts do not advance the workflow). Submitted labels become the train and test splits.
 
