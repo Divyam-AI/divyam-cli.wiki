@@ -597,7 +597,7 @@ cheaper to spot here than after you've annotated.
 
 There are a couple of things to know about this evaluate run. It's a **prerequisite for refining the judges** in the next steps — Refine expects this workflow to have run first. But it is **not** reused by the golden-dataset step or by selector training; both of those score responses themselves. So this is more of a sanity check on your judges — not a step that feeds the pipeline. If your judges already score sensibly and you don't plan to refine them, you can skip it.
 
-*Workflows → Evaluate Dataset.* 
+*Workflows → Evaluate Dataset* 
 Pick the eval and the raw dataset, then Run. Scores appear in the Evaluations tab.
 
 ![Evaluate Dataset Workflow](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-dataset-workflow.png)
@@ -605,6 +605,18 @@ Pick the eval and the raw dataset, then Run. Scores appear in the Evaluations ta
 Click on start, then fill in the JSON URL (start typing `raw...` and it'll show up a list of raw datasets for you, in this case could be just one dataset if you ran `Create Raw Dataset` just this one time. Launch the workflow.
 
 ![Evaluate Dataset Execution](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-dataset-exec.png)
+
+*Datasets → Evaluations*
+
+Once the workflow is run, you can check out the evaluation at Datasets → Evaluations.
+
+![Evaluations](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/dataset-eval.png)
+
+Clicking on the evaluation dataset will show you ...
+
+
+
+
 
 
 <details><summary>What the normalised scores mean</summary>
