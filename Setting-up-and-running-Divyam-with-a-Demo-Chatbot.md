@@ -606,31 +606,54 @@ Click on start, then fill in the JSON URL (start typing `raw...` and it'll show 
 
 ![Evaluate Dataset Execution](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-dataset-exec.png)
 
-*Datasets → Evaluations*
+*Reading the results*
 
 Once the workflow is run, you can check out the evaluation at Datasets → Evaluations.
 
 ![Evaluations](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/dataset-eval.png)
 
-Clicking on the evaluation dataset will show you ...
 
+The run writes an **evaluation-result** file under *Datasets → Evaluations*; open it for a per-trace table. 
 
+![Evaluation Traces](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-trace.png)
 
+Each row is one scored trace. **Trace ID** links to the full detail. 
+**Root operation** shows the span that was scored and which model served it (here `llm.google/gemma-4-E4B-it`).
+**Input** and **Output** preview the request and the reply. 
+**Spans** is how many spans the trace holds — the model call plus the eval's rubric and per-dimension spans. 
+**Status** is the request's own health (`OK` means the call succeeded, which is separate from whether the answer passed). 
+The scoring columns sit under your eval's name: **Aggregate** is the aggregate score (0–1, the weighted roll-up of the dimensions), while **Correctness** and **Understandability** are the raw 1–5judge scores. Low values turn red. 
 
+Sort or filter on any column — sorting Correctness ascending surfaces the worst answers first, and the gap between a low Correctness and a high Understandability is the pattern to look for: clear answers that are confidently wrong.
 
+Click a row to see why the corresponding **trace** scored that way. 
+
+![Trace Details](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-trace-details.png)
+
+In the trace details above, the user asked how much batter a 25 cm angel-food tube pan holds.
+Gemma's reply is well-formatted, so **Understandability** scores 5.00 — but it computed the volume of the inner tube instead of the pan, so **Correctness** scores 1.00, and the judge's reasoning calls out that mistake.
+
+The trace is marked **FAILED** at **33%** for two reasons, either of which is enough: Correctness fell below its minimum of 3 (the hard gate), and the weighted aggregate — (2×0.00 + 1×1.00) ÷ 3 = 0.33 — is well under the 0.7 bar that you earlier set for an eval to pass. A confident, wrong answer does not pass, and you as the user can read the reasoning to confirm the score is fair before trusting it.
 
 <details><summary>What the normalised scores mean</summary>
 
-| Displayed | Raw | Meaning |
+Each dimension's raw 1–5 judge score maps linearly onto 0–1. The **aggregate** is
+the weighted average of those normalised scores, checked against the 0.7 pass
+threshold — and a dimension below its own minimum fails the trace regardless of
+the average.
+
+| Raw judge score | Normalised | Meaning |
 | --- | --- | --- |
-| 0.00 | n/a | Pipeline guard exited before the judge (usually missing `llm.input_messages` or `llm.output_messages`) |
-| 0.25 | 1 | Completely incorrect or incomprehensible |
-| 0.50 | 2 | Mostly incorrect or mostly unclear |
-| 0.75 | 3 | Partially correct or partially clear |
-| 0.88 | 4 | Mostly correct or mostly clear |
-| 1.00 | 5 | Perfectly correct or exceptionally clear |
+| 1 | 0.00 | Completely incorrect or incomprehensible |
+| 2 | 0.25 | Mostly incorrect or mostly unclear |
+| 3 | 0.50 | Partially correct or partially clear |
+| 4 | 0.75 | Mostly correct or mostly clear |
+| 5 | 1.00 | Perfectly correct or exceptionally clear |
+
+A guard exit (a trace with no usable LLM span) also shows 0.00, because it records a raw score of 1 — you can tell it apart from a genuine 1 by the judge reasoning.
 
 </details>
+
 
 ### 2g. Golden dataset (human annotation)
 
