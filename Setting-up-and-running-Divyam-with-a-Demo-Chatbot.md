@@ -692,17 +692,17 @@ Once the annotation is completed, `Create Eval Golden Dataset Creation` runs to 
 ![Create Golden Dataset Completion](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/create-golden-dataset-completion.png)
 
 
-### 2h. Refine eval
+### 2h. Refine Eval
 
-*Workflows → Refine Eval.* Refines existing judges and creates a `fine_tuned` judge on the golden train and test splits, so automated scores track human judgment more closely each cycle. Repeat sub-steps 2f and 2g as you gather more labels. The refinement algorithm's parameters can be tuned to control the evaluation budget (in terms of LLM calls).
+*Workflows → Refine Eval* 
 
-<details><summary>🖼️ Start refine eval workflow</summary>
+Refines existing judges and creates a `fine_tuned` judge on the golden train and test splits, so automated scores track human judgment more closely each cycle. Repeat sub-steps 2f and 2g as you gather more traces. The refinement algorithm's parameters can be tuned to control the evaluation budget (in terms of LLM calls).
 
-![Refine Eval Workflow](images/Router-Evalm8-Integration-Guide/refine-start-workflow-1.png)
+The `Eval Url` is the one you created earlier - just start typing its name and the evalm8 UI will autocomplete.
+For the `Dataset Urls`, you can look up the names of the files in `Datasets->Train` and `Datasets-Trace` UIs. Here too, once you start typing the dataset names, the UI completes them for you.
 
-![Refine Eval Workflow](images/Router-Evalm8-Integration-Guide/refine-start-workflow-2.png)
+![Refine Eval Workflow](images/Router-Evalm8-Integration-Guide/start-refine-eval.png)
 
-</details>
 
 The workflow will take time to complete. Once refinement is done, review the results. If you see enough improvement in performance, approve the new eval and judges, then use the refined eval for evaluation and router training.
 
