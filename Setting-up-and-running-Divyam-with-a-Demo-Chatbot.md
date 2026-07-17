@@ -687,6 +687,10 @@ Argilla shows up what you need to annotate, one query/response at a time. Once y
 
 Each record shows the `Query`, the `Response`, and the judge's pre-scored suggestion as a starting point. Enter your own score (1 to 5) and optional reasoning, then **Submit** each record (drafts do not advance the workflow). Submitted labels become the train and test splits.
 
+Once the annotation is completed, `Create Eval Golden Dataset Creation` runs to completion.
+
+![Create Golden Dataset Completion](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/create-golden-dataset-completion.png)
+
 
 ### 2h. Refine eval
 
