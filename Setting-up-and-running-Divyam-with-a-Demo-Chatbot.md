@@ -685,7 +685,7 @@ Argilla shows up what you need to annotate, one query/response at a time. Once y
 ![Annotating with Argilla](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/annotating-with-argilla.png)
 
 
-Each record shows the `query`, the `response`, and the judge's pre-scored suggestion as a starting point. Enter your own score (1 to 5) and optional reasoning, then **Submit** each record (drafts do not advance the workflow). Submitted labels become the train and test splits.
+Each record shows the `Query`, the `Response`, and the judge's pre-scored suggestion as a starting point. Enter your own score (1 to 5) and optional reasoning, then **Submit** each record (drafts do not advance the workflow). Submitted labels become the train and test splits.
 
 
 ### 2h. Refine eval
