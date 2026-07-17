@@ -682,7 +682,7 @@ You can log in with your evalm8 credentials.
 
 Argilla shows up what you need to annotate, one query/response at a time. Once you annotate the records, you'll use them for refining the judges you created earlier.
 
-![Annotating with Argilla](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/annotating-with-argilla-v2.png)
+![Annotating with Argilla](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/annotating-with-argilla.png)
 
 
 Each record shows the `query`, the `response`, and the judge's pre-scored suggestion as a starting point. Enter your own score (1 to 5) and optional reasoning, then **Submit** each record (drafts do not advance the workflow). Submitted labels become the train and test splits.
