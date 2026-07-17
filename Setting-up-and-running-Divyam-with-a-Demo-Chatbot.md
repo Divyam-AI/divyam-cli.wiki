@@ -671,18 +671,22 @@ This workflow samples traces, creates an annotation task, and pauses at **Await 
 
 *Annotate in Argilla* 
 
-Click on the `Details` button in the `Await Data Annotation` card in the workflow. You'll see an annotation URL in the details screen. Clicking on that takes you to `Argilla` where you can log in with your evalm8 credentials.
+Click on the `Details` button in the `Await Data Annotation` card in the workflow. You'll see an annotation URL in the details screen. Clicking on that takes you to `Argilla`.
 
 ![Await Data Annotation Details](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/await-data-annotation.png)
 
 
-Each record shows the `query`, the `response`, and the judge's pre-scored suggestion as a starting point. Enter your own score (1 to 5) and reasoning, then **Submit** each record (drafts do not advance the workflow). Submitted labels become the train and test splits.
+You can log in with your evalm8 credentials.
 
-<details><summary>🖼️ Argilla → annotation task</summary>
+![Argilla Sign In](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/argilla-sign-in.png)
 
-![Argilla annotation](images/Router-Evalm8-Integration-Guide/argilla-annotation.png)
+Argilla shows up what you need to annotate, one query/response at a time. Once you annotate the records, you'll use them for refining the judges you created earlier.
 
-</details>
+![Annotating with Argilla](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/annotating-with-argilla.png)
+
+
+Each record shows the `query`, the `response`, and the judge's pre-scored suggestion as a starting point. Enter your own score (1 to 5) and optional reasoning, then **Submit** each record (drafts do not advance the workflow). Submitted labels become the train and test splits.
+
 
 ### 2h. Refine eval
 
