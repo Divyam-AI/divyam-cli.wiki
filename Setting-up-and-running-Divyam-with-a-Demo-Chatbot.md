@@ -804,18 +804,6 @@ Register the eval on your service account so the Router scores traffic with it. 
 # YOUR-EVALM8-PROJECT: your Evalm8 project
 # EVALM8-API-KEY: Evalm8 service account API key from Divyam (not the Router key used in Step 2e's Connection) 
 
-# granularity LLM_REQUEST_RESPONSE` scores each request/response pair. 
-# Use `TURN_BASED` or `SESSION_BASED` for multi-turn or full-session scoring (see the header requirements in Step 1)
-
-# A value of ACTIVE for state starts scoring immediately; INACTIVE registers it dormant
-
-# class-name is the fully-qualified evaluator class. 
-# This is currently the only supported value for Evalm8 request/response evals and there is no short alias.
-
-# Use the name of the eval you built in Step 2 for eval_name
-
-# eval_ref is the eval version to use (`latest` or a pinned ref)
-
 divyam eval create --name "Recipe Usefulness Eval" --granularity LLM_REQUEST_RESPONSE --state ACTIVE \
   --class-name "divyamlibs.evaluator.strategies.evalm8.evalm8_evaluation_criteria.Evalm8RequestResponseEvaluationCriteria" \
   --class-init-config '{
@@ -827,6 +815,17 @@ divyam eval create --name "Recipe Usefulness Eval" --granularity LLM_REQUEST_RES
     "api_key": "<evalm8-api-key>"
   }'
 ```
+
+The flags:
+
+- `--granularity LLM_REQUEST_RESPONSE` scores each request/response pair. Use `TURN_BASED` or `SESSION_BASED` for multi-turn or full-session scoring (see the header requirements in Step 1).
+- `--state ACTIVE` starts scoring immediately; `INACTIVE` registers the eval dormant.
+- `--class-name` is the fully-qualified evaluator class — currently the only supported value for Evalm8 request/response evals, with no short alias.
+
+The `--class-init-config` fields:
+
+- `eval_name` — the name of the eval you built in Step 2 (must match it exactly, or scoring returns nothing).
+- `eval_ref` — the eval version to use (`latest`, or a pinned ref).
 
 If you run more than one eval, mark the one routing should optimize toward as primary:
 
