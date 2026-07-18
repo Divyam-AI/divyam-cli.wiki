@@ -807,6 +807,8 @@ Register the eval on your service account so the Router scores traffic with it. 
 # granularity LLM_REQUEST_RESPONSE` scores each request/response pair. 
 # Use `TURN_BASED` or `SESSION_BASED` for multi-turn or full-session scoring (see the header requirements in Step 1)
 
+# A value of ACTIVE for state starts scoring immediately; INACTIVE registers it dormant
+
 # class-name is the fully-qualified evaluator class. 
 # This is currently the only supported value for Evalm8 request/response evals and there is no short alias.
 
