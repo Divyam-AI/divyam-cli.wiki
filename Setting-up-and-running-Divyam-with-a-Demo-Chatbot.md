@@ -259,7 +259,7 @@ Handy flags:
 - `--concurrency 1` — ease off a slow self-hosted model that returns 502 under load.
 - `--max-retries` / `--retry-backoff` — auto-retry transient 502s (on by default).
 - `--verbose` — print each call as it finishes (otherwise a tick every 20).
-- `--flow-id` - tag the traffic with the specified flow id in the http header
+- `--flow-id` — tag the traffic with the specified flow id in the http header
 
 Watch the traces arrive on your [dashboards](Access-your-Dashboards). They become the raw dataset in Step 2.
 
@@ -568,65 +568,76 @@ Pick **DivyamConnection**, set the Base URL, paste your **Router** service accou
 
 ![Create Connection](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/connections.png)
 
-### 2f. Raw dataset from router traces
+### 2f. Raw dataset from Router traces
 
-Use the **Create Raw Dataset** workflow to pull router traces into Evalm8.
+Use the **Create Raw Dataset** workflow to pull Router traces into Evalm8.
 
-*Workflows → Create Raw Dataset.* 
+*Workflows → Create Raw Dataset.*
 
-Pick the connection you created and run it. You can scope the run by providing dates for which you want traces to be collected. Also, if you specified the flow-id in your data run, you can use it here to further filter the data that will be used to train the router's selector.
+Pick the connection you created and run it. You can scope the run by providing dates for which you want traces to be collected. Also, if you specified the flow-id in your data run, you can use it here to further filter the data that will be used to train the Router's selector.
 
 **Evalm8 → Workflows → Create Raw Dataset**
 
 ![Create Raw Dataset](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/raw-dataset.png)
 
-The `Create Raw Dataset Execution` screen shows the progress of execution.
+**Evalm8 → Workflows → Create Raw Dataset (execution)**
 
 ![Create Raw Dataset Execution](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/raw-dataset-exec.png)
 
-**Evalm8 → Datasets → Raw**
-
 On successful completion you should see the raw dataset under Evalm8 → Datasets → Raw. Clicking on the dataset will show you the traces in the dataset.
+
+**Evalm8 → Datasets → Raw**
 
 ![Raw Dataset](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/raw-dataset-traces.png)
 
-**Evaluate the raw dataset.** 
+**Evaluate the raw dataset.**
 Before collecting any human labels, run your eval once over the traces you just imported. It scores every trace with your two
 judges — a 1-to-5 per dimension, normalised to 0–1 and combined by the rubric, each with the judge's written reasoning — so you can see how the judges behave on real traffic and catch problems before you invest in annotation. If a batch of traces comes back pinned at the bottom of the scale, that usually means the responses are empty or malformed (for example, model calls that failed) — far
 cheaper to spot here than after you've annotated.
 
 There are a couple of things to know about this evaluate run. It's a **prerequisite for refining the judges** in the next steps — Refine expects this workflow to have run first. But it is **not** reused by the golden-dataset step or by selector training; both of those score responses themselves. So this is more of a sanity check on your judges — not a step that feeds the pipeline. If your judges already score sensibly and you don't plan to refine them, you can skip it.
 
-*Workflows → Evaluate Dataset* 
+*Workflows → Evaluate Dataset.*
+
 Pick the eval and the raw dataset, then Run. Scores appear in the Evaluations tab.
+
+**Evalm8 → Workflows → Evaluate Dataset**
 
 ![Evaluate Dataset Workflow](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-dataset-workflow.png)
 
-Click on start, then fill in the JSON URL (start typing `raw...` and it'll show up a list of raw datasets for you, in this case could be just one dataset if you ran `Create Raw Dataset` just this one time. Launch the workflow.
+Click Start, then fill in the dataset URL — start typing raw and the UI lists your raw datasets (there may be just one if you ran Create Raw Dataset once). Then launch the workflow.
+
+**Evalm8 → Workflows → Evaluate Dataset (execution)**
 
 ![Evaluate Dataset Execution](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-dataset-exec.png)
 
-*Reading the results*
+**Reading the results**
 
 Once the workflow is run, you can check out the evaluation at Datasets → Evaluations.
+
+**Evalm8 → Datasets → Evaluations**
 
 ![Evaluations](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/dataset-eval.png)
 
 
-The run writes an **evaluation-result** file under *Datasets → Evaluations*; open it for a per-trace table. 
+The run writes an **evaluation-result** file under *Datasets → Evaluations*; open it for a per-trace table.
+
+**Evalm8 → Datasets → Evaluations → evaluation-result**
 
 ![Evaluation Traces](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-trace.png)
 
-Each row is one scored trace. **Trace ID** links to the full detail. 
+Each row is one scored trace. **Trace ID** links to the full detail.
 **Root operation** shows the span that was scored and which model served it (here `llm.google/gemma-4-E4B-it`).
-**Input** and **Output** preview the request and the reply. 
-**Spans** is how many spans the trace holds — the model call plus the eval's rubric and per-dimension spans. 
-**Status** is the request's own health (`OK` means the call succeeded, which is separate from whether the answer passed). 
-The scoring columns sit under your eval's name: **Aggregate** is the aggregate score (0–1, the weighted roll-up of the dimensions), while **Correctness** and **Understandability** are the raw 1–5judge scores. Low values turn red. 
+**Input** and **Output** preview the request and the reply.
+**Spans** is how many spans the trace holds — the model call plus the eval's rubric and per-dimension spans.
+**Status** is the request's own health (`OK` means the call succeeded, which is separate from whether the answer passed).
+The scoring columns sit under your eval's name: **Aggregate** is the aggregate score (0–1, the weighted roll-up of the dimensions), while **Correctness** and **Understandability** are the raw 1–5 judge scores. Low values turn red.
 
 Sort or filter on any column — sorting Correctness ascending surfaces the worst answers first, and the gap between a low Correctness and a high Understandability is the pattern to look for: clear answers that are confidently wrong.
 
-Click a row to see why the corresponding **trace** scored that way. 
+Click a row to see why the corresponding **trace** scored that way.
+
+**Evalm8 → Trace detail**
 
 ![Trace Details](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-trace-details.png)
 
@@ -655,33 +666,45 @@ A guard exit (a trace with no usable LLM span) also shows 0.00, because it recor
 </details>
 
 
-### 2g. Creating a Golden dataset
+### 2g. Golden dataset
 
-*Workflows → Create Eval Golden Dataset* 
+*Workflows → Create Eval Golden Dataset.*
 
-Pick the eval and the raw dataset, then launch the workflow. The sample size of 400 questions (200 each for gemma and flash 2.5) is not large, and here `Sampled Records` is set to 400 - so we're using the entire dataset to create the golden dataset. Typically it would be a fraction, and you can repeat the process if needed, with additional data. The Train vs Test ratio is defaulted to 0.7.
+Pick the eval and the raw dataset, then launch the workflow. The sample size of 400 questions (200 each for Gemma and Flash) is not large, and here `Sampled Records` is set to 400 - so we're using the entire dataset to create the golden dataset. Typically it would be a fraction, and you can repeat the process if needed, with additional data. The Train vs Test ratio is defaulted to 0.7.
 
-*Note on Train-Test split* When you create the golden dataset (2g), your annotated traces are shuffled and split — by default 70% train, 30% test (adjustable). The two halves have different jobs in Refine (2h): the train split is used to improve the judges (in Refine, 2h), and the test split — held back from that — scores the result against your human labels. That held-out score is the alignment number you approve on — it measures how well the judge matches humans on traces it hasn't seen, not ones it was tuned against. No extra annotation is needed; Refine runs the test itself.
+**Train / test split**
+
+When you create the golden dataset (2g), your annotated traces are shuffled and split — by default 70% train, 30% test (adjustable). The two halves have different jobs in Refine (2h): the train split is used to improve the judges (in Refine, 2h), and the test split — held back from that — scores the result against your human labels. That held-out score is the alignment number you approve on — it measures how well the judge matches humans on traces it hasn't seen, not ones it was tuned against. No extra annotation is needed; Refine runs the test itself.
 Annotate enough that 30% is still a meaningful sample. With only a few dozen labels the test split is tiny and its score is noisy.
+
+**Evalm8 → Workflows → Create Eval Golden Dataset**
 
 ![Creating a Golden Dataset](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/create-golden-dataset.png)
 
 This workflow samples traces, creates an annotation task, and pauses at **Await Data Annotation** for human reviewers.
 
+**Evalm8 → Workflows → Create Eval Golden Dataset (execution)**
+
 ![Golden Dataset Execution](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/golden-dataset-execution.png)
 
-*Annotate in Argilla* 
+**Annotate in Argilla**
 
 Click on the `Details` button in the `Await Data Annotation` card in the workflow. You'll see an annotation URL in the details screen. Clicking on that takes you to `Argilla`.
+
+**Evalm8 → Await Data Annotation (details)**
 
 ![Await Data Annotation Details](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/await-data-annotation.png)
 
 
-You can log in with your evalm8 credentials.
+You can log in with your Evalm8 credentials.
+
+**Argilla → Sign in**
 
 ![Argilla Sign In](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/argilla-sign-in.png)
 
 Argilla shows up what you need to annotate, one query/response at a time. Once you annotate the records, you'll use them for refining the judges you created earlier.
+
+**Argilla → Annotation task**
 
 ![Annotating with Argilla](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/annotating-with-argilla.png)
 
@@ -689,11 +712,13 @@ Each record shows the `Query`, the `Response`, and the judge's pre-scored sugges
 
 Once the annotation is completed, `Create Eval Golden Dataset Creation` runs to completion.
 
+**Evalm8 → Workflows → Create Eval Golden Dataset (completed)**
+
 ![Create Golden Dataset Completion](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/create-golden-dataset-completion.png)
 
 ### 2h. Refine eval
 
-*Workflows → Refine Eval* 
+*Workflows → Refine Eval.*
 
 Refinement uses your human annotations to rewrite the judge prompts, so the judges' automatic scores line up with how people scored. A prompt optimizer (GEPA) searches for better judge wording against the annotated **train** and **test** splits from 2g, and saves the improved judge as `fine_tuned`. Better judges make every downstream score more trustworthy, which is the reason this step exists.
 
@@ -705,36 +730,45 @@ The `Refine Eval` workflow takes three inputs:
 - **Budget** — how hard the optimizer searches, counted in judge LLM calls. More
   budget means a wider search and a better result, at more time and cost.
 
+**Evalm8 → Workflows → Refine Eval**
+
 ![Refine Eval Workflow](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/start-refine-eval.png)
 
 The run is long. When it finishes, it shows how the refined judges compare with the originals on the same labels, and pauses for your review. If the refined judges track human judgment more closely, **approve** — the refined judges replace the eval's judges and a new version of the eval is saved (the old one is kept). If they don't, **reject**, and nothing changes.
 
+**Evalm8 → Refine Eval → Review**
+
 ![Refine Eval Workflow](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/review-refine-activity.png)
 
 
-Approving doesn't switch anything on by itself; it just gives you a better eval.To put it to work, point the later steps at this refined eval: register it on the router (Step 3) so live traffic is scored by the improved judges, and pass its id to selector training (Step 4). The selector learns from whatever eval scores it, so training against the refined eval is what turns better judges into better routing.
+Approving doesn't switch anything on by itself; it just gives you a better eval. To put it to work, point the later steps at this refined eval: register it on the Router (Step 3) so live traffic is scored by the improved judges, and pass its id to selector training (Step 4). The selector learns from whatever eval scores it, so training against the refined eval is what turns better judges into better routing.
 
-Once approved, the refined eval replaces the existing eval.
+**Evalm8 → Refine Eval (completed)**
 
 ![Refine Eval Completed](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/refine-eval-completed.png)
 
 
 Repeat 2f and 2g to gather and annotate more traces, then refine again — each cycle tightens the alignment.
 
-*Eval Lineage and History*
+**Eval lineage and history**
 
-The older eval and all objects are maintained under version control and can be inspected or restored. 
+The older eval and all objects are maintained under version control and can be inspected or restored.
+
+**Evalm8 → Eval version control**
+
 ![Eval Version Control](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-version-control.png)
-
 
 `Eval History` provides the commit history of the eval.
 
-![Eval History](images/Router-Evalm8-Integration-Guide/eval-history.png)
+**Evalm8 → Eval history**
+
+![Eval History](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-history.png)
 
 The lineage of every object is also maintained for provenance.
 
+**Evalm8 → Eval lineage**
 
-![Eval Lineage](images/Router-Evalm8-Integration-Guide/eval-lineage.png)
+![Eval Lineage](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-lineage.png)
 
 
 ---
