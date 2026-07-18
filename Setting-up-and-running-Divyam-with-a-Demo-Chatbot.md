@@ -1,6 +1,7 @@
 # Setting up and running Divyam with a Demo Chatbot
 
-This guide walks you through the steps to use and train Divyam Router leveraging evals from Divyam Evalm8, to achieve your quality and cost-saving goals.
+Route every request to one model and you overpay: the model that handles your hardest queries is overkill for the easy ones. Divyam routes each request to the cheapest model that still clears your quality bar. This guide sets that up end to end, using a demo chatbot.
+
 
 You drive the Router from the `divyam` CLI and Evalm8 from its web UI. Full command reference and per-topic guides live in the [divyam CLI wiki](Home).
 
@@ -24,6 +25,7 @@ Your app ──▶ Divyam Router ──▶ chosen model (OpenAI, Gemini, Claude,
 Divyam improves routing by learning from your real traffic. You point your app at the Router and send it some requests; the Router
 logs each one as a **trace** (the request, the model's response, and timing). Those traces become the raw material you score in Evalm8, and later the data a **selector** trains on to pick the right model per request. The demo routes between two models — a stronger, pricier one (`gemini-2.5-flash`) and a cheaper, weaker one (`google/gemma-4-E4B-it`) — so the payoff is concrete: send the easy requests to the
 cheap model and the hard ones to the strong model, cutting cost without losing quality. Everything below builds that loop once, end to end.
+Other routers pick a model by topic; Divyam picks by your measured quality, and keeps improving as it learns.
 
 ## TLDR: The Loop for running Divyam
 
@@ -70,7 +72,7 @@ These are two different keys. Do not swap them.
 
 ---
 
-## Step 1: Onboard and route (drop-in)
+## Step 1: Onboard and route
 
 > Wiki: [Setup Your Account](Setup-Your-Account) · [Config](Config) · [Manage your LLM models](Manage-your-LLM-models) · [Onboard Your Application](Onboard-Your-Application-to-Divyam)
 
@@ -272,6 +274,8 @@ Handy flags:
 Watch the traces arrive on your [dashboards](Access-your-Dashboards). They become the raw dataset in Step 2.
 
 > **Note**: If you see many 502s or 429s from Gemma, run the models separately — Gemma at `--concurrency 1`, Flash at the default. A 502 means the self-hosted box is struggling under load; a 429 means you're being rate-limited. Either way, ease off.
+
+You've now logged both models answering the same questions — the raw evidence of where they differ, and the input Divyam learns from.
 
 ---
 
@@ -604,10 +608,11 @@ On successful completion you should see the raw dataset under Evalm8 → Dataset
 
 **Evaluate the raw dataset.**
 Before collecting any human labels, run your eval once over the traces you just imported. It scores every trace with your two
-judges — a 1-to-5 per dimension, normalised to 0–1 and combined by the rubric, each with the judge's written reasoning — so you can see how the judges behave on real traffic and catch problems before you invest in annotation. If a batch of traces comes back pinned at the bottom of the scale, that usually means the responses are empty or malformed (for example, model calls that failed) — far
-cheaper to spot here than after you've annotated.
+judges — a 1-to-5 per dimension, normalised to 0–1 and combined by the rubric, each with the judge's written reasoning — so you can see how the judges behave on real traffic and catch problems before you invest in annotation. If a batch of traces comes back pinned at the bottom of the scale, that usually means the responses are empty or malformed (for example, model calls that failed) — far cheaper to spot here than after you've annotated.
 
-There are a couple of things to know about this evaluate run. It's a **prerequisite for refining the judges** in the next steps — Refine expects this workflow to have run first. But it is **not** reused by the golden-dataset step or by selector training; both of those score responses themselves. So this is more of a sanity check on your judges — not a step that feeds the pipeline. If your judges already score sensibly and you don't plan to refine them, you can skip it.
+This screen is also the first place you see the routing opportunity. Look at a trace where the cheap model scored high on clarity but low on correctness — a clear, confident, wrong answer — against one the strong model got right. That gap, on your own traffic, is exactly what Divyam routes around.
+
+There are a couple of other things to know about this evaluate run. It's a **prerequisite for refining the judges** in the next steps — Refine expects this workflow to have run first. But it is **not** reused by the golden-dataset step or by selector training; both of those score responses themselves. So this is more of a sanity check on your judges — not a step that feeds the pipeline. If your judges already score sensibly and you don't plan to refine them, you can skip it.
 
 *Workflows → Evaluate Dataset.*
 
@@ -783,6 +788,8 @@ The lineage of every object is also maintained for provenance.
 ![Eval Lineage](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-lineage.png)
 
 You now have a working eval — refined against human judgment — that scores an answer's correctness and clarity. Next, register it on the Router so it scores live traffic, and use it to train a selector.
+
+In Step 4 you'll watch traffic shift to the cheaper model on the requests it handles well — the cost drop, held to the quality bar you just defined.
 
 ---
 
