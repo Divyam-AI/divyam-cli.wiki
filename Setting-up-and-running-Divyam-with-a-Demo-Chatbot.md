@@ -19,6 +19,12 @@ Your app ──▶ Divyam Router ──▶ chosen model (OpenAI, Gemini, Claude,
                    └─ Retrained router directs traffic from your app to models (online)
 ```
 
+## How the demo works** 
+
+Divyam improves routing by learning from your real traffic. You point your app at the Router and send it some requests; the Router
+logs each one as a **trace** (the request, the model's response, and timing). Those traces become the raw material you score in Evalm8, and later the data a **selector** trains on to pick the right model per request. The demo routes between two models — a stronger, pricier one (`gemini-2.5-flash`) and a cheaper, weaker one (`google/gemma-4-E4B-it`) — so the payoff is concrete: send the easy requests to the
+cheap model and the hard ones to the strong model, cutting cost without losing quality. Everything below builds that loop once, end to end.
+
 ## TLDR: The Loop for running Divyam
 
 1. **Onboard**: point your app at the Router (transparent passthrough).
@@ -244,7 +250,7 @@ divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabl
 
 ### Generate traffic with the dataset runner
 
-Now send a batch of questions through the Router so it logs traces — the raw material for the eval in Step 2. Sous ships a standalone runner, `scripts/run_dataset.py`, that uses the same OpenAI SDK call as the app.
+Now send a batch of questions through the Router so it logs traces — — one per request, each holding the question, the model's answer, and timing. These are the raw material for the eval in Step 2. Sous ships a standalone runner, `scripts/run_dataset.py`, that uses the same OpenAI SDK call as the app.
 
 The dataset runner reads a CSV of questions (the demo uses a set of ~200 recipe questions in data/recipe-questions.csv), sends each through the Router tagged with `x-flow-id=recipe-bot-dataset` (so these filter apart from live app traffic), runs it once per model, and writes `results.csv`.
 
@@ -253,6 +259,8 @@ The dataset runner reads a CSV of questions (the demo uses a set of ~200 recipe 
 python3 scripts/run_dataset.py --input data/recipe-questions.csv \
   --models gemini-2.5-flash,google/gemma-4-E4B-it --flow-id recipe-bot-dataset
 ```
+
+We send every question to **both** models so we can compare their answers on the same inputs. Where they differ — the cheap model wrong, the strong model right — is exactly the signal the selector later learns to route on.
 
 Handy flags:
 - `--filter bucket=easy --limit 5` — quick smoke test before the full run.
@@ -263,20 +271,24 @@ Handy flags:
 
 Watch the traces arrive on your [dashboards](Access-your-Dashboards). They become the raw dataset in Step 2.
 
-Note for the demo: If you see many 502s or 429s from Gemma, run the models separately — Gemma at `--concurrency 1`, Flash at the default. A 502 means the self-hosted box is struggling under load; a 429 means you're being rate-limited. Either way, ease off.
+> **Note**: If you see many 502s or 429s from Gemma, run the models separately — Gemma at `--concurrency 1`, Flash at the default. A 502 means the self-hosted box is struggling under load; a 429 means you're being rate-limited. Either way, ease off.
 
 ---
 
 ## Step 2: Build an eval in Evalm8
 
-**Access first:** Divyam provisions the service accounts and API keys you need (one for the Router and one for Evalm8), or ask your Divyam installation administrators for these. Your account must be added to the org with the **Evaluator** project role (Settings → Project Roles). Then sign in to Evalm8 (`https://evalm8.divyam.ai`) and switch to your project.
+Step 1 was all CLI. Step 2 moves to the Evalm8 web UI, where you define what "good" means and turn your logged traces into an eval.
+
+*Access first* 
+
+Divyam provisions the service accounts and API keys you need (one for the Router and one for Evalm8), or ask your Divyam installation administrators for these. Your account must be added to the org with the **Evaluator** project role (Settings → Project Roles). Then sign in to Evalm8 (`https://evalm8.divyam.ai`) and switch to your project.
 
 The eval is built in the following sub-steps:
 
-- **(2a-2d) Define** the evaluation criteria (rubric) and create seed judges.
-- **(2e-2f) Raw dataset**: pull Router traces to serve as the raw dataset without any annotations.
-- **(2g) Golden dataset**: sample traces and collect human annotations from your domain experts.
-- **(2h) Refine**: refine the judges to better align with the human-annotated golden dataset.
+- **Define (2a-2d):** the rubric (2a), model providers (2b), judges (2c), and the eval that ties them together (2d).
+- **Collect the raw dataset (2e-2f):** pull Router traces to serve as the raw dataset without any annotations.
+- **Create the golden dataset (2g):** sample traces and collect human annotations from your domain experts.
+- **Refine (2h):**: refine the judges to better align with the human-annotated golden dataset.
 
 If your judges are good enough out of the box, you can skip sub-steps 2e through 2h and jump straight to Step 3.
 
@@ -384,7 +396,7 @@ Use origin `bespoke` for a fixed prompt, or `fine_tuned` so the judge learns fro
 
 The judge will by default pick your default model that you've registered with Evalm8, or the first one. If no model providers are registered, the judge will error out.
 
-*Note*: If you're creating the LLM judge via the UI Form, then you can also specify the associated model by starting to type the model name for one of the models for which you've added a provider. If you're creating via JSON, then save without a model node and edit the judge via UI Form to specify the model. This is a UI issue which we'll resolve.
+> *Note*: If you're creating the LLM judge via the UI Form, then you can also specify the associated model by starting to type the model name for one of the models for which you've added a provider. If you're creating via JSON, then save without a model node and edit the judge via UI Form to specify the model. This is a UI issue which we'll resolve.
 
 **JSON for Recipe Correctness Judge**
 
@@ -770,6 +782,7 @@ The lineage of every object is also maintained for provenance.
 
 ![Eval Lineage](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-lineage.png)
 
+You now have a working eval — refined against human judgment — that scores an answer's correctness and clarity. Next, register it on the Router so it scores live traffic, and use it to train a selector.
 
 ---
 
