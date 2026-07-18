@@ -659,7 +659,10 @@ A guard exit (a trace with no usable LLM span) also shows 0.00, because it recor
 
 *Workflows → Create Eval Golden Dataset* 
 
-Pick the eval and the raw dataset, then launch the workflow. The sample size of 400 questions (200 each for gemma and flash 2.5) is not large, so here `Sampled Records` is set to 400. The Train vs Test ratio is 0.7.
+Pick the eval and the raw dataset, then launch the workflow. The sample size of 400 questions (200 each for gemma and flash 2.5) is not large, and here `Sampled Records` is set to 400 - so we're using the entire dataset to create the golden dataset. Typically it would be a fraction, and you can repeat the process if needed, with additional data. The Train vs Test ratio is defaulted to 0.7.
+
+*Note on Train-Test split* When you create the golden dataset (2g), your annotated traces are shuffled and split — by default 70% train, 30% test (adjustable). The two halves have different jobs in Refine (2h): the optimizer rewrites the judge prompt using only the train split, then scores the refined judge against the human labels in the test split, which it never trained on. That held-out score is the alignment number you approve on — it measures how well the judge matches humans on traces it hasn't seen, not ones it was tuned against. No extra annotation is needed; Refine runs the test itself.
+Annotate enough that 30% is still a meaningful sample. With only a few dozen labels the test split is tiny and its score is noisy.
 
 ![Creating a Golden Dataset](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/create-golden-dataset.png)
 
@@ -694,14 +697,9 @@ Once the annotation is completed, `Create Eval Golden Dataset Creation` runs to 
 
 ### 2h. Refine eval
 
-*Workflows → Refine Eval.* Refinement uses your human annotations to rewrite the
-judge prompts, so the judges' automatic scores line up with how people scored. A
-prompt optimizer (GEPA) searches for better judge wording against the annotated
-**train** and **test** splits from 2g, and saves the improved judge as
-`fine_tuned`. Better judges make every downstream score more trustworthy, which
-is the reason this step exists.
+*Workflows → Refine Eval.* Refinement uses your human annotations to rewrite the judge prompts, so the judges' automatic scores line up with how people scored. A prompt optimizer (GEPA) searches for better judge wording against the annotated **train** and **test** splits from 2g, and saves the improved judge as `fine_tuned`. Better judges make every downstream score more trustworthy, which is the reason this step exists.
 
-It takes three inputs:
+The `Refine Eval` workflow takes three inputs:
 
 - **Eval Url** — the eval you built in 2d. Start typing its name; the UI autocompletes.
 - **Dataset Urls** — the golden splits, under *Datasets → Train* and *Datasets → Test*.
