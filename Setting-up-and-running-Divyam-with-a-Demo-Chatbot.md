@@ -800,33 +800,31 @@ In Step 4 you'll watch traffic shift to the cheaper model on the requests it han
 Register the eval on your service account so the Router scores traffic with it. Eval scoring is asynchronous, so it does not add latency to the request path.
 
 ```bash
-divyam eval create --name "Tutor Eval" --granularity LLM_REQUEST_RESPONSE --state ACTIVE \
+# YOUR-ORG: your Evalm8 workspace
+# YOUR-EVALM8-PROJECT: your Evalm8 project
+# EVALM8-API-KEY: Evalm8 service account API key from Divyam (not the Router key used in Step 2e's Connection) 
+
+# granularity LLM_REQUEST_RESPONSE` scores each request/response pair. 
+# Use `TURN_BASED` or `SESSION_BASED` for multi-turn or full-session scoring (see the header requirements in Step 1)
+
+# class-name is the fully-qualified evaluator class. 
+# This is currently the only supported value for Evalm8 request/response evals and there is no short alias.
+
+# Use the name of the eval you built in Step 2 for eval_name
+
+# eval_ref is the eval version to use (`latest` or a pinned ref)
+
+divyam eval create --name "Recipe Usefulness Eval" --granularity LLM_REQUEST_RESPONSE --state ACTIVE \
   --class-name "divyamlibs.evaluator.strategies.evalm8.evalm8_evaluation_criteria.Evalm8RequestResponseEvaluationCriteria" \
   --class-init-config '{
     "base_url": "https://evalm8.divyam.ai",
-    "org": "<your-org>",
-    "project": "Tutor",
-    "eval_name": "Tutor Eval",
+    "org": "<YOUR-ORG>",
+    "project": "<YOUR-EVALM8-PROJECT>",
+    "eval_name": "Recipe Usefulness Eval",
     "eval_ref": "latest",
     "api_key": "<evalm8-api-key>"
   }'
 ```
-
-> The `--class-name` is the fully-qualified evaluator class. This is currently the only supported value for Evalm8 request/response evals, and there is no short alias.
-
-<details><summary>Field reference: <code>--class-init-config</code></summary>
-
-| Field | Meaning |
-| --- | --- |
-| `base_url` | Evalm8 service URL |
-| `org` / `project` | your Evalm8 workspace and project |
-| `eval_name` | the eval you built in Step 2 |
-| `eval_ref` | version to use (`latest` or a pinned ref) |
-| `api_key` | Evalm8 service account API key from Divyam (not the Router key used in Step 2e's Connection) |
-
-</details>
-
-`--granularity LLM_REQUEST_RESPONSE` scores each request/response pair. Use `TURN_BASED` or `SESSION_BASED` for multi-turn or full-session scoring (see the header requirements in Step 1).
 
 If you run more than one eval, mark the one routing should optimize toward as primary:
 
