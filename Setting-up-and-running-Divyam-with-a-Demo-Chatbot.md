@@ -661,16 +661,14 @@ A guard exit (a trace with no usable LLM span) also shows 0.00, because it recor
 
 Pick the eval and the raw dataset, then launch the workflow. The sample size of 400 questions (200 each for gemma and flash 2.5) is not large, and here `Sampled Records` is set to 400 - so we're using the entire dataset to create the golden dataset. Typically it would be a fraction, and you can repeat the process if needed, with additional data. The Train vs Test ratio is defaulted to 0.7.
 
-*Note on Train-Test split* When you create the golden dataset (2g), your annotated traces are shuffled and split — by default 70% train, 30% test (adjustable). The two halves have different jobs in Refine (2h): the optimizer rewrites the judge prompt using only the train split, then scores the refined judge against the human labels in the test split, which it never trained on. That held-out score is the alignment number you approve on — it measures how well the judge matches humans on traces it hasn't seen, not ones it was tuned against. No extra annotation is needed; Refine runs the test itself.
+*Note on Train-Test split* When you create the golden dataset (2g), your annotated traces are shuffled and split — by default 70% train, 30% test (adjustable). The two halves have different jobs in Refine (2h): the train split is used to improve the judges (in Refine, 2h), and the test split — held back from that — scores the result against your human labels. That held-out score is the alignment number you approve on — it measures how well the judge matches humans on traces it hasn't seen, not ones it was tuned against. No extra annotation is needed; Refine runs the test itself.
 Annotate enough that 30% is still a meaningful sample. With only a few dozen labels the test split is tiny and its score is noisy.
 
 ![Creating a Golden Dataset](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/create-golden-dataset.png)
 
-
 This workflow samples traces, creates an annotation task, and pauses at **Await Data Annotation** for human reviewers.
 
 ![Golden Dataset Execution](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/golden-dataset-execution.png)
-
 
 *Annotate in Argilla* 
 
@@ -687,13 +685,11 @@ Argilla shows up what you need to annotate, one query/response at a time. Once y
 
 ![Annotating with Argilla](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/annotating-with-argilla.png)
 
-
 Each record shows the `Query`, the `Response`, and the judge's pre-scored suggestion as a starting point. Enter your own score (1 to 5) and optional reasoning, then **Submit** each record (drafts do not advance the workflow). Submitted labels become the train and test splits.
 
 Once the annotation is completed, `Create Eval Golden Dataset Creation` runs to completion.
 
 ![Create Golden Dataset Completion](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/create-golden-dataset-completion.png)
-
 
 ### 2h. Refine eval
 
@@ -709,31 +705,17 @@ The `Refine Eval` workflow takes three inputs:
 
 ![Refine Eval Workflow](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/start-refine-eval.png)
 
-The run is long. When it finishes, it shows how the refined judges compare with
-the originals on the same labels, and pauses for your review. If the refined
-judges track human judgment more closely, **approve** — the refined judges
-replace the eval's judges and a new version of the eval is saved (the old one is
-kept). If they don't, **reject**, and nothing changes.
+The run is long. When it finishes, it shows how the refined judges compare with the originals on the same labels, and pauses for your review. If the refined judges track human judgment more closely, **approve** — the refined judges replace the eval's judges and a new version of the eval is saved (the old one is kept). If they don't, **reject**, and nothing changes.
 
-Approving doesn't switch anything on by itself; it just gives you a better eval.
-To put it to work, point the later steps at this refined eval: register it on the
-router (Step 3) so live traffic is scored by the improved judges, and pass its id
-to selector training (Step 4). The selector learns from whatever eval scores it,
-so training against the refined eval is what turns better judges into better
-routing.
+![Refine Eval Workflow](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/review-refine-activity.png)
 
-Repeat 2f and 2g to gather and annotate more traces, then refine again — each
-cycle tightens the alignment.
 
-<details><summary>🖼️ Review refinement</summary>
-
-![Refine Eval Workflow](images/Router-Evalm8-Integration-Guide/refine-review-activity.png)
-
-![Refine Eval Workflow](images/Router-Evalm8-Integration-Guide/refine-review-metrics.png)
-
-</details>
+Approving doesn't switch anything on by itself; it just gives you a better eval.To put it to work, point the later steps at this refined eval: register it on the router (Step 3) so live traffic is scored by the improved judges, and pass its id to selector training (Step 4). The selector learns from whatever eval scores it, so training against the refined eval is what turns better judges into better routing.
 
 Once approved, the refined eval replaces the existing eval.
+
+Repeat 2f and 2g to gather and annotate more traces, then refine again — each cycle tightens the alignment.
+
 
 <details><summary>🖼️ Eval replace</summary>
 
