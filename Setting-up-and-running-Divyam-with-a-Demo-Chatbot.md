@@ -693,7 +693,9 @@ Once the annotation is completed, `Create Eval Golden Dataset Creation` runs to 
 
 ### 2h. Refine eval
 
-*Workflows → Refine Eval.* Refinement uses your human annotations to rewrite the judge prompts, so the judges' automatic scores line up with how people scored. A prompt optimizer (GEPA) searches for better judge wording against the annotated **train** and **test** splits from 2g, and saves the improved judge as `fine_tuned`. Better judges make every downstream score more trustworthy, which is the reason this step exists.
+*Workflows → Refine Eval* 
+
+Refinement uses your human annotations to rewrite the judge prompts, so the judges' automatic scores line up with how people scored. A prompt optimizer (GEPA) searches for better judge wording against the annotated **train** and **test** splits from 2g, and saves the improved judge as `fine_tuned`. Better judges make every downstream score more trustworthy, which is the reason this step exists.
 
 The `Refine Eval` workflow takes three inputs:
 
@@ -714,35 +716,25 @@ Approving doesn't switch anything on by itself; it just gives you a better eval.
 
 Once approved, the refined eval replaces the existing eval.
 
+![Refine Eval Completed](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/refine-eval-completed.png)
+
+
 Repeat 2f and 2g to gather and annotate more traces, then refine again — each cycle tightens the alignment.
 
 
-<details><summary>🖼️ Eval replace</summary>
+The older eval and all objects are maintained under version control and can be inspected or restored. 
+![Eval Version Control](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-version-control.png)
 
-![Refine Eval Workflow](images/Router-Evalm8-Integration-Guide/refine-complete.png)
 
-</details>
-
-The older eval and all objects are maintained under version control and can be inspected or restored. The lineage of every object is also maintained for provenance.
-
-<details><summary>🖼️ Eval version control</summary>
+`Eval History` provides the commit history of the eval.
 
 ![Eval History](images/Router-Evalm8-Integration-Guide/eval-history.png)
 
+The lineage of every object is also maintained for provenance.
+
+
 ![Eval Lineage](images/Router-Evalm8-Integration-Guide/eval-lineage.png)
 
-</details>
-
-<details><summary>Common issues</summary>
-
-| Symptom | Fix |
-| --- | --- |
-| All traces score 0.00 or 1 | Pipeline guard is failing. Confirm `llm.input_messages` and `llm.output_messages` exist in the span. |
-| `JudgeNotFound` in a trace | `judge_id` must match the judge slug exactly (`correctness-judge`, not `correctness`). |
-| Annotation count stuck in `Await For Annotations` | Records must be **Submitted** in Argilla, not saved as draft. |
-| `No trainable LLM judges found` on Refine | Run Evaluate Dataset first, and use a `fine_tuned` judge with completed golden splits. |
-
-</details>
 
 ---
 
