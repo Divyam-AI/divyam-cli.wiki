@@ -721,6 +721,7 @@ Once approved, the refined eval replaces the existing eval.
 
 Repeat 2f and 2g to gather and annotate more traces, then refine again — each cycle tightens the alignment.
 
+*Eval Lineage and History*
 
 The older eval and all objects are maintained under version control and can be inspected or restored. 
 ![Eval Version Control](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-version-control.png)
