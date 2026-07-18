@@ -19,7 +19,7 @@ Your app ──▶ Divyam Router ──▶ chosen model (OpenAI, Gemini, Claude,
                    └─ Retrained router directs traffic from your app to models (online)
 ```
 
-## How the demo works** 
+## How the demo works
 
 Divyam improves routing by learning from your real traffic. You point your app at the Router and send it some requests; the Router
 logs each one as a **trace** (the request, the model's response, and timing). Those traces become the raw material you score in Evalm8, and later the data a **selector** trains on to pick the right model per request. The demo routes between two models — a stronger, pricier one (`gemini-2.5-flash`) and a cheaper, weaker one (`google/gemma-4-E4B-it`) — so the payoff is concrete: send the easy requests to the
