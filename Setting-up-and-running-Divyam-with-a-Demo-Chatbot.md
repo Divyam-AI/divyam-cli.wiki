@@ -2,7 +2,7 @@
 
 This guide walks you through the steps to use and train Divyam Router leveraging evals from Divyam Evalm8, to achieve your quality and cost-saving goals.
 
-You can drive the `divyam` CLI and Evalm8 via the Evalm8 web UI. Full command reference and per-topic guides live in the [divyam CLI wiki](Home).
+You drive the Router from the `divyam` CLI and Evalm8 from its web UI. Full command reference and per-topic guides live in the [divyam CLI wiki](Home).
 
 ```text
 Your app ──▶ Divyam Router ──▶ chosen model (OpenAI, Gemini, Claude, ...)
@@ -16,7 +16,7 @@ Your app ──▶ Divyam Router ──▶ chosen model (OpenAI, Gemini, Claude,
                    │
                    └─ feedback loop into the Router for better routing (offline)
                    │
-                   └─ Retrained router directs traffic from your app to models (online)
+                   └─ Retrained Router directs traffic from your app to models (online)
 ```
 
 ## How the demo works
@@ -108,7 +108,7 @@ Save a reusable config profile and activate it. This step is the same for both d
 
 ```bash
 # SERVICE-ACCOUNT-NAME: the name of the service account set up for you, acme-prod for example
-# DIVYAM-ENDPOINT: https://api.divyam.ai (managed) or your internal router host (on-prem)
+# DIVYAM-ENDPOINT: https://api.divyam.ai (managed) or your internal Router host (on-prem)
 # DIVYAM-ORG-ID: the org id set up for you, output of `divyam org create`
 # SERVICE-ACCOUNT-ID: the ID of the service account set up for you
 # DIVYAM-API-KEY: the Divyam API ID set up for you
@@ -250,7 +250,7 @@ divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabl
 
 ### Generate traffic with the dataset runner
 
-Now send a batch of questions through the Router so it logs traces — — one per request, each holding the question, the model's answer, and timing. These are the raw material for the eval in Step 2. Sous ships a standalone runner, `scripts/run_dataset.py`, that uses the same OpenAI SDK call as the app.
+Now send a batch of questions through the Router so it logs traces — one per request, each holding the question, the model's answer, and timing. These are the raw material for the eval in Step 2. Sous ships a standalone runner, `scripts/run_dataset.py`, that uses the same OpenAI SDK call as the app.
 
 The dataset runner reads a CSV of questions (the demo uses a set of ~200 recipe questions in data/recipe-questions.csv), sends each through the Router tagged with `x-flow-id=recipe-bot-dataset` (so these filter apart from live app traffic), runs it once per model, and writes `results.csv`.
 
@@ -786,11 +786,11 @@ You now have a working eval — refined against human judgment — that scores a
 
 ---
 
-## Step 3: Connect the eval to the router
+## Step 3: Connect the eval to the Router
 
 > Wiki: [Manage Evals](Manage-Evals)
 
-Register the eval on your service account so the router scores traffic with it. Eval scoring is asynchronous, so it does not add latency to the request path.
+Register the eval on your service account so the Router scores traffic with it. Eval scoring is asynchronous, so it does not add latency to the request path.
 
 ```bash
 divyam eval create --name "Tutor Eval" --granularity LLM_REQUEST_RESPONSE --state ACTIVE \
@@ -815,7 +815,7 @@ divyam eval create --name "Tutor Eval" --granularity LLM_REQUEST_RESPONSE --stat
 | `org` / `project` | your Evalm8 workspace and project |
 | `eval_name` | the eval you built in Step 2 |
 | `eval_ref` | version to use (`latest` or a pinned ref) |
-| `api_key` | Evalm8 service account API key from Divyam (not the router key used in Step 2e's Connection) |
+| `api_key` | Evalm8 service account API key from Divyam (not the Router key used in Step 2e's Connection) |
 
 </details>
 
@@ -835,7 +835,7 @@ Sampled traffic is now scored against your rubric, and scores show up in your [d
 
 > Wiki: [Setup Model Routing](Setup-Model-Routing) · [Safely Remove a Model](Safely-Remove-a-Model)
 
-Once the eval is live, use it to move to a better or cheaper model without guesswork. Routing is driven by a **selector**: a policy trained on your traffic and scored by your eval, which the router serves only after you promote it.
+Once the eval is live, use it to move to a better or cheaper model without guesswork. Routing is driven by a **selector**: a policy trained on your traffic and scored by your eval, which the Router serves only after you promote it.
 
 **Prerequisites:** the eval from Step 3, at least two candidate models registered, and traffic already flowing from Step 1.
 
