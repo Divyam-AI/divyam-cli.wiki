@@ -830,14 +830,9 @@ The `--class-init-config` fields:
 
 Save the eval ID returned as a part of the result, you'll need it in the next step.
 
-┌──┬───┬────────────────┬──────────┬────────────────────┬─────────────────────────────────────────────────────────────────────────────────────────────────────────┬──────┬───────┬──────────┬─────────────────────────────────────────────────────────────────────────────────────────────────┬────────┐
-│Id│Org│Service  Account│Name      │Granularity         │Class Name                                                                                               │State │Is     │Created At│Class Init Config                                                                                │Sampling│
-│  │Id │Id              │          │                    │                                                                                                         │      │Primary│          │                                                                                                 │Config  │
-├──┼───┼────────────────┼──────────┼────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────┼──────┼───────┼──────────┼─────────────────────────────────────────────────────────────────────────────────────────────────┼────────┤
-│46│6  │<SERVICE-ACCOUNT-ID>│Recipe    │LLM_REQUEST_RESPONSE│divyamlibs.evaluator.strategies.evalm8.evalm8_evaluation_criteria.Evalm8RequestResponseEvaluationCriteria│ACTIVE│true   │2026-07-19│{org=divyam-prod-test-org,                                                                       │{}      │
-│  │   │                │Usefulness│                    │                                                                                                         │      │       │01:55:45  │api_key=<EVALM8-API-KEY>,│        │
-│  │   │                │Eval      │                    │                                                                                                         │      │       │          │project=rupa-project,   base_url=https://evalm8.divyam.ai,   eval_ref=latest,    eval_name=Recipe│        │
-│  │   │                │          │                    │                                                                                                         │      │       │          │Usefulness Eval}                                                                                 │               
+| Id | Org Id | Service Account Id | Name | Granularity | Class Name | State | Is Primary | Created At | Class Init Config | Sampling Config |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| <EVAL-ID> | <ORG-ID> | `<SERVICE-ACCOUNT-ID>` | Recipe Usefulness Eval | LLM_REQUEST_RESPONSE | `...Evalm8RequestResponseEvaluationCriteria` | ACTIVE | true | 2026-07-19 01:55:45 | `org=<YOUR-ORG>, api_key=<EVALM8-API-KEY>, project=<YOUR-EVALM8-PROJECT>, base_url=https://evalm8.divyam.ai, eval_ref=latest, eval_name=Recipe Usefulness Eval` | `{}` |                                                                             │               
 
 
 If you run more than one eval, mark the one routing should optimize toward as primary:
