@@ -818,6 +818,7 @@ divyam eval create --name "Recipe Usefulness Eval" --granularity LLM_REQUEST_RES
 
 The flags:
 
+- `--name` — the name of the eval you built in Step 2 (must match it exactly, or scoring returns nothing).
 - `--granularity LLM_REQUEST_RESPONSE` scores each request/response pair. Use `TURN_BASED` or `SESSION_BASED` for multi-turn or full-session scoring (see the header requirements in Step 1).
 - `--state ACTIVE` starts scoring immediately; `INACTIVE` registers the eval dormant.
 - `--class-name` is the fully-qualified evaluator class — currently the only supported value for Evalm8 request/response evals, with no short alias.
@@ -826,6 +827,18 @@ The `--class-init-config` fields:
 
 - `eval_name` — the name of the eval you built in Step 2 (must match it exactly, or scoring returns nothing).
 - `eval_ref` — the eval version to use (`latest`, or a pinned ref).
+
+Save the eval ID returned as a part of the result, you'll need it in the next step.
+
+┌──┬───┬────────────────┬──────────┬────────────────────┬─────────────────────────────────────────────────────────────────────────────────────────────────────────┬──────┬───────┬──────────┬─────────────────────────────────────────────────────────────────────────────────────────────────┬────────┐
+│Id│Org│Service  Account│Name      │Granularity         │Class Name                                                                                               │State │Is     │Created At│Class Init Config                                                                                │Sampling│
+│  │Id │Id              │          │                    │                                                                                                         │      │Primary│          │                                                                                                 │Config  │
+├──┼───┼────────────────┼──────────┼────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────────────────────┼──────┼───────┼──────────┼─────────────────────────────────────────────────────────────────────────────────────────────────┼────────┤
+│46│6  │<SERVICE-ACCOUNT-ID>│Recipe    │LLM_REQUEST_RESPONSE│divyamlibs.evaluator.strategies.evalm8.evalm8_evaluation_criteria.Evalm8RequestResponseEvaluationCriteria│ACTIVE│true   │2026-07-19│{org=divyam-prod-test-org,                                                                       │{}      │
+│  │   │                │Usefulness│                    │                                                                                                         │      │       │01:55:45  │api_key=<EVALM8-API-KEY>,│        │
+│  │   │                │Eval      │                    │                                                                                                         │      │       │          │project=rupa-project,   base_url=https://evalm8.divyam.ai,   eval_ref=latest,    eval_name=Recipe│        │
+│  │   │                │          │                    │                                                                                                         │      │       │          │Usefulness Eval}                                                                                 │               
+
 
 If you run more than one eval, mark the one routing should optimize toward as primary:
 
@@ -853,19 +866,15 @@ TRAINED ──▶ SHADOW (staged, not served) ──▶ PROD (serving live traff
 
 At any point `divyam selector get` shows its state, and a stage that breaks surfaces as `FAILED`.
 
-**4a. Register the candidate model** you want to try against your current one.
-
-```bash
-divyam model-info create --provider-name openai \
-  --provider-base-url https://api.openai.com/v1 \
-  --provider-api-key <key> --model-names gpt-4o-mini
-```
+**4a. In this step you would typically register the candidate model** you want to try against your current one. In this case though, both models have already been registered with the selector in step 1, so there's no work to be done.
 
 **4b. Create the selector** across the candidates, linked to your eval. Training starts automatically on the traffic already logged from Step 1 (the `control` baseline is held out).
 
 ```bash
-divyam selector create --name tutor-selector \
-  -m "openai:gpt-4o,openai:gpt-4o-mini" \
+
+# create the selector across your two registered models, linked to your eval
+divyam selector create --name recipe-selector \
+  -m "gemini-2.5-flash,google/gemma-4-E4B-it" \
   -x message_history --eval-id <eval-id>
 export DIVYAM_SELECTOR=<selector-id>
 ```
