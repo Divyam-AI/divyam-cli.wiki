@@ -757,12 +757,19 @@ The run is long. When it finishes, it shows how the refined judges compare with 
 
 ![Refine Eval Workflow](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/review-refine-activity.png)
 
-
 Approving doesn't switch anything on by itself; it just gives you a better eval. To put it to work, point the later steps at this refined eval: register it on the Router (Step 3) so live traffic is scored by the improved judges, and pass its id to selector training (Step 4). The selector learns from whatever eval scores it, so training against the refined eval is what turns better judges into better routing.
 
 **Evalm8 → Refine Eval (completed)**
 
 ![Refine Eval Completed](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/refine-eval-completed.png)
+
+After refining completes, you'll see two new judges in the list of judges - these are the fine-tuned ones.
+
+![Bespoke and fine-tuned Judges](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/bespoke-and-fine-tuned-judges.png)
+
+The prompts for the fine-tuned judges will be detailed and much more refined than the ones your created originally.
+
+![Bespoke vs fine-tuned Prompts](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/bespoke-vs-fine-tuned-prompts.png)
 
 
 Repeat 2f and 2g to gather and annotate more traces, then refine again — each cycle tightens the alignment.
