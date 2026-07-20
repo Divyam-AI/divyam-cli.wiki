@@ -852,20 +852,24 @@ Sampled traffic is now scored against your rubric, and scores show up in your [d
 
 Once the eval is live, use it to move to a better or cheaper model without guesswork. Routing is driven by a **selector**: a policy trained on your traffic and scored by your eval, which the Router serves only after you promote it.
 
-**Prerequisites:** the eval from Step 3, at least two candidate models registered, and traffic already flowing from Step 1.
+**Prerequisites:** 
+The eval from Step 3, at least two candidate models registered, and traffic already flowing from Step 1 are the prereqs for this step.
 
-The selector moves through three states:
+
+Training runs as a sequence of stages. divyam selector get shows the current State, and under Training Metadata each stage with its timing and any error. If a stage errors, State reads FAILED and the cause appears in that stage's error_details.
+
+The selector moves through three stages:
 
 ```text
 TRAINED ──▶ SHADOW (staged, not served) ──▶ PROD (serving live traffic)
 ```
 
-Training runs as a sequence of stages. divyam selector get shows the current State, and under Training Metadata each stage with its timing and any error. If a stage errors, State reads FAILED and the cause appears in that stage's error_details.
+**4a. Registering candidate models**
 
+In this step you would typically register the candidate model you want to try against your current one. In this case though, both models have already been registered with the Router in step 1, so there's no work to be done.
 
-**4a. In this step you would typically register the candidate model** you want to try against your current one. In this case though, both models have already been registered with the selector in step 1, so there's no work to be done.
-
-**4b. Create the selector** across the candidates, linked to your eval. Training starts automatically on the traffic already logged from Step 1 (the `control` baseline is held out).
+**4b. Creating the Selector** 
+Create the selector linked to your eval. Training starts automatically on the traffic already logged from Step 1 (the `control` baseline is held out).
 
 ```bash
 
@@ -888,17 +892,21 @@ export DIVYAM_SELECTOR=<OUTPUT-SELECTOR-ID>
 ```
 
 
-**4c. Wait for the SHADOW stage** 
+**4c. The SHADOW state** 
 
-Training runs through its stages to `TRAINED` and then advances to `SHADOW`, where the selector is validated against your traffic but does not serve live requests. Track progress on the [https://dashboard.divyam.ai/superset/dashboard/training-dashboard/](Access-your-Dashboards) and check the state. You could also check it via the CLI.
+Training runs through its states to `TRAINED` and then advances to `SHADOW`, where the selector is validated against your traffic but does not serve live requests. Track progress on the [training dashboard](Access-your-Dashboards) and check the state. You could also check it via the CLI.
 
 ```bash
 divyam selector get --id $DIVYAM_SELECTOR   # state: SHADOW when ready (FAILED if a stage broke)
 ```
 
- 
+| Id | Org Id | Service Account Id | State | Created At | Endpoint | Wtp Config | Training Metadata |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `<OUTPUT-SELECTOR-ID>` | `<DIVYAM-ORG-ID>` | `<SERVICE-ACCOUNT-ID>` | SHADOW | `2026-07-19 02:08:24` | `http://route-selector-prod-svc.route-selector-prod-ns` | `WTPConfig(lambdaCfg=LambdaConfig(highQualityLambda=1.7442580591096616E-5,costEfficientLambda=1.7442580591096616E-5))`| `{stages={SHADOW={started_at=2026-07-18T22:51:42...}}}`|
 
-**4d. Promote shadow to production.** Only a `SHADOW` selector can be promoted.
+**4d. Promoting SHADOW to production
+
+Only a `SHADOW` selector can be promoted.
 
 ```bash
 divyam selector update --id $DIVYAM_SELECTOR --to-prod
