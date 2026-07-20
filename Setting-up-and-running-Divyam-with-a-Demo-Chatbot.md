@@ -873,22 +873,20 @@ Training runs as a sequence of stages. divyam selector get shows the current Sta
 divyam selector create --name recipe-selector \
   -m "gemini-2.5-flash,google/gemma-4-E4B-it" \
   -x message_history --eval-id <eval-id>
+```
+
+The `-x` flag sets the feature extraction strategy (here, `message_history` extracts features from the conversation). Use `-c <config.yaml>` instead for full control (see the wiki's `sample-selector-config.yaml`).
 
 The output will be tabular like so:
-
-| Id | Org Id | Service Account Id | Name | Granularity | Class Name | State | Is Primary | Created At | Class Init Config | Sampling Config |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `<OUTPUT-EVAL-ID>` | `<DIVYAM-ORG-ID>` | `<SERVICE-ACCOUNT-ID>` | Recipe Usefulness Eval | LLM_REQUEST_RESPONSE | `...Evalm8RequestResponseEvaluationCriteria` | ACTIVE | true | 2026-07-19 01:55:45 | `org=<DIVYAM-ORG-NAME>, api_key=<EVALM8-API-KEY>, project=<YOUR-EVALM8-PROJECT>, base_url=https://evalm8.divyam.ai, eval_ref=latest, eval_name=Recipe Usefulness Eval` | `{}` |                                                                             │
 
 | Id | Org Id | Service Account Id | Name | State | Created At | Endpoint | Wtp Config | Training Metadata |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `<OUTPUT-SELECTOR-ID>` | `<DIVYAM-ORG-ID>` | `<SERVICE-ACCOUNT-ID>` | recipe-selector | REQUESTED | `2026-07-19 02:08:24` | `http://route-selector-prod-svc.route-selector-prod-ns` | — | — |
 
-                                                                           
+```bash                                                                        
 export DIVYAM_SELECTOR=<OUTPUT-SELECTOR-ID>
 ```
 
-The `-x` flag sets the feature extraction strategy (here, `message_history` extracts features from the conversation). Use `-c <config.yaml>` instead for full control (see the wiki's `sample-selector-config.yaml`).
 
 **4c. Wait for shadow.** Training runs through its stages to `TRAINED` and then advances to `SHADOW` on its own, where the selector is validated against your traffic but does not serve live requests. Track progress on the [training dashboard](Access-your-Dashboards) and check the state:
 
