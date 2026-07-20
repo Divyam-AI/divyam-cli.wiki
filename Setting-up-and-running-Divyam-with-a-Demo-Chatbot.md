@@ -858,7 +858,8 @@ The selector moves through three states:
 TRAINED ──▶ SHADOW (staged, not served) ──▶ PROD (serving live traffic)
 ```
 
-At any point `divyam selector get` shows its state, and a stage that breaks surfaces as `FAILED`.
+Training runs as a sequence of stages. divyam selector get shows the current State, and under Training Metadata each stage with its timing and any error. If a stage errors, State reads FAILED and the cause appears in that stage's error_details.
+
 
 **4a. In this step you would typically register the candidate model** you want to try against your current one. In this case though, both models have already been registered with the selector in step 1, so there's no work to be done.
 
@@ -870,7 +871,14 @@ At any point `divyam selector get` shows its state, and a stage that breaks surf
 divyam selector create --name recipe-selector \
   -m "gemini-2.5-flash,google/gemma-4-E4B-it" \
   -x message_history --eval-id <eval-id>
-export DIVYAM_SELECTOR=<selector-id>
+
+# The output will be tabular like so:
+
+| Id | Org Id | Service Account Id | Name | State | Created At | Endpoint | Wtp Config | Training Metadata |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `<OUTPUT-SELECTOR-ID>` | `<DIVYAM-ORG-ID>` | `<SERVICE-ACCOUNT-ID>` | recipe-selector | REQUESTED | `2026-07-19 02:08:24`| `http://route-selector-prod-svc.route-selector-prod-ns` |  |  |                                                                             │ 
+
+export DIVYAM_SELECTOR=<OUTPUT-SELECTOR-ID>
 ```
 
 The `-x` flag sets the feature extraction strategy (here, `message_history` extracts features from the conversation). Use `-c <config.yaml>` instead for full control (see the wiki's `sample-selector-config.yaml`).
@@ -880,6 +888,10 @@ The `-x` flag sets the feature extraction strategy (here, `message_history` extr
 ```bash
 divyam selector get --id $DIVYAM_SELECTOR   # state: SHADOW when ready (FAILED if a stage broke)
 ```
+
+| Id | Org Id | Service Account Id | Name | Granularity | Class Name | State | Is Primary | Created At | Class Init Config | Sampling Config |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `<OUTPUT-EVAL-ID>` | `<DIVYAM-ORG-ID>` | `<SERVICE-ACCOUNT-ID>` | Recipe Usefulness Eval | LLM_REQUEST_RESPONSE | `...Evalm8RequestResponseEvaluationCriteria` | ACTIVE | true | 2026-07-19 01:55:45 | `org=<DIVYAM-ORG-NAME>, api_key=<EVALM8-API-KEY>, project=<YOUR-EVALM8-PROJECT>, base_url=https://evalm8.divyam.ai, eval_ref=latest, eval_name=Recipe Usefulness Eval` | `{}` |                                                                             │ 
 
 **4d. Promote shadow to production.** Only a `SHADOW` selector can be promoted.
 
