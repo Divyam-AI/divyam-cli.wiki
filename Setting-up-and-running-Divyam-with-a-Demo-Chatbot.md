@@ -986,7 +986,8 @@ Cost and routing panels update as logs land. The quality panels come from the ev
 ---
 ## What happens as traffic keeps flowing — the loop
 
-Step 4 left the selector serving live traffic. From here the system runs as three loops at three cadences. Only the first is automatic; the other two are decisions you make when the data says so.
+Step 4 left the selector serving live traffic. From here the system runs three loops. Only
+the first is automatic.
 
 | Loop | Cadence | Trigger |
 | --- | --- | --- |
@@ -996,27 +997,29 @@ Step 4 left the selector serving live traffic. From here the system runs as thre
 
 **Loop 1 — scoring live traffic (automatic)** 
 
-Every request through the Router is logged: prompt, response, served model, tokens, latency, traffic bucket. A scheduled evaluation job then picks up the logs that arrived since its last run and scores them with the eval you registered in Step 3 — the same rubric and refined judges, applied unattended to whatever the app's users actually asked. The scores land in the analytics store tagged with each request's bucket, which is exactly what the A/B dashboard's quality panels read. Nothing to run, and no new labeling is needed: the judges were aligned once against your golden dataset in Step 2, and that alignment is what lets them grade new, unseen traffic at scale. The only thing to remember is the cadence — quality numbers trail live traffic by up to one evaluation cycle,
-so a just-sent batch shows up in cost panels before it shows up in quality panels.
+The Router logs every request: prompt, response, served model, tokens, latency, traffic bucket. A scheduled job scores the new logs
+with the eval from Step 3 and writes the results, tagged by bucket, to the analytics store the A/B dashboard reads. 
+No new labeling is needed — the judges were aligned against your golden dataset in Step 2. Quality numbers trail cost numbers by up to one evaluation cycle.
 
 **Loop 2 — retraining the selector (periodic, you decide)** 
 
-The selector was trained on a snapshot of your traffic, and that snapshot ages. Users ask things the training set never
-covered, you add a model to the garden, or a provider updates a model underneath you. The A/B Performance dashboard tells you when to act. Its Quality Retained chart plots the eval scores of selector-routed traffic against the `control` baseline; a downward trend means the selector's picks are scoring worse than they did at launch. The other signs are a falling Blended Savings %, or a routing split that no longer matches the tradeoff curve from training.
+The training snapshot ages: users ask new things, models get added or updated. 
+You need to watch the A/B Performance dashboard — Quality Retained trending down, Blended Savings % falling, or the routing split drifting from the training tradeoff curve. 
 
-Retraining repeats the Step 4 cycle on fresher data. Create a new selector against the same eval, as in 4b — training samples from the logged traffic, which now includes everything Loop 1 has scored. Let it train and validate through `SHADOW` (4c), promote it (4d), then run the 4e update again with an allocation that names the new selector and omits the old one. Because the config replaces the previous allocation in full, that one update is the switch: new requests stop landing in the old selector's bucket as soon as it takes effect.
-Then retire the old selector:
+To retrain, repeat Step 4 on the fresher logs: create a new selector against the same eval (4b), wait for `SHADOW` (4c), promote (4d), and update the allocation to name the new selector and omit the old one (4e). Then retire the old selector:
 
 ```bash
-divyam selector update --id  --retire
+divyam selector update --id <OLD-SELECTOR-ID> --retire
 ```
 
-The order matters here — the Router refuses to retire a selector that still appears in any service account's traffic allocation, so remove it from the allocation first.
-To pull a model out of rotation cleanly, follow [Safely Remove a Model](Safely-Remove-a-Model).
+The Router refuses to retire a selector still named in any traffic allocation, so update the allocation first. 
+To pull a model out of rotation, follow [Safely Remove a Model](Safely-Remove-a-Model).
 
 **Loop 3 — re-aligning the judges (occasional, you decide)** 
 
-More traffic does not by itself call for a new golden dataset — Loop 1 scores new traffic with the judges you already have. What does call for one is a change in what "good" means or evidence the judges no longer match human judgment: you add or reweight a rubric dimension, users start asking a kind of question your golden set never sampled, or spot-checking scored traces turns up scores you disagree with. The fix is the Step 2 cycle on current traffic: pull a fresh raw dataset from the live logs (Create Raw Dataset), sample and annotate it into a new golden dataset (Argilla), and run Refine so the judges are re-tuned against it. The improved judges take over automatically in Loop 1's next batches — and if the judges shifted materially, that is also a cue to revisit Loop 2, since the selector was trained against the old judges' scores.
+New traffic alone does not need a new golden dataset. Re-align when "good" changes or the judges drift from human
+judgment: a rubric dimension is added or reweighted, traffic shifts to question types the golden set never sampled, or spot-checks turn up scores you disagree with. 
+Repeat the Step 2 cycle on current logs: Create Raw Dataset, annotate a new Golden Dataset in Argilla, run Refine. The re-tuned judges take over in Loop 1's next batches. Then retrain the selector (Loop 2) — it was trained on the old judges' scores.
 
 ---
 
