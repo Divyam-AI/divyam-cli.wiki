@@ -876,12 +876,11 @@ divyam selector create --name recipe-selector \
 
 The output will be tabular like so:
 
-
 | Id | Org Id | Service Account Id | Name | State | Created At | Endpoint | Wtp Config | Training Metadata |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `<OUTPUT-SELECTOR-ID>` | `<DIVYAM-ORG-ID>` | `<SERVICE-ACCOUNT-ID>` | recipe-selector | REQUESTED | `2026-07-19 02:08:24` | `http://route-selector-prod-svc.route-selector-prod-ns` | — | — |
-                                                                            │ 
 
+                                                                            │ 
 export DIVYAM_SELECTOR=<OUTPUT-SELECTOR-ID>
 ```
 
