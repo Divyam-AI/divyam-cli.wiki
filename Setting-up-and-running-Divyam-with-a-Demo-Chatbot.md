@@ -828,11 +828,13 @@ The `--class-init-config` fields:
 - `eval_name` — the name of the eval you built in Step 2 (must match it exactly, or scoring returns nothing).
 - `eval_ref` — the eval version to use (`latest`, or a pinned ref).
 
-Save the eval ID returned as a part of the result, you'll need it in the next step.
+The output will be tabular like so:
 
 | Id | Org Id | Service Account Id | Name | Granularity | Class Name | State | Is Primary | Created At | Class Init Config | Sampling Config |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `<OUTPUT-EVAL-ID>` | `<DIVYAM-ORG-ID>` | `<SERVICE-ACCOUNT-ID>` | Recipe Usefulness Eval | LLM_REQUEST_RESPONSE | `...Evalm8RequestResponseEvaluationCriteria` | ACTIVE | true | 2026-07-19 01:55:45 | `org=<DIVYAM-ORG-NAME>, api_key=<EVALM8-API-KEY>, project=<YOUR-EVALM8-PROJECT>, base_url=https://evalm8.divyam.ai, eval_ref=latest, eval_name=Recipe Usefulness Eval` | `{}` |                                                                             │               
+
+Save the eval ID returned as a part of the result, you'll need it in the next step. 
 
 If you run more than one eval, mark the one routing should optimize toward as primary:
 
@@ -872,10 +874,10 @@ divyam selector create --name recipe-selector \
   -m "gemini-2.5-flash,google/gemma-4-E4B-it" \
   -x message_history --eval-id <eval-id>
 
-# The output will be tabular like so:
+The output will be tabular like so:
 
 | Id | Org Id | Service Account Id | Name | State | Created At | Endpoint | Wtp Config | Training Metadata |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `<OUTPUT-SELECTOR-ID>` | `<DIVYAM-ORG-ID>` | `<SERVICE-ACCOUNT-ID>` | recipe-selector | REQUESTED | `2026-07-19 02:08:24`| `http://route-selector-prod-svc.route-selector-prod-ns` |  |  |                                                                             │ 
 
 export DIVYAM_SELECTOR=<OUTPUT-SELECTOR-ID>
