@@ -884,6 +884,7 @@ divyam model-info create --provider-name <PROVIDER-NAME> \
 Confirm what's registered with `divyam model-info ls` — you'll need those exact strings in 4b.
 
 **4b. Create the selector** 
+
 Create the selector linked to your eval. Training starts automatically on the traffic already logged from Step 1 (the `control` baseline is held out).
 
 ​```bash
