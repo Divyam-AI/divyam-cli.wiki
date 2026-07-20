@@ -880,7 +880,7 @@ The output will be tabular like so:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `<OUTPUT-SELECTOR-ID>` | `<DIVYAM-ORG-ID>` | `<SERVICE-ACCOUNT-ID>` | recipe-selector | REQUESTED | `2026-07-19 02:08:24` | `http://route-selector-prod-svc.route-selector-prod-ns` | — | — |
 
-                                                                            │ 
+                                                                           
 export DIVYAM_SELECTOR=<OUTPUT-SELECTOR-ID>
 ```
 
