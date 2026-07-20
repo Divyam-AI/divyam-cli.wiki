@@ -888,15 +888,15 @@ export DIVYAM_SELECTOR=<OUTPUT-SELECTOR-ID>
 ```
 
 
-**4c. Wait for shadow.** Training runs through its stages to `TRAINED` and then advances to `SHADOW` on its own, where the selector is validated against your traffic but does not serve live requests. Track progress on the [training dashboard](Access-your-Dashboards) and check the state:
+**4c. Wait for the SHADOW stage** 
+
+Training runs through its stages to `TRAINED` and then advances to `SHADOW`, where the selector is validated against your traffic but does not serve live requests. Track progress on the [https://dashboard.divyam.ai/superset/dashboard/training-dashboard/](Access-your-Dashboards) and check the state. You could also check it via the CLI.
 
 ```bash
 divyam selector get --id $DIVYAM_SELECTOR   # state: SHADOW when ready (FAILED if a stage broke)
 ```
 
-| Id | Org Id | Service Account Id | Name | Granularity | Class Name | State | Is Primary | Created At | Class Init Config | Sampling Config |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `<OUTPUT-EVAL-ID>` | `<DIVYAM-ORG-ID>` | `<SERVICE-ACCOUNT-ID>` | Recipe Usefulness Eval | LLM_REQUEST_RESPONSE | `...Evalm8RequestResponseEvaluationCriteria` | ACTIVE | true | 2026-07-19 01:55:45 | `org=<DIVYAM-ORG-NAME>, api_key=<EVALM8-API-KEY>, project=<YOUR-EVALM8-PROJECT>, base_url=https://evalm8.divyam.ai, eval_ref=latest, eval_name=Recipe Usefulness Eval` | `{}` |                                                                             │ 
+ 
 
 **4d. Promote shadow to production.** Only a `SHADOW` selector can be promoted.
 
