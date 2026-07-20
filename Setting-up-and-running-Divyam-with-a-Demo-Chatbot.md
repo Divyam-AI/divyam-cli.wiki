@@ -935,37 +935,88 @@ divyam selector get --id $DIVYAM_SELECTOR   # state: SHADOW when ready (FAILED i
 
 **Training Metadata** records each training stage with its start, end, and any error — where a `FAILED` state's cause would show up.
 
-**4d. Promoting SHADOW to production
-
-Only a `SHADOW` selector can be promoted.
+**4d. Promote shadow to production**
 
 ```bash
 divyam selector update --id $DIVYAM_SELECTOR --to-prod
 ```
 
-**4e. Ramp its traffic share.** Now that it is `PROD`, raise the selector's share of the split and lower `selector_disabled`. The percentages are your call: for example, route most traffic through the selector while keeping a `control` baseline to measure against. Monitor routing and the model split on your [dashboards](Access-your-Dashboards).
+The flags:
+
+* `--id` (required) — the selector to promote; `$DIVYAM_SELECTOR` from 4b.
+* `--to-prod` — request the `SHADOW` → `PROD` state transition. No value; it is rejected
+  unless the selector is currently in `SHADOW`.
+
+Promotion is a state change, not a traffic change. It flips the selector's record from `SHADOW` to `PROD` in the Router's metadata — nothing about how requests are routed moves yet.
+What the new state means:
+
+* **It marks the selector as eligible to serve.** Only a `PROD` selector can be given a share of live traffic in the next step; the Router will not route through a `SHADOW` one.
+* **Only a `SHADOW` selector can be promoted.** A selector that is still training, or whose training `FAILED`, is rejected.
+* **It locks the selector in.** Once a traffic split references a `PROD` selector, the Router refuses to demote it — you must first remove it from every service account's traffic allocation. That ordering protects you from yanking a selector out from under live traffic.
+
+So after this command the selector is armed but idle: trained, validated in shadow, allowed to serve — and receiving zero requests until you give it traffic. A `divyam selector get --id $DIVYAM_SELECTOR` will now show the state as PROD.
+
+**4e. Configure it for traffic**
+
+Routing is controlled by the service account's **traffic allocation config** — a set of named buckets with percentage weights. This is the actual dial; promotion just made the selector a legal value in it.
 
 ```bash
-divyam sa update --traffic-allocation-config \
+divyam sa update --id <SERVICE-ACCOUNT-ID> --traffic-allocation-config \
   '{"'"$DIVYAM_SELECTOR"'": 80.0, "selector_disabled": 10.0, "control": 10.0}'
 ```
 
-Evalm8 keeps scoring live traffic throughout, so you see the quality and cost impact as you ramp.
+The flags:
+
+* `--id` (required) — the id of the service account from Step 1.
+* `--traffic-allocation-config` — the full bucket-to-percentage map as JSON. It replaces the account's previous allocation entirely, so always state all buckets, not just the one you are changing. The Router validates it on submit: the percentages must sum to exactly 100, and every numeric bucket must name a `PROD` selector in your org.
+
+How to read that config:
+
+* **A numeric bucket (the selector's id)** Requests landing here are routed by the selector: it ranks the candidate models for each request and the Router serves the top pick, falling back down the list on failure.
+* **`control` is the held-out baseline.** These requests skip the selector and are served the model the app asked for. This is the "what you'd have paid and gotten without Divyam" arm, and it is what the A/B dashboard compares the treatment against. You need to keep it — a split with no `control` gives you savings you can no longer prove.
+* **`selector_disabled` also skips the selector** and serves the requested model. Before a selector exists, 100% of traffic sits here; as you gain confidence you move weight from it to the selector bucket. Unlike `control`, it carries no baseline meaning on the dashboards.
+
+Every request is assigned a bucket by a **sticky hash of its user id** (from the `x-user-id` header): the hash maps onto the configured percentages, and the same user always lands in the same bucket. That stickiness keeps a user's experience consistent and keeps the A/B arms cleanly separated. Two practical consequences: traffic only splits if your requests carry distinct user ids, and with low traffic the realized split can wobble a few points around the configured one — that's hash variance, not a bug.
+
+The percentages are your call. A cautious ramp starts small (say 20/70/10), watches the dashboards, and moves weight from `selector_disabled` into the selector bucket in steps; 80/10/10 is a reasonable end state that keeps a measurable baseline. What to watch as you ramp: **Requested vs Routed Model** (is the selector actually diverting traffic to the cheaper model?), **Blended Savings %** (realized cost delta vs `control`), and **Quality Retained** (eval scores, treatment vs `control`).
+
+Cost and routing panels update as logs land. The quality panels come from the evaluation job described in the next section — new traffic is scored in scheduled batches, so give the dashboard an evaluation cycle before reading the quality numbers.
 
 ---
+## What happens as traffic keeps flowing — the loop
 
-## Inspect and manage
+Step 4 left the selector serving live traffic. From here the system runs as three loops at three cadences. Only the first is automatic; the other two are decisions you make when the data says so.
+
+| Loop | Cadence | Trigger |
+| --- | --- | --- |
+| Score new traffic | Continuous (scheduled batches) | Automatic |
+| Retrain the selector | Periodic | You |
+| Re-align the judges | Occasional | You |
+
+**Loop 1 — scoring live traffic (automatic)** 
+
+Every request through the Router is logged: prompt, response, served model, tokens, latency, traffic bucket. A scheduled evaluation job then picks up the logs that arrived since its last run and scores them with the eval you registered in Step 3 — the same rubric and refined judges, applied unattended to whatever the app's users actually asked. The scores land in the analytics store tagged with each request's bucket, which is exactly what the A/B dashboard's quality panels read. Nothing to run, and no new labeling is needed: the judges were aligned once against your golden dataset in Step 2, and that alignment is what lets them grade new, unseen traffic at scale. The only thing to remember is the cadence — quality numbers trail live traffic by up to one evaluation cycle,
+so a just-sent batch shows up in cost panels before it shows up in quality panels.
+
+**Loop 2 — retraining the selector (periodic, you decide)** 
+
+The selector was trained on a snapshot of your traffic, and that snapshot ages. Users ask things the training set never
+covered, you add a model to the garden, or a provider updates a model underneath you. The A/B Performance dashboard tells you when to act. Its Quality Retained chart plots the eval scores of selector-routed traffic against the `control` baseline; a downward trend means the selector's picks are scoring worse than they did at launch. The other signs are a falling Blended Savings %, or a routing split that no longer matches the tradeoff curve from training.
+
+Retraining repeats the Step 4 cycle on fresher data. Create a new selector against the same eval, as in 4b — training samples from the logged traffic, which now includes everything Loop 1 has scored. Let it train and validate through `SHADOW` (4c), promote it (4d), then run the 4e update again with an allocation that names the new selector and omits the old one. Because the config replaces the previous allocation in full, that one update is the switch: new requests stop landing in the old selector's bucket as soon as it takes effect.
+Then retire the old selector:
 
 ```bash
-divyam eval ls                              # your registered evals
-divyam model-info ls                        # registered providers and models
-divyam selector get --id $DIVYAM_SELECTOR   # state: TRAINED, SHADOW, PROD, INACTIVE, ...
+divyam selector update --id  --retire
 ```
 
-Retire a selector with `divyam selector update --id $DIVYAM_SELECTOR --retire`. To pull a model out of rotation cleanly, follow [Safely Remove a Model](Safely-Remove-a-Model).
+The order matters here — the Router refuses to retire a selector that still appears in any service account's traffic allocation, so remove it from the allocation first.
+To pull a model out of rotation cleanly, follow [Safely Remove a Model](Safely-Remove-a-Model).
+
+**Loop 3 — re-aligning the judges (occasional, you decide)** 
+
+More traffic does not by itself call for a new golden dataset — Loop 1 scores new traffic with the judges you already have. What does call for one is a change in what "good" means or evidence the judges no longer match human judgment: you add or reweight a rubric dimension, users start asking a kind of question your golden set never sampled, or spot-checking scored traces turns up scores you disagree with. The fix is the Step 2 cycle on current traffic: pull a fresh raw dataset from the live logs (Create Raw Dataset), sample and annotate it into a new golden dataset (Argilla), and run Refine so the judges are re-tuned against it. The improved judges take over automatically in Loop 1's next batches — and if the judges shifted materially, that is also a cue to revisit Loop 2, since the selector was trained against the old judges' scores.
 
 ---
-
-**The loop:** onboard → route as passthrough → define quality in Evalm8 → register the eval → let selectors route on that signal. Repeat as new models ship.
 
 *More detail on any step: [divyam CLI wiki](Home).*
