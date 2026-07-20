@@ -839,7 +839,7 @@ Save the eval ID returned as a part of the result, you'll need it in the next st
 If you run more than one eval, mark the one routing should optimize toward as primary:
 
 ```bash
-divyam eval update --id <eval-id> --is-primary true
+divyam eval update --id <EVAL-ID> --is-primary true
 ```
 
 Sampled traffic is now scored against your rubric, and scores show up in your [dashboards](Access-your-Dashboards) as quality trends per model.
@@ -864,22 +864,39 @@ The selector moves through three stages:
 TRAINED ──▶ SHADOW (staged, not served) ──▶ PROD (serving live traffic)
 ```
 
-**4a. Registering candidate models**
+**4a. Register the candidate models**
 
-In this step you would typically register the candidate model you want to try against your current one. In this case though, both models have already been registered with the Router in step 1, so there's no work to be done.
+For the Sous demo both models were registered in Step 1, so there's nothing to do here — skip to 4b. In general, 4a is where you add any model you want the selector to choose between that isn't registered yet. It's the same `divyam model-info create` as Step 1:
 
-**4b. Creating the Selector** 
+​```bash
+divyam model-info create --provider-name <PROVIDER-NAME> \
+  --provider-base-url <PROVIDER-BASE-URL> \
+  --provider-api-key <PROVIDER-API-KEY> \
+  --model-names <MODEL-NAME>
+​```
+Confirm what's registered with `divyam model-info ls` — you'll need those exact strings in 4b.
+
+**4b. Create the selector** 
 Create the selector linked to your eval. Training starts automatically on the traffic already logged from Step 1 (the `control` baseline is held out).
 
-```bash
-
-# create the selector across your two registered models, linked to your eval
+​```bash
 divyam selector create --name recipe-selector \
   -m "gemini-2.5-flash,google/gemma-4-E4B-it" \
-  -x message_history --eval-id <eval-id>
-```
+  -x message_history \
+  --eval-id <EVAL-ID>
+export DIVYAM_SELECTOR=<SELECTOR-ID>   # take the id from the output
+​```
 
-The `-x` flag sets the feature extraction strategy (here, `message_history` extracts features from the conversation). Use `-c <config.yaml>` instead for full control (see the wiki's `sample-selector-config.yaml`).
+Creating the selector starts training automatically on the traffic already logged from Step 1 (the `control` bucket is held out). Track it with `divyam selector get --id <SELECTOR-ID>` until State reaches `SHADOW`.
+
+The flags:
+
+- `--name` (the only required flag) — a name for the selector, e.g. `recipe-selector`.
+- `-m` / `--candidate-models` — comma-separated list of the models the selector chooses between. Use the exact strings from `divyam model-info ls` (here `gemini-2.5-flash,google/gemma-4-E4B-it`); a name that doesn't match a registered model is dropped silently, with no error.
+- `-x` / `--extractor-strategy` — how each request is turned into the features the routing decision uses. `message_history` extracts them from the conversation.
+- `--eval-id` — the numeric id of the eval you registered in Step 3 (from `divyam eval ls`). Training scores each candidate's answer with this eval, so the selector learns to route on your quality bar. Omit it and training has no quality signal to learn from.
+- `-o` / `--org-id` and `-s` / `--service-account-id` — default to your active config profile (set in Step 1) or the `DIVYAM_ORG_ID` / `DIVYAM_SA_ID` env vars, so you normally don't pass them.
+
 
 The output will be tabular like so:
 
@@ -887,22 +904,29 @@ The output will be tabular like so:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `<OUTPUT-SELECTOR-ID>` | `<DIVYAM-ORG-ID>` | `<SERVICE-ACCOUNT-ID>` | recipe-selector | REQUESTED | `2026-07-19 02:08:24` | `http://route-selector-prod-svc.route-selector-prod-ns` | — | — |
 
+`export DIVYAM_SELECTOR=<OUTPUT-SELECTOR-ID>` captures the id that `create` prints, so the promote and ramp commands in 4c–4e can reference it.
+
+
 ```bash                                                                        
 export DIVYAM_SELECTOR=<OUTPUT-SELECTOR-ID>
 ```
 
 
-**4c. The SHADOW state** 
+**4c. The SHADOW state**
 
-Training runs through its states to `TRAINED` and then advances to `SHADOW`, where the selector is validated against your traffic but does not serve live requests. Track progress on the [training dashboard](Access-your-Dashboards) and check the state. You could also check it via the CLI.
+Training runs through its states to `TRAINED`, then advances to `SHADOW`, where the selector is validated against your traffic but does not serve live requests. Track progress on the [training dashboard](Access-your-Dashboards), or check the state from the CLI:
 
-```bash
+​```bash
 divyam selector get --id $DIVYAM_SELECTOR   # state: SHADOW when ready (FAILED if a stage broke)
-```
+​```
 
 | Id | Org Id | Service Account Id | State | Created At | Endpoint | Wtp Config | Training Metadata |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `<OUTPUT-SELECTOR-ID>` | `<DIVYAM-ORG-ID>` | `<SERVICE-ACCOUNT-ID>` | SHADOW | `2026-07-19 02:08:24` | `http://route-selector-prod-svc.route-selector-prod-ns` | `WTPConfig(lambdaCfg=LambdaConfig(highQualityLambda=1.7442580591096616E-5,costEfficientLambda=1.7442580591096616E-5))`| `{stages={SHADOW={started_at=2026-07-18T22:51:42...}}}`|
+| `<OUTPUT-SELECTOR-ID>` | `<DIVYAM-ORG-ID>` | `<SERVICE-ACCOUNT-ID>` | SHADOW | `2026-07-19 02:08:24` | `http://route-selector-prod-svc...` | `WTPConfig(lambdaCfg=LambdaConfig(highQualityLambda=1.74e-5, costEfficientLambda=1.74e-5))` | `{stages={SHADOW={started_at=...}, TRAINED={...}, ...}}` |
+
+**Wtp Config** (Willingness To Pay) is the quality-vs-cost trade-off the selector learned — you don't set it; training derives it from your traffic and eval scores. For each candidate the router scores `λ × predicted-quality − cost` and picks the highest, so `λ` is how much a unit of predicted quality is worth against model cost. Training stores two operating points: `highQualityLambda` (the setting that reaches the best accuracy) and `costEfficientLambda` (the cheapest setting still within a small drop of that accuracy). When they're equal, there was no trade-off to make on your data — the same routing was both the best and the cheapest.
+
+**Training Metadata** records each training stage with its start, end, and any error — where a `FAILED` state's cause would show up.
 
 **4d. Promoting SHADOW to production
 
