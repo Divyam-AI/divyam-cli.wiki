@@ -84,13 +84,13 @@ How you get these depends on your deployment. Once the org and service accounts 
 Create the org and the service account yourself. Org creation will output and org ID and service account creation will output a service account ID and a divyam API key. Save the API key printed for the service account, it is shown only once.
 
 ```bash
-# ORG-NAME: the name for the org, such as Acme.
+# ORG-NAME: the name for the org.
 # You'll need the ORG ID from the output for configuring the CLI.
 
 divyam org create --name <ORG-NAME>
 export DIVYAM_ORG_ID=<ORG-ID-FROM-OUTPUT>
 
-# SERVICE-ACCOUNT-NAME: the name for the service account, such as acme-prod.
+# SERVICE-ACCOUNT-NAME: the name for the service account.
 # You'll need the service account ID and the API Key from the output for configuring the CLI.
 
 divyam sa create --name <SERVICE-ACCOUNT-NAME>
@@ -800,7 +800,7 @@ In Step 4 you'll watch traffic shift to the cheaper model on the requests it han
 Register the eval on your service account so the Router scores traffic with it. Eval scoring is asynchronous, so it does not add latency to the request path.
 
 ```bash
-# YOUR-ORG: your Evalm8 workspace
+# DIVYAM-ORG-NAME: your divyam org that you created or that you were provided with in Step 1
 # YOUR-EVALM8-PROJECT: your Evalm8 project
 # EVALM8-API-KEY: Evalm8 service account API key from Divyam (not the Router key used in Step 2e's Connection) 
 
@@ -808,7 +808,7 @@ divyam eval create --name "Recipe Usefulness Eval" --granularity LLM_REQUEST_RES
   --class-name "divyamlibs.evaluator.strategies.evalm8.evalm8_evaluation_criteria.Evalm8RequestResponseEvaluationCriteria" \
   --class-init-config '{
     "base_url": "https://evalm8.divyam.ai",
-    "org": "<YOUR-ORG>",
+    "org": "<DIVYAM-ORG-NAME>",
     "project": "<YOUR-EVALM8-PROJECT>",
     "eval_name": "Recipe Usefulness Eval",
     "eval_ref": "latest",
@@ -832,8 +832,7 @@ Save the eval ID returned as a part of the result, you'll need it in the next st
 
 | Id | Org Id | Service Account Id | Name | Granularity | Class Name | State | Is Primary | Created At | Class Init Config | Sampling Config |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| <EVAL-ID> | <ORG-ID> | `<SERVICE-ACCOUNT-ID>` | Recipe Usefulness Eval | LLM_REQUEST_RESPONSE | `...Evalm8RequestResponseEvaluationCriteria` | ACTIVE | true | 2026-07-19 01:55:45 | `org=<YOUR-ORG>, api_key=<EVALM8-API-KEY>, project=<YOUR-EVALM8-PROJECT>, base_url=https://evalm8.divyam.ai, eval_ref=latest, eval_name=Recipe Usefulness Eval` | `{}` |                                                                             │               
-
+| <OUTPUT-EVAL-ID> | <DIVYAM-ORG-ID> | `<SERVICE-ACCOUNT-ID>` | Recipe Usefulness Eval | LLM_REQUEST_RESPONSE | `...Evalm8RequestResponseEvaluationCriteria` | ACTIVE | true | 2026-07-19 01:55:45 | `org=<DIVYAM-ORG-NAME>, api_key=<EVALM8-API-KEY>, project=<YOUR-EVALM8-PROJECT>, base_url=https://evalm8.divyam.ai, eval_ref=latest, eval_name=Recipe Usefulness Eval` | `{}` |                                                                             │               
 
 If you run more than one eval, mark the one routing should optimize toward as primary:
 
