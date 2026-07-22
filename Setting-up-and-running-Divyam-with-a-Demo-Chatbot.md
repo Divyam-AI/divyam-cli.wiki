@@ -90,7 +90,7 @@ For an on-premises deployment, replace these URLs with your internal endpoints.
 
 Angle brackets mark values that you must replace. Remove the brackets when you enter the value.
 
-[Appendix F](#appendix-f-placeholder-value-reference) lists every placeholder and where to get it.
+The guide explains each value where you first use it.
 
 ## Part 1: Onboard your application and collect traffic
 
@@ -104,14 +104,18 @@ Choose the instructions for your deployment.
 
 #### Divyam-hosted deployment
 
-Create an organization. Save the organization ID from the output.
+Your Divyam administrator usually supplies the organization name and service-account name.
+
+If you are authorized to create them, use the assigned names below. Save the organization ID from the output.
 
 ```bash
-divyam org create --name <ORG-NAME>
-export DIVYAM_ORG_ID=<ORG-ID-FROM-OUTPUT>
+divyam org create --name <DIVYAM-ORG-NAME>
+export DIVYAM_ORG_ID=<DIVYAM-ORG-ID>
 ```
 
-Set `--name` to a recognizable organization name. The command returns the organization ID used by later commands.
+Set `--name` to the organization name supplied by your administrator. If you choose the name, make it recognizable.
+
+Replace `<DIVYAM-ORG-ID>` with the organization ID returned by `divyam org create`.
 
 Exporting `DIVYAM_ORG_ID` lets the CLI use that organization when `--org-id` is omitted.
 
@@ -124,9 +128,9 @@ export DIVYAM_SA_ID=<SERVICE-ACCOUNT-ID-FROM-OUTPUT>
 export DIVYAM_API_TOKEN=<API-TOKEN-FROM-OUTPUT>
 ```
 
-Set `--name` to the application or environment using the Router. For example, use `recipe-prod`.
+Use the service-account name supplied by your administrator. If you choose it, name the application or environment, such as `recipe-prod`.
 
-`--optimization-goal HIGH_QUALITY` selects the selector's quality-focused WTP preset. Part 4 explains the other preset and how to switch.
+`--optimization-goal HIGH_QUALITY` tells the Router to use the selector's `highQualityLambda` value. Part 4 explains how training calculates this value.
 
 The command uses `DIVYAM_ORG_ID` to select the organization. It returns the service-account ID and Divyam API token.
 
@@ -137,7 +141,7 @@ The Divyam API token begins with `divyam-v1-`. It is shown only once.
 Your Divyam administrator provides the organization ID, service-account ID, and Divyam API token.
 
 ```bash
-export DIVYAM_ORG_ID=<ORG-ID>
+export DIVYAM_ORG_ID=<DIVYAM-ORG-ID>
 export DIVYAM_SA_ID=<SERVICE-ACCOUNT-ID>
 export DIVYAM_API_TOKEN=<API-TOKEN>
 ```
@@ -347,7 +351,7 @@ response = client.chat.completions.create(
 )
 ```
 
-Turn-based and session-based evals need additional grouping headers. See [Appendix E](#appendix-e-turn-based-and-session-based-evals).
+Turn-based and session-based evals need additional grouping headers. See [Appendix D](#appendix-d-turn-based-and-session-based-evals).
 
 The Router now returns the same model responses and records each request.
 
@@ -411,7 +415,7 @@ The runner flags have these values:
 | `--flow-id <VALUE>` | Set the `x-flow-id` request header |
 | `--filter <COLUMN=VALUE>` | Keep rows whose column matches the value |
 | `--limit <COUNT>` | Process only the first matching rows |
-| `--concurrency <COUNT>` | Limit simultaneous requests; use `1` for a slow model |
+| `--concurrency <COUNT>` | Limit simultaneous requests; use `1` to run requests serially |
 | `--max-retries <COUNT>` | Set retries for transient errors; use `0` to disable retries |
 | `--retry-backoff <SECONDS>` | Set the base delay between retries |
 | `--output <PATH>` | Choose the results file |
@@ -997,8 +1001,6 @@ You now have an eval aligned with human judgment. It can score correctness and c
 
 Register the Evalm8 eval on the Router service account. This lets the Router score new traffic asynchronously.
 
-Asynchronous scoring does not add latency to live requests.
-
 See [Manage evals](https://github.com/Divyam-AI/divyam-cli/wiki/Manage-Evals) for related CLI operations.
 
 ### 3a. Register the eval
@@ -1054,7 +1056,7 @@ The `class-init-config` connects that registration to a specific Evalm8 eval:
 
 The eval name must match Evalm8 exactly. A mismatch can produce no scores without changing live traffic.
 
-Use `TURN_BASED` or `SESSION_BASED` for other granularities. [Appendix E](#appendix-e-turn-based-and-session-based-evals) explains their grouping headers.
+Use `TURN_BASED` or `SESSION_BASED` for other granularities. [Appendix D](#appendix-d-turn-based-and-session-based-evals) explains their grouping headers.
 
 Use `INACTIVE` instead of `ACTIVE` when you want to register the eval without starting scoring.
 
@@ -1062,7 +1064,7 @@ Use `INACTIVE` instead of `ACTIVE` when you want to register the eval without st
 
 The command returns a table containing the new eval ID. Save it for selector training.
 
-[See the full eval creation output in Appendix D](#eval-creation-output).
+[See the full eval creation output in Appendix C](#eval-creation-output).
 
 ```bash
 export DIVYAM_EVAL_ID=<EVAL-ID-FROM-OUTPUT>
@@ -1151,7 +1153,7 @@ Save the selector ID returned by the command:
 export DIVYAM_SELECTOR=<SELECTOR-ID-FROM-OUTPUT>
 ```
 
-[See the selector creation output in Appendix D](#selector-creation-output).
+[See the selector creation output in Appendix C](#selector-creation-output).
 
 Creating the selector starts a training workflow on previously logged traffic. The workflow uses scores from the eval selected by `--eval-id`.
 
@@ -1197,81 +1199,183 @@ When training reaches `SHADOW`, the output resembles this redacted example:
 | Wtp Config | `WTPConfig(lambdaCfg=LambdaConfig(highQualityLambda=1.74e-5, costEfficientLambda=1.74e-5))` |
 | Training Metadata | Stage start, end, and error details for `TRAINED`, `SHADOW`, and other stages |
 
-You can also watch the training dashboard.
-
 In `SHADOW`, the selector is validated against your traffic but serves no live requests.
 
 The output includes **Wtp Config** and **Training Metadata**. Training Metadata records timing and errors for each stage.
 
-<details>
-<summary>Understand Wtp Config and willingness to pay</summary>
+If the state becomes `FAILED`, inspect the failed stage's `error_details` before retrying.
 
-Wtp Config records the selector's learned quality-versus-cost tradeoff. Training calculates it from your traffic and eval scores.
+### 4d. Review the training results
 
-For each candidate, the Router compares:
+Open the [Training Dashboard](https://dashboard.divyam.ai/superset/dashboard/training-dashboard/).
+
+Select your service account in **ServiceAccount**. Select the ID saved in `DIVYAM_SELECTOR` under **ModelSelectorId**.
+
+For an on-premises deployment, open `/superset/dashboard/training-dashboard/` on your dashboard host.
+
+Start with the candidate-model comparison:
+
+![Per-model cost and quality](assets/demo-chatbot/training-dashboard-cost-quality-context.png)
+
+Read these panels together:
+
+| Panel | What it shows | What to look for |
+| --- | --- | --- |
+| **Cost Per Request by Models** | Relative cost of serving the evaluation requests with each model | A shorter bar means a cheaper model |
+| **Quality Scores** | Average quality for each model on the train and held-out eval splits | Higher is better; a large train-eval gap may indicate poor generalization |
+
+In this example, Gemma costs less but has slightly lower quality.
+
+The selector must therefore balance cost and quality.
+
+Next, review the trained routing policies. The graph compares several willingness-to-pay (WTP) lambda values on held-out evaluation traces.
+
+Each point represents one possible routing policy. A tooltip shows the candidate lambda evaluated at that point.
+
+The tooltip value is not automatically `highQualityLambda` or `costEfficientLambda`. Training selects those stored values after evaluating the graph points.
+
+| Line or axis | Meaning |
+| --- | --- |
+| **WTP Lambda** | How much weight the policy gives predicted quality when choosing a model |
+| **Cost Savings** | Cost reduction against the dashboard's comparison model |
+| **Accuracy Gains** | Change in quality pass rate against the same comparison model |
+| **% Split: model** | Percentage of evaluation requests routed to that model |
+
+Move from left to right to see how a higher lambda changes the predicted model mix. A higher lambda can choose a more expensive model when it predicts better quality.
+
+The following lower-lambda point is an illustration. It is not labeled as either stored WTP value:
+
+![Lower-lambda policy with cost, accuracy, and model split](assets/demo-chatbot/training-dashboard-tradeoff-low-lambda-tooltip.png)
+
+At lambda `0.00001665`, the selector routes 97.13% of requests to Gemma and 2.87% to Gemini. The policy shows 49.46% cost savings and 0.39% accuracy gains.
+
+The following higher-lambda point is also an illustration:
+
+![Higher-lambda policy with cost, accuracy, and model split](assets/demo-chatbot/training-dashboard-tradeoff-high-lambda-tooltip.png)
+
+At lambda `0.00870156`, the selector routes 81.61% of requests to Gemma and 18.39% to Gemini. Cost savings fall to 42.47%, while accuracy gains remain 0.39%.
+
+The higher-lambda policy sends more traffic to Gemini but does not improve measured accuracy on these traces. The chart measures a held-out set of evaluation traces. Live traffic can behave differently.
+
+#### Follow lambda from training to a live request
+
+The complete workflow is:
+
+```mermaid
+flowchart LR
+    A[Train the selector] --> B[Sweep many lambda values]
+    B --> C[Evaluate held-out traces]
+    C --> D[Plot all tested lambda values]
+    D --> E[Select one value for each goal]
+    E --> F[Store both fields in WTPConfig]
+    F --> G[Choose one with the optimization goal]
+    G --> H[Route a live request]
+```
+
+Training does not create two kinds of lambda. A lambda is one number.
+
+The selector stores two numbers because Divyam provides two named operating choices:
+
+| Stored value | How training chooses it | Runtime goal |
+| --- | --- | --- |
+| `highQualityLambda` | Lowest-cost result within 0.1% of the highest measured accuracy | `HIGH_QUALITY` |
+| `costEfficientLambda` | Lowest-cost result within a 2% relative accuracy drop from the high-quality result | `COST_EFFICIENT` |
+
+The Router uses only one of these values for a request. It does not combine or average them.
+
+The field names describe the selection rules. They do not describe which number is larger.
+
+A numerically higher graph point is not automatically `highQualityLambda`. A lower point is not automatically `costEfficientLambda`.
+
+For each candidate model, the Router compares:
 
 ```text
 lambda × predicted quality − cost
 ```
 
-The Router chooses the candidate with the highest result.
+The Router chooses the candidate with the highest result. A higher lambda gives predicted quality more influence.
 
-The configuration stores two trained presets:
+A lower lambda makes cost differences more influential. At zero, the formula chooses the cheapest candidate.
 
-| Preset | How training chooses it | Use it when |
-| --- | --- | --- |
-| `highQualityLambda` | Highest measured quality; lower cost breaks a near tie | Quality is the priority |
-| `costEfficientLambda` | Lowest cost within a 2% relative quality drop from the high-quality result | Savings are the priority |
+The selector output shows both stored values:
 
-These are the two stored presets, not the only possible lambda values. Lambda represents willingness to pay for predicted quality. It does not multiply cost.
+```text
+WTPConfig(
+  lambdaCfg=LambdaConfig(
+    highQualityLambda=1.74e-5,
+    costEfficientLambda=1.74e-5
+  )
+)
+```
 
-A higher lambda can justify a more expensive model for better predicted quality. A lower lambda makes cost differences more decisive. At zero, the formula chooses the cheapest candidate.
+`1.74e-5` is scientific notation for `0.0000174`.
 
-The exact scale depends on model prices and selector predictions. Do not replace a trained lambda with an arbitrary round number.
+In this example, both selection rules chose the same tested lambda. The Router therefore uses `0.0000174` for either optimization goal.
 
-The 2% rule applies to the selector's evaluation data. It does not guarantee a 2% limit against the live `control` bucket.
+Other graph points still change routing. They were evaluated but not selected as either stored value.
 
-If the values are equal, the same routing policy was both the best and cheapest on the training data.
+The two screenshots show illustrative candidate points. Neither screenshot identifies a stored field.
 
-The service account's optimization goal selects one preset. Check the current goal:
+A higher candidate sends more traffic to Gemini, but measured accuracy remains 0.39% higher than the baseline.
+
+The graph does not currently mark the selected values. Compare a tooltip's lambda with `WTPConfig` to identify a selected point.
+
+The service account's optimization goal chooses which stored value the Router uses. Check the current goal:
 
 ```bash
 divyam sa get --id "$DIVYAM_SA_ID"
 ```
 
-Select the quality-focused preset:
+Use the high-quality value:
 
 ```bash
 divyam sa update --id "$DIVYAM_SA_ID" \
   --optimization-goal HIGH_QUALITY
 ```
 
-Select the cost-focused preset:
+Use the cost-efficient value:
 
 ```bash
 divyam sa update --id "$DIVYAM_SA_ID" \
   --optimization-goal COST_EFFICIENT
 ```
 
-The CLI can also override the raw lambda values. Manual tuning requires the training trade-off curve and fresh validation. This demo does not require it.
+If both stored values are equal, switching the goal does not change routing. Set a different lambda only after reviewing the graph.
 
-</details>
+To use one graph value for lambda:
 
-Before promotion, compare cost, quality, and latency with the `control` bucket. Set acceptable limits for your application.
+```bash
+divyam selector update --id "$DIVYAM_SELECTOR" \
+  --lambda <LAMBDA-FROM-GRAPH>
+```
 
-For example, suppose you see 38.5% cost savings. You also see a 4.8% quality drop and a 23.4% latency increase.
+The CLI writes this value into both stored fields. The optimization goal then has no effect on lambda selection.
 
-Do not promote if either regression exceeds your limits.
+To keep a different value for each goal:
 
-If the current goal is `COST_EFFICIENT`, switch to `HIGH_QUALITY` and compare again. This only changes routing when the two lambda values differ.
+```bash
+divyam selector update --id "$DIVYAM_SELECTOR" \
+  --high-quality-lambda <HIGH-QUALITY-LAMBDA> \
+  --cost-savings-lambda <COST-EFFICIENT-LAMBDA>
+```
 
-If `HIGH_QUALITY` still misses the quality target, improve the candidate models, eval, or training traffic. Then train a new selector.
+The CLI flag is named `--cost-savings-lambda`. The selector output calls the same field `costEfficientLambda`.
 
-WTP does not optimize latency. If latency is too high, inspect the candidate models' latency. Remove or replace slow candidates before retraining.
+Choose values from plotted points when possible. An unplotted value works, but the graph has not measured its cost, accuracy, or model split.
 
-If the state becomes `FAILED`, inspect the failed stage's `error_details` before retrying.
+Confirm the updated values:
 
-### 4d. Promote the selector to production
+```bash
+divyam selector get --id "$DIVYAM_SELECTOR"
+```
+
+[Appendix E](#appendix-e-how-wtp-lambda-selection-works) explains the sweep, calculations, runtime choice, and manual validation.
+
+Before continuing, decide the maximum quality regression your application can accept.
+
+The training dashboard helps you reject an unsuitable selector early. Live validation against `control` starts after you allocate selector traffic in step 4f.
+
+### 4e. Promote the selector to production
 
 Promote the selector after it reaches `SHADOW`:
 
@@ -1302,7 +1406,7 @@ The state should now be `PROD`.
 
 Once a traffic allocation references a production selector, remove that allocation before retiring the selector.
 
-### 4e. Give the selector live traffic
+### 4f. Give the selector live traffic
 
 Update the service account's full traffic allocation:
 
@@ -1328,7 +1432,7 @@ The three buckets now have distinct roles:
 | Bucket | Behavior |
 | --- | --- |
 | Selector ID | Ranks candidate models, serves the top choice, and falls back after call failures |
-| `selector_disabled` | Serves the application's requested model without baseline meaning |
+| `selector_disabled` | Bypasses the selector and serves the application's requested model. This traffic is not the held-out control group. |
 | `control` | Serves the requested model as the held-out comparison |
 
 Keep a `control` bucket. Without it, you cannot measure savings and quality against the original behavior.
@@ -1343,9 +1447,11 @@ Traffic only spreads across buckets when requests use distinct user IDs. Low tra
 
 This is normal hash variance. It does not indicate a routing defect.
 
-#### Ramp traffic gradually
+#### In production, ramp traffic gradually
 
-Start with a small selector share. For example:
+The 80/10/10 split above keeps the demo flow short. For a production rollout, start with a small selector share.
+
+For example:
 
 ```bash
 divyam sa update --id <SERVICE-ACCOUNT-ID> \
@@ -1357,17 +1463,52 @@ Increase the selector share after reviewing the dashboards. Move traffic from `s
 
 An 80/10/10 split is a reasonable later state. It keeps a measurable baseline.
 
-Watch these dashboard measures while ramping:
+#### Read the live A/B results
+
+Open the [A/B Performance Dashboard](https://dashboard.divyam.ai/superset/dashboard/ab_perf_dashboard_client_side/).
+
+Set the **Time Range** to the period you want to review. Select your service-account name under **ServiceAccount**.
+
+Select the selector ID under **Traffic Bucket**. The dashboard calls this selector traffic the treatment group.
+
+![A/B dashboard summary for selector traffic](assets/demo-chatbot/ab-dashboard-summary.png)
+
+Start with these panels:
 
 | Measure | What it tells you |
 | --- | --- |
+| Total Sessions | How much selector traffic supports the comparison |
 | Requested vs Routed Model | Whether the selector changes the model choice |
-| Blended Savings % | Cost change compared with `control` |
-| Quality Retained | Eval-score comparison with `control` |
+| Cost Savings per session | Cost change compared with `control` |
+| Quality Score Improvement | Eval-score change compared with `control` |
+
+The routing diagram reads from left to right. The left side shows the model requested by the application.
+
+The right side shows the model that served the request. Wider bands represent more traffic.
+
+Next, compare the cost and quality trends over the same period:
+
+![Cost savings and quality improvement trends](assets/demo-chatbot/ab-dashboard-cost-quality-trends.png)
+
+A positive cost-savings value means selector sessions cost less than `control`. A negative quality value means the selector scored lower.
+
+[Appendix F](#appendix-f-read-the-ab-performance-dashboard) explains every captured panel and how the measures connect.
+
+#### Watch these measures while ramping
 
 Cost and routing panels update as logs arrive. Quality panels wait for the scheduled evaluation cycle.
 
-## Keep Divyam improving
+Compare the live selector bucket with `control` before increasing traffic.
+
+For example, suppose you see 38.5% cost savings and a 4.8% quality drop.
+
+Do not increase selector traffic if the quality drop exceeds your limit.
+
+If the current goal is `COST_EFFICIENT`, switch to `HIGH_QUALITY` and compare again. This changes routing only when the two lambda values differ.
+
+If `HIGH_QUALITY` still misses the quality target, improve the candidate models, eval, or training traffic. Then train a new selector.
+
+## Keep improving with Divyam
 
 With the selector serving traffic, three operating loops continue.
 
@@ -1379,7 +1520,7 @@ With the selector serving traffic, three operating loops continue.
 
 ### Score new traffic automatically
 
-The Router logs the prompt, response, model, tokens, latency, and traffic bucket.
+The Router logs the prompt, response, model, tokens, and traffic bucket.
 
 A scheduled job scores new logs with the active eval. It writes bucket-tagged results for the A/B dashboard.
 
@@ -1391,7 +1532,9 @@ Quality results can trail cost results by one evaluation cycle.
 
 Training data ages as user behavior and models change.
 
-Watch for falling Quality Retained, lower Blended Savings, or drift from the expected routing split.
+On the A/B dashboard, watch **Quality Score Improvement** and **Cost Savings per session**.
+
+Review **Routed Model Trend With Model Selector** when routing behavior changes. Retrain when results no longer meet your limits.
 
 To retrain:
 
@@ -1410,8 +1553,6 @@ divyam selector update --id <OLD-SELECTOR-ID> --retire
 Use the ID returned when you created the old selector. `--retire` takes no value and moves it to `INACTIVE`.
 
 The Router refuses to retire a selector still referenced by a traffic allocation.
-
-To remove a candidate model safely, follow [Safely remove a model](https://github.com/Divyam-AI/divyam-cli/wiki/Safely-Remove-a-Model).
 
 ### Re-align judges when your quality definition changes
 
@@ -1458,14 +1599,6 @@ Also review each rubric description. Judges use those descriptions as scoring in
 Confirm that the connection uses the Divyam API token, not the Evalm8 API key.
 
 For hosted Divyam, use `https://api.divyam.ai` as the base URL.
-
-If an in-cluster demo returns `too many requests`, try the internal Router service URL:
-
-```text
-http://router-controller-prod-svc.router-controller-prod-ns/
-```
-
-Use that URL only when Evalm8 can resolve the internal Kubernetes service.
 
 ### The raw dataset has no traces
 
@@ -1544,7 +1677,7 @@ With low request counts, the observed percentages can differ from the configured
 
 Cost and routing data appear as requests arrive. Quality data waits for scheduled evaluation batches.
 
-Allow one evaluation cycle before comparing Quality Retained.
+Allow one evaluation cycle before comparing **Quality Score Improvement**.
 
 ### The Router refuses to retire a selector
 
@@ -1584,9 +1717,9 @@ Judge reasoning distinguishes the guard exit from a genuine score of 1.
 
 A binding with one judge can omit its pipeline. Evalm8 creates a default extract-and-call pipeline.
 
-The heuristic extractor finds the final language-model span. It uses the user's question as `query` and the reply as `response`.
+The heuristic extractor reads the last language-model span. It maps the last user message to `query` and the assistant reply to `response`.
 
-It also skips the system prompt. A handwritten path such as `llm.input_messages[0]` may select the wrong message.
+It maps the system message to a separate `instruction` field. A path such as `llm.input_messages[0]` may select that system message instead of the user's question.
 
 The explicit Sous pipeline adds three steps:
 
@@ -1594,35 +1727,15 @@ The explicit Sous pipeline adds three steps:
 2. **Extract:** Resolve the query and response with the built-in heuristic.
 3. **Call:** Send those values to the bound judge.
 
-No ground-truth field is required. The pipeline therefore works on unannotated production traces.
+The Recipe Usefulness judge needs the question and response. It does not require a human-written reference answer.
+
+The pipeline can therefore score new production traces before anyone annotates them.
 
 The guard returns score 1 for an unusable trace. This appears as a poor answer, not as missing data.
 
 Keep failed requests out of training datasets whenever possible.
 
-## Appendix C: Evalm8 API status
-
-The rubric UI is the supported creation path for this workflow.
-
-Evalm8 also exposes this endpoint:
-
-```text
-POST /api/v1/workspace/{org_name}/{project_name}/evals/rubrics
-```
-
-It accepts the rubric JSON from step 2a.
-
-The OpenAPI specification is available at:
-
-```text
-https://evalm8.divyam.ai/api/v1/openapi.json
-```
-
-The API currently has no documented authentication scheme. The ingress does not expose `/docs` or `/redoc`.
-
-Use the web interface unless your Divyam administrator provides API-specific instructions.
-
-## Appendix D: Example CLI output
+## Appendix C: Example CLI output
 
 These tables show the important fields returned by eval and selector commands. Timestamps and internal endpoints vary by deployment.
 
@@ -1664,7 +1777,7 @@ The example redacts the identifiers, organization name, project name, and Evalm8
 
 Training starts after the selector enters `REQUESTED`.
 
-## Appendix E: Turn-based and session-based evals
+## Appendix D: Turn-based and session-based evals
 
 Use this appendix when one score must cover more than one model call.
 
@@ -1697,6 +1810,10 @@ The resulting evaluation units are:
 
 Generate opaque identifiers in your application. UUIDs work well and avoid exposing personal information.
 
+The Router stores `x-session-id` as the session ID. It stores `x-eval-request-id` as the turn ID.
+
+The evaluator groups requests by session first, then by turn. Missing IDs receive generated values and will not join the intended group.
+
 ```python
 from uuid import uuid4
 
@@ -1718,74 +1835,312 @@ response = client.chat.completions.create(
 )
 ```
 
-For `TURN_BASED`, send both headers for reliable grouping. Reuse both values for every model call in the current turn.
+For `TURN_BASED`, send both headers. Reuse both values for every model call in the current turn.
 
 For the next user message, keep the session ID and create a new eval-request ID.
 
 For `SESSION_BASED`, `x-session-id` defines the scored conversation. Turn IDs are optional, but they preserve the session's internal turn boundaries.
 
-## Appendix F: Placeholder value reference
+## Appendix E: How WTP lambda selection works
 
-Use this reference when a command or JSON example contains an angle-bracket value.
+This appendix follows lambda from selector training to a live request.
 
-Remove the brackets when you insert the real value.
+### Keep the terms separate
 
-### Divyam account and CLI values
-
-| Placeholder | Where the value comes from |
+| Term | Meaning |
 | --- | --- |
-| `<ORG-NAME>` | A recognizable organization name that you choose |
-| `<ORG-ID-FROM-OUTPUT>` | Organization ID returned by `divyam org create` |
-| `<SERVICE-ACCOUNT-NAME>` | An application or environment name that you choose, such as `recipe-prod` |
-| `<SERVICE-ACCOUNT-ID-FROM-OUTPUT>` | Service-account ID returned by `divyam sa create` |
-| `<API-TOKEN-FROM-OUTPUT>` | Divyam API token returned once by `divyam sa create` |
-| `<ORG-ID>` | Organization ID shown in CLI output or supplied by your on-premises administrator |
-| `<SERVICE-ACCOUNT-ID>` | Service-account ID returned by `divyam sa create` or supplied by your administrator |
-| `<API-TOKEN>` | Divyam API token supplied by your on-premises Divyam administrator |
-| `<CONFIG-NAME>` | A local CLI profile name that you choose, such as `recipe-app-config` |
-| `<DIVYAM-ENDPOINT>` | `https://api.divyam.ai` for hosted Divyam, or the endpoint supplied by your administrator |
-| `<DIVYAM-ORG-ID>` | Organization ID returned by `divyam org create` or supplied by your administrator |
-| `<DIVYAM-API-TOKEN>` | Divyam API token returned by `divyam sa create` or supplied by your administrator |
+| Lambda | One numeric weight used in the routing formula |
+| Lambda sweep | A list of lambda values evaluated after selector training |
+| Cost vs Quality Tradeoff graph | Offline results for every tested candidate lambda |
+| `WTPConfig` | One selected lambda field for each optimization goal |
+| Optimization goal | `HIGH_QUALITY` or `COST_EFFICIENT`; selects the corresponding stored lambda at runtime |
 
-### Model and application values
+`WTPConfig` does not apply two lambdas to one request. It stores two possible values.
 
-| Placeholder | Where the value comes from |
+A graph point has no optimization-goal label by itself. The selection rules assign values to the two fields after the sweep.
+
+### Train the selector before testing lambda values
+
+The training split teaches the selector to predict which model will pass the eval.
+
+The held-out eval split checks the trained selector on traces it did not fit. The Cost vs Quality benchmark uses this split.
+
+The Cost vs Quality benchmark runs after the selector is trained. It does not train a new selector for each lambda.
+
+### Build the Cost vs Quality Tradeoff graph
+
+The evaluation stage reads three settings:
+
+- Minimum lambda.
+- Maximum lambda.
+- Number of lambda values.
+
+It generates values at logarithmic intervals. This gives small and large values useful coverage on the same graph.
+
+The Cost vs Quality benchmark then completes these steps:
+
+1. Load each held-out request.
+2. Predict each candidate model's probability of passing the eval.
+3. Apply every generated lambda to those predictions.
+4. Select a model for each request and lambda.
+5. Look up the selected model's collected response.
+6. Read that response's eval score and cost.
+7. Calculate pass rate, total cost, and model split.
+8. Save one result row for each lambda.
+
+Earlier training stages collect each candidate model's response, eval score, and cost for every held-out request.
+
+For each lambda, the Cost vs Quality benchmark chooses a model and reads that model's stored result. It does not call the model again.
+
+For each model, the routing calculation is:
+
+```text
+routing score = lambda × predicted pass probability − estimated cost
+```
+
+The model with the highest routing score wins.
+
+The Evalm8 rubric in Part 2 uses `0.7` as its overall passing threshold.
+
+The current selector benchmark separately counts a normalized score of at least `0.5` as a pass when calculating `router_accuracy`.
+
+The dashboard turns the saved rows into the Cost vs Quality Tradeoff graph. It also shows each lambda's model split.
+
+The graph does not currently mark the points selected for `WTPConfig`. Match a tooltip value with the selector output when you need to identify one.
+
+### Understand why lambda changes routing
+
+A higher lambda gives predicted quality more influence. It can justify paying more for a model with higher predicted quality.
+
+A lower lambda gives cost more influence. At lambda zero, only cost remains in the calculation.
+
+Changing lambda does not change the trained predictor. It changes how the Router combines the predictor's result with model cost.
+
+The routing lines can be flat across several lambda values. The chosen model changes only when another model's routing score becomes higher.
+
+### Choose `highQualityLambda`
+
+Training first finds the highest measured accuracy across the tested lambdas.
+
+It treats results within 0.1% of that maximum as the same accuracy plateau. It then chooses the lowest-cost result on that plateau.
+
+In formula form:
+
+```text
+accuracy plateau = measured accuracy >= maximum accuracy − (0.001 × maximum accuracy)
+highQualityLambda = lowest-cost result on the accuracy plateau
+```
+
+This rule avoids paying more for a measured accuracy difference smaller than the plateau tolerance.
+
+### Choose `costEfficientLambda`
+
+Training starts with the accuracy at `highQualityLambda`. It allows a 2% relative reduction from that result.
+
+It then chooses the lowest-cost result that stays above the calculated floor.
+
+```text
+accuracy floor = high-quality accuracy × 0.98
+costEfficientLambda = lowest-cost result at or above the accuracy floor
+```
+
+For example, suppose the high-quality pass rate is 80%. The cost-efficient result must have a pass rate of at least 78.4%.
+
+The 2% rule applies only to the held-out evaluation traces. It does not limit quality changes on live traffic.
+
+### Understand equal stored values
+
+Both selection rules can choose the same tested lambda:
+
+```text
+WTPConfig(
+  lambdaCfg=LambdaConfig(
+    highQualityLambda=1.74e-5,
+    costEfficientLambda=1.74e-5
+  )
+)
+```
+
+This result does not mean lambda cannot change routing. It means the same tested point satisfied both automatic selection rules.
+
+The demo graph includes these two illustrative candidate points:
+
+| Candidate lambda | Cost savings | Accuracy gains | Gemma split | Gemini split |
+| --- | ---: | ---: | ---: | ---: |
+| `0.00001665` | 49.46% | 0.39% | 97.13% | 2.87% |
+| `0.00870156` | 42.47% | 0.39% | 81.61% | 18.39% |
+
+The higher lambda changes routing. However, it does not improve measured accuracy on these traces.
+
+The high-quality rule can therefore choose the cheaper, lower-lambda region. The cost-efficient rule can choose the same region.
+
+### Choose one stored value at runtime
+
+The service account stores an optimization goal. The demo creates it with `HIGH_QUALITY`.
+
+For a request sent to a selector traffic bucket, the Router completes these steps:
+
+1. Read the service account's optimization goal.
+2. Check for an `x-optimization-goal` request header.
+3. Use the header when present. Otherwise, use the service-account goal.
+4. Load the selector's `WTPConfig`.
+5. Select one lambda field.
+6. Apply that lambda to the request's model predictions and costs.
+
+The mapping is exact:
+
+| Optimization goal | Stored field used |
 | --- | --- |
-| `<PROVIDER-NAME>` | A short provider name that you choose, such as `google` or `vllm` |
-| `<PROVIDER-BASE-URL>` | The model provider's documentation or your provider administrator |
-| `<PROVIDER-API-KEY>` | The model provider account or your provider administrator |
-| `<COMPLETIONS-OR-RESPONSES>` | The interface supported by the provider endpoint; this guide uses `COMPLETIONS` |
-| `<MODEL-NAME-1,MODEL-NAME-2>` | Exact model identifiers from the provider, separated by commas |
-| `<PRICING-YAML>` | Path to a pricing file that you create, such as `pricing.yaml` from Part 1 |
-| `<YOUR-GOOGLE-API-KEY>` | The API key issued for your Google model-provider account |
-| `<YOUR-VLLM-BASE-URL>` | Base URL supplied by the operator of your vLLM deployment |
-| `<YOUR-VLLM-API-KEY>` | API key supplied by the vLLM operator, or a non-empty value when validation is disabled |
-| `<MODEL-NAME>` | An exact provider model identifier; after registration, confirm it with `divyam model-info ls` |
-| `<YOUR-OPAQUE-USER-ID>` | A stable, non-personal identifier generated or stored by your application |
+| `HIGH_QUALITY` | `highQualityLambda` |
+| `COST_EFFICIENT` | `costEfficientLambda` |
 
-### Dataset runner values
+The `x-optimization-goal` header selects a field. It does not accept a numeric lambda.
 
-| Placeholder | Where the value comes from |
+Requests in `control` or `selector_disabled` bypass model selection. Lambda does not affect those requests.
+
+### Set a lambda manually
+
+Use `--lambda` to set one graph value as lambda:
+
+```bash
+divyam selector update --id "$DIVYAM_SELECTOR" \
+  --lambda <LAMBDA-FROM-GRAPH>
+```
+
+The CLI writes this value into both stored fields. Both optimization goals then use the same number.
+
+Use the separate flags to keep different values:
+
+```bash
+divyam selector update --id "$DIVYAM_SELECTOR" \
+  --high-quality-lambda <HIGH-QUALITY-LAMBDA> \
+  --cost-savings-lambda <COST-EFFICIENT-LAMBDA>
+```
+
+You must provide both separate flags together. Do not combine them with `--lambda`.
+
+You can provide a value between graph points. The Router will use it in the formula.
+
+However, the graph did not evaluate that exact value. Do not infer its cost, accuracy, or model split from a straight line between points.
+
+### Validate a manual value
+
+Record the original `WTPConfig` before changing it.
+
+Prefer a plotted lambda. Its tooltip provides offline cost, accuracy, and routing evidence.
+
+After updating the selector:
+
+1. Confirm the stored values with `divyam selector get`.
+2. Send only a small share of traffic to the selector.
+3. Wait for the live evaluation cycle.
+4. Compare selector traffic with `control`.
+5. Restore the original values if quality exceeds your allowed regression.
+
+The training graph is offline evidence. The live comparison determines whether the value works for current production traffic.
+
+## Appendix F: Read the A/B Performance Dashboard
+
+The A/B dashboard compares a live selector bucket with the held-out `control` bucket.
+
+Use one filter set across every panel:
+
+| Filter | Value |
 | --- | --- |
-| `<PATH>` | An input or output file path that you choose |
-| `<MODEL-1,MODEL-2>` | Exact registered model names shown by `divyam model-info ls` |
-| `<VALUE>` | A flow identifier that you choose for the traffic batch |
-| `<COLUMN=VALUE>` | A column name and matching value from your input dataset |
-| `<COUNT>` | A request, concurrency, or retry limit that you choose |
-| `<SECONDS>` | The retry delay that you choose, in seconds |
+| **Time Range** | The production period you want to review |
+| **ServiceAccount** | The service-account name that sends this traffic |
+| **Traffic Bucket** | The selector ID shown by `divyam selector create` |
 
-### Eval and selector values
+### Confirm traffic and quality coverage
 
-| Placeholder | Where the value comes from |
+![Traffic and quality summary tables](assets/demo-chatbot/ab-dashboard-traffic-quality.png)
+
+The **Traffic Breakdown** table confirms that the selected bucket has data.
+
+| Column | How to read it |
 | --- | --- |
-| `<DIVYAM-ORG-NAME>` | Divyam organization name chosen in step 1a or supplied by your administrator |
-| `<EVALM8-PROJECT-NAME>` | Active Evalm8 project containing **Recipe Usefulness Eval** |
-| `<EVALM8-API-KEY>` | Evalm8 API key supplied by Divyam or your administrator |
-| `<EVAL-ID-FROM-OUTPUT>` | Eval ID returned by `divyam eval create` |
-| `<EVAL-ID>` | Eval ID shown in the output of `divyam eval create` |
-| `<SELECTOR-ID-FROM-OUTPUT>` | Selector ID returned by `divyam selector create` |
-| `<OLD-SELECTOR-ID>` | ID returned when you created the selector that you now want to retire |
-| `<SELECTOR-ID>` | Selector ID shown in the output of `divyam selector create` |
+| Traffic Bucket | Selector ID receiving the requests |
+| IsShadow | `0` means these records are not shadow traffic |
+| First Live Date | First matching date in the selected range |
+| Last Seen Date | Most recent matching date |
+| Total Requests | Matching LLM requests |
+| Sessions | Distinct sessions represented by those requests |
+
+The **Quality Scores Summary** table shows the evaluation result used for the comparison.
+
+| Column | How to read it |
+| --- | --- |
+| Evaluation Criteria | Eval that scored the responses |
+| Evaluation Granularity | Unit scored by the eval |
+| IsPrimaryEvaluation | Whether this eval drives the headline quality measure |
+| Quality Diff vs Control | Percentage difference between treatment and `control` |
+| Control Score | Average score for the held-out control bucket |
+| Treatment Score | Average score for the selector bucket |
+
+In this capture, the treatment score is `0.944`. The control score is `0.992`.
+
+The displayed quality difference is `-4.83%`. The minus sign means the selector scored lower for this period.
+
+### Read the cost comparison
+
+![Cost per session summary](assets/demo-chatbot/ab-dashboard-cost-summary.png)
+
+The **Cost per session Summary** compares average selector cost with average control cost.
+
+The dashboard calculates savings from the unrounded cost values. The displayed costs may not reproduce the percentage exactly.
+
+In this capture, the selector saved `38.53%` per session. Treatment cost is lower than control cost.
+
+### Check volume and routed-model mix over time
+
+![Session volume and routed-model trends](assets/demo-chatbot/ab-dashboard-routing-trends.png)
+
+**Sessions by Traffic Bucket** shows the number of sessions available for each date. Use it to spot gaps or low-volume periods.
+
+**Routed Model Trend With Model Selector** shows the daily share served by each candidate model. Each stacked bar totals 100%.
+
+Compare this chart with your expected routing behavior. An unexpected model mix can explain a cost or quality change.
+
+This capture contains one day of selector traffic. It shows a snapshot, not a stable trend.
+
+### Compare cost and quality trends
+
+![Cost savings and quality improvement trends](assets/demo-chatbot/ab-dashboard-cost-quality-trends.png)
+
+**Average Cost Savings Per Session By Traffic Bucket** compares session cost with `control` for each date.
+
+- A positive value means the selector cost less.
+- A negative value means the selector cost more.
+
+**Selector vs Control Quality Improvement** compares the primary eval score with `control`.
+
+- A positive value means the selector scored higher.
+- A negative value means the selector scored lower.
+
+Read these charts together. Savings matter only while quality remains within your accepted limit.
+
+One data point cannot show direction or stability. Review several evaluation cycles before making a production decision.
+
+### Distinguish session, turn, and request savings
+
+![Cost savings per turn and per request](assets/demo-chatbot/ab-dashboard-cost-per-unit.png)
+
+**Cost Savings Per Request** measures each individual LLM request.
+
+**Cost Savings Per Turn** uses the turn grouping sent with agentic traffic. A turn can contain several LLM requests.
+
+The two values match in this demo because its measured units contain one request each. They can differ in multi-call agent flows.
+
+### Use the panels as one workflow
+
+Review the dashboard in this order:
+
+1. Confirm enough sessions and requests in **Traffic Breakdown**.
+2. Confirm the selector changed routing in **Requested vs Routed Model**.
+3. Check whether the routed-model mix matches your expectation.
+4. Compare cost with `control`.
+5. Wait for quality results from the scheduled evaluation cycle.
+6. Increase selector traffic only when cost and quality remain within your limits.
 
 ---
 
