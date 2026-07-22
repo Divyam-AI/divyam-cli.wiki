@@ -1,145 +1,210 @@
-# Setting up and running Divyam with a Demo Chatbot
+# Set up Divyam with a demo chatbot
 
-Route every request to one model and you overpay: the model that handles your hardest queries is overkill for the easy ones. Divyam routes each request to the cheapest model that still clears your quality bar. This guide sets that up end to end, using a demo chatbot.
+Sending every request to your strongest model is expensive. Most requests do not need it.
 
+Divyam learns which model can handle each request. It then chooses the lowest-cost model that meets your quality standard.
 
-You drive the Router from the `divyam` CLI and Evalm8 from its web UI. Full command reference and per-topic guides live in the [divyam CLI wiki](Home).
+This guide builds that loop with **Sous**, a demo recipe chatbot. Sous answers questions about recipes, conversions, substitutions, and food safety.
 
-```text
-Your app ──▶ Divyam Router ──▶ chosen model (OpenAI, Gemini, Claude, ...)
-                   │
-                   │
-                   └─ captures traces for interactions with models in the model garden (online)
-                   │
-                   └─ Evalm8 eval scores (sampled) traffic (offline)
-                   │
-                   └─ train selectors (offline)
-                   │
-                   └─ feedback loop into the Router for better routing (offline)
-                   │
-                   └─ Retrained Router directs traffic from your app to models (online)
-```
+You will connect Sous to Divyam, define quality, and train routing.
+
+## What you will build
+
+You will complete four stages:
+
+1. **Onboard:** Send your application's traffic through the Divyam Router.
+2. **Define quality:** Build a rubric, judges, and an eval in Evalm8.
+3. **Connect:** Register the Evalm8 eval with the Router.
+4. **Route:** Train a selector and give it live traffic.
+
+The result is a measured feedback loop:
+
+![The Router and Evalm8 feedback loop](assets/demo-chatbot/router-evalm8-loop.svg)
+
+The Router handles live requests. Evalm8 scores recorded traffic offline. Those scores train the next selector.
+
+Repeat this loop as traffic changes or new models become available.
 
 ## How the demo works
 
-Divyam improves routing by learning from your real traffic. You point your app at the Router and send it some requests; the Router
-logs each one as a **trace** (the request, the model's response, and timing). Those traces become the raw material you score in Evalm8, and later the data a **selector** trains on to pick the right model per request. The demo routes between two models — a stronger, pricier one (`gemini-2.5-flash`) and a cheaper, weaker one (`google/gemma-4-E4B-it`) — so the payoff is concrete: send the easy requests to the
-cheap model and the hard ones to the strong model, cutting cost without losing quality. Everything below builds that loop once, end to end.
-Other routers pick a model by topic; Divyam picks by your measured quality, and keeps improving as it learns.
+Sous provides a small, concrete domain for comparing model quality. Its questions range from simple conversions to safety-sensitive cooking advice.
 
-## TLDR: The Loop for running Divyam
+Every request passes through the Divyam Router. The Router can choose between two models:
 
-1. **Onboard**: point your app at the Router (transparent passthrough).
-2. **Define quality**: build a rubric, judges, and an eval in Evalm8.
-3. **Connect**: register the eval on your Router service account.
-4. **Route**: train a selector and let it pick the best model per request.
-
-Repeat as new models ship.
-
-**The demo used throughout:** **Sous**, a small recipe chatbot (scaling, unit conversions, substitutions, food-safety temps). Every request goes through the Divyam Router, which routes between two models — `gemini-2.5-flash` (hosted by Google) and `google/gemma-4-E4B-it` (self-hosted on vLLM). The app sends a default model; the Router decides which one actually answers. The app never picks the model.
-
-> Sous code: _link to be added_.
-
-## Setup and deploy
-
-### Installing the CLI
-
-New to the CLI? Start with [Installation](Installation).
-
-### Access you'll need
-
-| Accesses | Details | Notes |
+| Model | Role in the demo | Hosting |
 | --- | --- | --- |
-| **Access to the Evalm8 UI** | Username and password | For hosted Divyam, Evalm8 UI is at https://evalm8.divyam.ai/ |
-| **Access to dashboards** | Username and password | For hosted Divyam, the dashboard is at https://dashboard.divyam.ai/ |
-| **Provider Name, API keys and base URL for model** | Needed for registering models with the Router | Example provider base URL: https://generativelanguage.googleapis.com/ |
+| `gemini-2.5-flash` | Stronger and more expensive | Google |
+| `google/gemma-4-E4B-it` | Cheaper and less capable | Self-hosted with vLLM |
 
-### Keys you'll need
+The application sends a default model with each request. It does not choose the routed model.
 
-| Key | Where you get it | Where it's used |
+The Router records each request as a **trace**. For chat requests, the trace preserves the complete message history.
+
+This history includes system prompts, user prompts, and earlier messages.
+
+The trace also records the response and routed model. It stores timestamps, token usage, and request metadata.
+
+Evalm8 scores those traces against your quality definition. A **selector** learns from those scores and predicts the best model.
+
+This is different from routing by topic. Divyam routes against quality measured on your traffic.
+
+## Before you start
+
+### Install the Divyam CLI
+
+Install the `divyam` command before continuing. See [Install the Divyam CLI](https://github.com/Divyam-AI/divyam-cli/wiki/Installation).
+
+### Confirm your access
+
+You need the following access:
+
+| Access | What you need | Hosted Divyam location |
 | --- | --- | --- |
-| **Router API key** | `divyam sa create` output | Your app's `api_key` when calling the Router, and pasted into the Evalm8 Connection |
-| **Evalm8 API key** | Provisioned by Divyam | `--class-init-config` when registering the eval on the Router (Step 3) |
+| Evalm8 | Username and password | `https://evalm8.divyam.ai/` |
+| Dashboards | Username and password | `https://dashboard.divyam.ai/` |
+| Model providers | Provider name, base URL, and credentials | Provider-specific |
 
-These are two different keys. Do not swap them.
+You also need permission to create or use a Divyam organization and service account.
 
-### Endpoints for hosted divyam
+### Keep the two API keys separate
 
-| Use | URL |
+This workflow uses two different keys:
+
+| Key | Where it comes from | Where you use it |
+| --- | --- | --- |
+| Divyam API token | `divyam sa create` or your administrator | Your application and the Evalm8 Router connection |
+| Evalm8 API key | Divyam or your administrator | The eval registration in Part 3 |
+
+Do not swap these keys. They authenticate different services.
+
+### Hosted Divyam endpoints
+
+| Service | Base URL |
 | --- | --- |
 | Router API | `https://api.divyam.ai` |
-| Evalm8 service | `https://evalm8.divyam.ai` |
+| Evalm8 | `https://evalm8.divyam.ai` |
 
----
+For an on-premises deployment, replace these URLs with your internal endpoints.
 
-## Step 1: Onboard and route
+### Replace placeholder values
 
-> Wiki: [Setup Your Account](Setup-Your-Account) · [Config](Config) · [Manage your LLM models](Manage-your-LLM-models) · [Onboard Your Application](Onboard-Your-Application-to-Divyam)
+Angle brackets mark values that you must replace. Remove the brackets when you enter the value.
 
-### Get your org and service account
+[Appendix F](#appendix-f-placeholder-value-reference) lists every placeholder and where to get it.
 
-How you get these depends on your deployment. Once the org and service accounts are created in either of the deployment types described below, export the variables DIVYAM_ORG_ID and DIVYAM_API_TOKEN if you're going to work with one org and/or service account. Otherwise follow the steps in [Configure the CLI](#configure-the-cli).
+## Part 1: Onboard your application and collect traffic
 
-#### Managed Divyam (Divyam-hosted at `https://api.divyam.ai`)
-Create the org and the service account yourself. Org creation will output and org ID and service account creation will output a service account ID and a divyam API key. Save the API key printed for the service account, it is shown only once.
+In this part, you will register models and send requests through the Router. The Router initially acts as a transparent passthrough.
+
+### 1a. Create or obtain an organization and service account
+
+An organization is the top-level tenant. A service account identifies the application sending Router traffic.
+
+Choose the instructions for your deployment.
+
+#### Divyam-hosted deployment
+
+Create an organization. Save the organization ID from the output.
 
 ```bash
-# ORG-NAME: the name for the org.
-# You'll need the ORG ID from the output for configuring the CLI.
-
 divyam org create --name <ORG-NAME>
 export DIVYAM_ORG_ID=<ORG-ID-FROM-OUTPUT>
-
-# SERVICE-ACCOUNT-NAME: the name for the service account.
-# You'll need the service account ID and the API Key from the output for configuring the CLI.
-
-divyam sa create --name <SERVICE-ACCOUNT-NAME>
-export DIVYAM_API_TOKEN= <API-KEY-FROM-OUTPUT> # for ex. divyam-v1-********
 ```
-#### On-prem Divyam
-Deployed in your environment: Divyam provides the deployment to your environment. Your administrators give you the org id, service account id, and API key. Export them the same way:
+
+Set `--name` to a recognizable organization name. The command returns the organization ID used by later commands.
+
+Exporting `DIVYAM_ORG_ID` lets the CLI use that organization when `--org-id` is omitted.
+
+Create a service account. Save its ID and Divyam API token.
+
+```bash
+divyam sa create --name <SERVICE-ACCOUNT-NAME> \
+  --optimization-goal HIGH_QUALITY
+export DIVYAM_SA_ID=<SERVICE-ACCOUNT-ID-FROM-OUTPUT>
+export DIVYAM_API_TOKEN=<API-TOKEN-FROM-OUTPUT>
+```
+
+Set `--name` to the application or environment using the Router. For example, use `recipe-prod`.
+
+`--optimization-goal HIGH_QUALITY` selects the selector's quality-focused WTP preset. Part 4 explains the other preset and how to switch.
+
+The command uses `DIVYAM_ORG_ID` to select the organization. It returns the service-account ID and Divyam API token.
+
+The Divyam API token begins with `divyam-v1-`. It is shown only once.
+
+#### On-premises deployment
+
+Your Divyam administrator provides the organization ID, service-account ID, and Divyam API token.
 
 ```bash
 export DIVYAM_ORG_ID=<ORG-ID>
-export DIVYAM_API_TOKEN=<API-KEY>            # for ex. divyam-v1-********
+export DIVYAM_SA_ID=<SERVICE-ACCOUNT-ID>
+export DIVYAM_API_TOKEN=<API-TOKEN>
 ```
 
-### Configure the CLI
+### 1b. Configure the CLI
 
-Save a reusable config profile and activate it. This step is the same for both deployments. Only the endpoint differs: use `https://api.divyam.ai` for managed, or your internal Router host for on-prem.
+Save a named configuration so you do not repeat credentials on every command.
+
+Use `https://api.divyam.ai` for hosted Divyam. Use your internal Router host for an on-premises deployment.
 
 ```bash
-# SERVICE-ACCOUNT-NAME: the name of the service account set up for you, acme-prod for example
-# DIVYAM-ENDPOINT: https://api.divyam.ai (managed) or your internal Router host (on-prem)
-# DIVYAM-ORG-ID: the org id set up for you, output of `divyam org create`
-# SERVICE-ACCOUNT-ID: the ID of the service account set up for you
-# DIVYAM-API-KEY: the Divyam API ID set up for you
+divyam config set -c <CONFIG-NAME> \
+  -e <DIVYAM-ENDPOINT> \
+  -o <DIVYAM-ORG-ID> \
+  -s <SERVICE-ACCOUNT-ID> \
+  -t <DIVYAM-API-TOKEN>
 
-divyam config set -c <SERVICE-ACCOUNT-NAME> -e <DIVYAM-ENDPOINT> \
-  -o <DIVYAM-ORG-ID> -s <SERVICE-ACCOUNT-ID> -t <DIVYAM-API-KEY>
-divyam config use -c <SERVICE-ACCOUNT-NAME>
+divyam config use -c <CONFIG-NAME>
 ```
 
-### Register providers and models
+The configuration flags have these values:
 
-Register a provider and the model(s) you run today.
+| Flag | Value |
+| --- | --- |
+| `-c`, `--config-name` | A local profile name, such as `recipe-app-config` |
+| `-e`, `--endpoint` | `https://api.divyam.ai` or your on-premises Router base URL |
+| `-o`, `--org-id` | The organization ID from `divyam org create` or your administrator |
+| `-s`, `--service-account-id` | The service-account ID from `divyam sa create` or your administrator |
+| `-t`, `--api-token` | The Divyam API token issued for that service account |
+
+`divyam config use -c` activates the named profile. Later commands read the endpoint, organization, service account, and API token from it.
+
+You normally omit organization and service-account options. Pass them only when overriding the active profile.
+
+### 1c. Register providers and models
+
+Register every model the Router may serve.
 
 ```bash
-# PROVIDER-NAME: the name of the model provider, such as openai
-# PROVIDER-BASE-URL: the base URL for the model provider, such as https://api.openai.com/v1
-# PROVIDER-API-KEY: your key for the open ai provider
-# MODEL-NAMES: comma separated list of model names such as gpt-4o,gpt-4o-mini
-# PRICING-YAML: path to a yaml file that has model pricing information, optional.
-
-
 divyam model-info create --provider-name <PROVIDER-NAME> \
   --provider-base-url <PROVIDER-BASE-URL> \
   --provider-api-key <PROVIDER-API-KEY> \
-  --model-names <MODEL-NAMES>
-  --model-pricing-yaml <PRICING-YAML>  # optional parameter
+  --api-type <COMPLETIONS-OR-RESPONSES> \
+  --model-names <MODEL-NAME-1,MODEL-NAME-2> \
+  --model-pricing-yaml <PRICING-YAML>
 ```
 
-If the model isn't publicly hosted and does not have pricing associated with it, then you'd need to provide the pricing information in a yaml file like so:
+The registration flags have these values:
+
+| Flag&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Meaning | Example |
+| --- | --- | --- |
+| `--provider-name` | Short name for the provider | `google` or `vllm` |
+| `--provider-base-url` | Provider endpoint that the Router calls | `https://generativelanguage.googleapis.com/v1beta/openai` |
+| `--provider-api-key` | Credential that the Router sends to the provider | `<YOUR-GOOGLE-API-KEY>` |
+| `--api-type` | `COMPLETIONS` for `/chat/completions`; `RESPONSES` for `/responses` | `COMPLETIONS` for both Sous models |
+| `--model-names` | One or more exact model names, separated by commas | `gemini-2.5-flash,google/gemma-4-E4B-it` |
+| `--model-pricing-yaml` | Optional pricing file when the built-in card lacks the model | `pricing.yaml` for the self-hosted Gemma model |
+
+Use `RESPONSES` only when the provider implements the Responses interface. This guide uses `COMPLETIONS` for both models.
+
+The active CLI profile supplies the Divyam organization, service account, and Divyam API token.
+
+#### Add pricing for a self-hosted model
+
+Self-hosted models do not have public provider pricing. Add their pricing to a YAML file.
+
+Create `pricing.yaml` with this content:
 
 ```yaml
 vllm:
@@ -151,169 +216,280 @@ vllm:
       effective_start_date: 2025-01-01
 ```
 
-For the Sous demo, register the two models it routes between. Gemini Flash is publicly hosted; Gemma is self-hosted on vLLM, so it needs a pricing yaml (the `vllm` block above). Also, Gemma doesn't need a provider API key, so you can put in any string of your choice.
+Pricing lets Divyam compare the cost of candidate models. The values use price per one million tokens.
+
+The YAML fields have these meanings:
+
+| Field | Value |
+| --- | --- |
+| `vllm` | Provider name used in the registration command |
+| `google/gemma-4-E4B-it` | Exact registered model name |
+| `currency` | Pricing currency |
+| `text_input_price` | Input-token price for each `per_n_tokens` units |
+| `text_output_price` | Output-token price for each `per_n_tokens` units |
+| `per_n_tokens` | Token quantity covered by each input and output price |
+| `effective_start_date` | Date this price became effective |
+
+#### Register the Sous models
+
+Use the Google API key issued for your Gemini account. Your provider administrator can also supply this key.
+
+Register Gemini Flash through Google's hosted API:
 
 ```bash
-# Gemini 2.5 Flash - hosted by Google
 divyam model-info create --provider-name google \
-  --provider-base-url https://generativelanguage.googleapis.com \
+  --provider-base-url https://generativelanguage.googleapis.com/v1beta/openai \
   --provider-api-key <YOUR-GOOGLE-API-KEY> \
+  --api-type COMPLETIONS \
   --model-names gemini-2.5-flash
+```
 
-# Gemma - self-hosted on vLLM
+Register the self-hosted Gemma model:
+
+```bash
 divyam model-info create --provider-name vllm \
   --provider-base-url <YOUR-VLLM-BASE-URL> \
   --provider-api-key <YOUR-VLLM-API-KEY> \
+  --api-type COMPLETIONS \
   --model-names google/gemma-4-E4B-it \
   --model-pricing-yaml pricing.yaml
 ```
 
-Model names are used as-is (no `provider:` prefix): the string you pass is exactly what's registered, e.g. `gemini-2.5-flash` and `google/gemma-4-E4B-it`.
+Ask the operator of your vLLM deployment for its base URL and API key.
 
-Test a model you just added by chatting to it through the Router, passing the model name as an argument. Adding a `--debug` flag to `divyam chat` will run it in debug mode where it prints additional diagnostic information.
+If your vLLM endpoint does not validate a provider key, use any non-empty placeholder.
 
-```bash
-# MODEL-NAME: the model name you want to chat with, for example google/gemma-4-E4B-it
+Model names are stored exactly as entered. Do not add a `provider:` prefix unless it is part of the model name.
 
-divyam chat --model-name <MODEL-NAME>
+### 1d. Verify the registered models
 
-```
-
-You can get a list of registered models with the `divyam model-info ls` command
+List the models available to the current service account:
 
 ```bash
 divyam model-info ls
 ```
----
 
-### Point your app at the Router
+Start an interactive chat through the Router:
 
-The Router is OpenAI-compatible. If your app already uses the OpenAI SDK, keep your code and just point the client at Divyam. In most cases that's a single line.
-
-*Before* — talking directly to the provider:
-
-```python
-  from openai import OpenAI
-
-  client = OpenAI(api_key="sk-...")
-  client.chat.completions.create(model="gpt-4o", messages=[...])
+```bash
+divyam chat --model-name <MODEL-NAME>
 ```
 
-*After* — through the Divyam Router:
+Add `--debug` to print HTTP response details:
 
-```python
-  from openai import OpenAI
-
-  client = OpenAI( base_url="https://api.divyam.ai/v1",   # the only change: point at the Router
-                   api_key="divyam-v1-********",          # your Divyam service-account key
-  )
-  client.chat.completions.create(model="gpt-4o", messages=[...])   # your existing call, unchanged
+```bash
+divyam chat --model-name <MODEL-NAME> --debug
 ```
 
-That `base_url` and key are the only change needed to **route** — your `messages` and the rest of your code are untouched, and no headers are required.
+`--model-name` must exactly match a registered model. `--debug` takes no value and prints HTTP response details.
 
-*Optional request headers*
+Confirm that both Sous model names appear in `divyam model-info ls` before continuing.
 
-Add them (via `extra_headers` on your OpenAI SDK call, from your app or the dataset runner) when you want the analytics or eval features they unlock:
+### 1e. Point your application at the Router
 
-| Header | Needed for |
+The Router supports the OpenAI Chat Completions interface. Existing OpenAI SDK code usually needs only a new base URL and key.
+
+Before Divyam, your application talks directly to a provider:
+
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+    api_key="<YOUR-GOOGLE-API-KEY>",
+)
+
+client.chat.completions.create(model="gemini-2.5-flash", messages=[...])
+```
+
+After onboarding, it talks through the Divyam Router:
+
+```python
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://api.divyam.ai/v1",
+    api_key="divyam-v1-********",
+)
+
+client.chat.completions.create(model="gemini-2.5-flash", messages=[...])
+```
+
+Your messages and request structure stay unchanged. No extra headers are required for basic routing.
+
+Store the base URL, key, and default model in your application's environment configuration.
+
+Keeping the Divyam API token server-side prevents it from reaching the browser. Environment variables also avoid hard-coded model names.
+
+#### Add tracking headers
+
+This guide evaluates one model request and response at a time. You do not need session or turn IDs for this workflow.
+
+Add these headers for analytics, filtering, and sticky traffic allocation:
+
+| Header | Value to send | What it enables |
+| --- | --- | --- |
+| `x-user-id` | A stable, opaque user identifier, such as `user-4821` | Per-user analytics and sticky allocation |
+| `x-flow-id` | A readable workflow identifier, such as `recipe-chat` | Optional Evalm8 trace-import filtering and Router analytics tagging |
+
+Pass them through `extra_headers` in the OpenAI SDK call:
+
+```python
+tracking_headers = {
+    "x-user-id": "<YOUR-OPAQUE-USER-ID>",
+    "x-flow-id": "recipe-chat",
+}
+
+response = client.chat.completions.create(
+    model="gemini-2.5-flash",
+    messages=[...],
+    extra_headers=tracking_headers,
+)
+```
+
+Turn-based and session-based evals need additional grouping headers. See [Appendix E](#appendix-e-turn-based-and-session-based-evals).
+
+The Router now returns the same model responses and records each request.
+
+Open the [A/B Performance Dashboard](https://dashboard.divyam.ai/superset/dashboard/ab_perf_dashboard_client_side/) to watch traffic arrive.
+
+### 1f. Set the baseline traffic split
+
+Create two traffic buckets before training a selector:
+
+- `selector_disabled` bypasses model selection. The Router passes each request to the model chosen by your application and logs it for training.
+- `control` also bypasses model selection. Divyam holds this traffic out from training as a clean baseline.
+
+No trained selector participates in either bucket at this stage. The Router acts as a passthrough while it collects traces.
+
+The percentages must total 100. The service account has no implicit default bucket.
+
+```bash
+divyam sa update --id <SERVICE-ACCOUNT-ID> \
+  --traffic-allocation-config '{"control": 10.0, "selector_disabled": 90.0}'
+```
+
+The update flags have these values:
+
+| Flag | Value |
 | --- | --- |
-| `x-user-id` | per-user analytics; **needed** for sticky routing  |
-| `x-flow-id` | **needed** for filtering traffic by flow in dashboards |
-| `x-session-id` | required for SESSION_BASED evals |
-| `x-eval-request-id` | required for `TURN_BASED` evals (agentic flows) |
+| `--id` | Service-account ID from `divyam sa create` or your administrator |
+| `--traffic-allocation-config` | Complete JSON map of traffic buckets to percentage weights |
 
-In Sous this lives in `backend/app/llm_client.py` — the one module that talks to the Router. The `base_url`, key, and default model all come from environment variables, so the key stays server-side and the model name is never hardcoded.
+This command replaces the account's complete traffic allocation. Always include every bucket.
 
+For this demo, keep this split while you collect traces. Both buckets continue to serve the application-selected model.
 
-The Router is now a transparent passthrough, returning the same responses as before with full logging. Watch requests arrive in real time on your [dashboards](Access-your-Dashboards).
+Part 4 adds a selector bucket. It keeps `control` intact and reduces `selector_disabled`.
 
----
+### 1g. Generate comparable traffic
 
-### Set the baseline traffic split
+Train routing on evidence, not assumptions. Send the same questions to both candidate models.
 
-Set your baseline traffic split so the Router logs traffic for later selector training: a small held-out `control` baseline (never used for training) and the rest routed with your default model (`selector_disabled`).
+The Sous repository includes `scripts/run_dataset.py`. It reads recipe questions from a CSV file and calls the Router.
 
-Traffic allocation puts every request into a bucket. The percentages are your call but they must add up to 100 — there is no default bucket.
+The Sous dataset contains about 200 questions in `data/recipe-questions.csv`. The runner tags requests with a flow ID.
 
-Right now you have two:
-- `selector_disabled` — served with your app's model. These are the prompts the selector will later be trained on.
-- `control` — also served with your app's model, but never used for training. It stays clean, so you have an honest before/after comparison once the selector is live.
-
-In Step 4e you'll add the trained selector as a third bucket and shrink `selector_disabled` to make room for it, keeping `control` held back throughout.
+From the Sous repository root, run:
 
 ```bash
-divyam sa update --traffic-allocation-config '{"control": 10.0, "selector_disabled": 90.0}'
-```
-
-> For the Sous demo, leave the split here while you collect traces. No selector exists yet (that's Step 4), so both buckets send the model the request asked for, and everything is logged for training later.
-
----
-
-### Generate traffic with the dataset runner
-
-Now send a batch of questions through the Router so it logs traces — one per request, each holding the question, the model's answer, and timing. These are the raw material for the eval in Step 2. Sous ships a standalone runner, `scripts/run_dataset.py`, that uses the same OpenAI SDK call as the app.
-
-The dataset runner reads a CSV of questions (the demo uses a set of ~200 recipe questions in data/recipe-questions.csv), sends each through the Router tagged with `x-flow-id=recipe-bot-dataset` (so these filter apart from live app traffic), runs it once per model, and writes `results.csv`.
-
-```bash
-# from the Sous repo root
 python3 scripts/run_dataset.py --input data/recipe-questions.csv \
-  --models gemini-2.5-flash,google/gemma-4-E4B-it --flow-id recipe-bot-dataset
+  --models gemini-2.5-flash,google/gemma-4-E4B-it \
+  --flow-id recipe-bot-dataset
 ```
 
-We send every question to **both** models so we can compare their answers on the same inputs. Where they differ — the cheap model wrong, the strong model right — is exactly the signal the selector later learns to route on.
+The runner sends each question to both models. It writes the results to `results.csv`.
 
-Handy flags:
-- `--filter bucket=easy --limit 5` — quick smoke test before the full run.
-- `--concurrency 1` — ease off a slow self-hosted model that returns 502 under load.
-- `--max-retries` / `--retry-backoff` — auto-retry transient 502s (on by default).
-- `--verbose` — print each call as it finishes (otherwise a tick every 20).
-- `--flow-id` — tag the traffic with the specified flow id in the http header
+Differences between the two answers provide the training signal. Divyam learns where the cheaper model meets your quality bar.
 
-Watch the traces arrive on your [dashboards](Access-your-Dashboards). They become the raw dataset in Step 2.
+The runner flags have these values:
 
-> **Note**: If you see many 502s or 429s from Gemma, run the models separately — Gemma at `--concurrency 1`, Flash at the default. A 502 means the self-hosted box is struggling under load; a 429 means you're being rate-limited. Either way, ease off.
+| Option | When to use it |
+| --- | --- |
+| `--input <PATH>` | Read a CSV or JSONL file containing a `question` column |
+| `--models <MODEL-1,MODEL-2>` | Call each listed model for every question |
+| `--flow-id <VALUE>` | Set the `x-flow-id` request header |
+| `--filter <COLUMN=VALUE>` | Keep rows whose column matches the value |
+| `--limit <COUNT>` | Process only the first matching rows |
+| `--concurrency <COUNT>` | Limit simultaneous requests; use `1` for a slow model |
+| `--max-retries <COUNT>` | Set retries for transient errors; use `0` to disable retries |
+| `--retry-backoff <SECONDS>` | Set the base delay between retries |
+| `--output <PATH>` | Choose the results file |
+| `--verbose` | Print each completed request |
 
-You've now logged both models answering the same questions — the raw evidence of where they differ, and the input Divyam learns from.
+The runner retries transient failures by default. Without `--verbose`, it prints progress every 20 requests.
 
----
+Open the [A/B Dashboard](https://dashboard.divyam.ai/superset/dashboard/ab_perf_dashboard_client_side/) and check its live traffic breakdown.
 
-## Step 2: Build an eval in Evalm8
+In the **ServiceAccount** filter, select the service account you created in step 1a. The filter lists service account names.
 
-Step 1 was all CLI. Step 2 moves to the Evalm8 web UI, where you define what "good" means and turn your logged traces into an eval.
+Set **Time Range** to include today. In **Traffic Breakdown**, confirm that **Total Requests** increases after the dataset run starts.
 
-*Access first* 
+Before selector training, the traffic buckets are `control` and `selector_disabled`.
 
-Divyam provisions the service accounts and API keys you need (one for the Router and one for Evalm8), or ask your Divyam installation administrators for these. Your account must be added to the org with the **Evaluator** project role (Settings → Project Roles). Then sign in to Evalm8 (`https://evalm8.divyam.ai`) and switch to your project.
+The dashboard shows aggregate traffic, not individual trace contents.
 
-The eval is built in the following sub-steps:
+For an on-premises deployment, open `/superset/dashboard/ab_perf_dashboard_client_side/` on your dashboard host.
 
-- **Define (2a-2d):** the rubric (2a), model providers (2b), judges (2c), and the eval that ties them together (2d).
-- **Collect the raw dataset (2e-2f):** pull Router traces to serve as the raw dataset without any annotations.
-- **Create the golden dataset (2g):** sample traces and collect human annotations from your domain experts.
-- **Refine (2h):**: refine the judges to better align with the human-annotated golden dataset.
+You will import the underlying traces into Evalm8 next.
 
-If your judges are good enough out of the box, you can skip sub-steps 2e through 2h and jump straight to Step 3.
+> **If Gemma returns many 502 or 429 responses:** Run each model separately. Use `--concurrency 1` for Gemma.
+>
+> A 502 often indicates model overload. A 429 indicates rate limiting.
 
-> **Note:** this guide covers single-turn (`LLM_REQUEST_RESPONSE`) evals only. For multi-turn or session-based evals see the [divyam CLI wiki](Home).
+At this point, both models have answered the same questions. You now have evidence of where their quality differs.
 
-### 2a. Rubric
+## Part 2: Define and align quality in Evalm8
 
-*Evaluation → Rubrics.* A rubric defines what "good" means: the dimensions you score on, their scales, how much each one counts, and the bar for passing.
+Part 1 collected Router traces. Part 2 defines what a good response means for Sous.
 
-Sous uses a single rubric, **Recipe Usefulness**, with two dimensions:
+You will use the Evalm8 web interface for this work.
 
-| Dimension | Scale | Min passing | Weight |
+### Confirm your Evalm8 access
+
+Sign in at `https://evalm8.divyam.ai` and switch to your project.
+
+Your account needs the **Evaluator** project role. An administrator can assign it under **Settings → Project Roles**.
+
+Divyam provides the required service accounts and API keys. For an on-premises deployment, ask your administrator.
+
+### Understand the Evalm8 workflow
+
+You will complete these stages:
+
+1. Create a rubric that defines quality.
+2. Register the model used by the judges.
+3. Create one judge for each rubric dimension.
+4. Combine the rubric and judges into an eval.
+5. Connect Evalm8 to the Router.
+6. Import Router traces as a raw dataset.
+7. Create a human-annotated golden dataset.
+8. Refine the judges against human annotations.
+
+If your judges already match human judgment, you can skip stages 5 through 8. Continue to Part 3.
+
+This guide uses single-turn `LLM_REQUEST_RESPONSE` evals. Multi-turn evals require the tracking headers described in Part 1.
+
+### 2a. Create the quality rubric
+
+In Evalm8, go to **Evaluation → Rubrics**.
+
+A rubric names the dimensions you care about. It also defines their scales, weights, and passing rules.
+
+Sous uses the **Recipe Usefulness** rubric:
+
+| Dimension | Scale | Minimum passing score | Weight |
 | --- | --- | --- | --- |
-| **Correctness** | 1–5 | 3 | 2 |
-| **Understandability** | 1–5 | 2 | 1 |
+| Correctness | 1–5 | 3 | 2 |
+| Understandability | 1–5 | 2 | 1 |
 
-Correctness is weighted double, with a higher floor. `min_passing_score` is a hard gate: miss it on any dimension and the answer fails, however good the average looks. So a clear, confident, wrong answer still fails, which is the point. `passing_score_threshold` (0.7) is a separate bar the weighted average has to clear.
+Correctness counts twice as much as understandability. It also has a higher minimum score.
 
-Create the rubric in the UI via the UI Form and fill each field from the JSON below. Or navigate to the JSON tab and just paste the JSON here.
+A response fails if any dimension falls below its minimum. A clear but incorrect answer therefore fails.
 
-Every field on the UI Form maps one-to-one — including each dimension's `description`, which is **required**, not optional.
+The weighted, normalized score must also reach `0.7`. [Appendix A](#appendix-a-how-evalm8-calculates-the-score) explains the calculation.
+
+Create the rubric with the form, or open the JSON tab and paste:
 
 ```json
 {
@@ -349,19 +525,23 @@ Every field on the UI Form maps one-to-one — including each dimension's `descr
 }
 ```
 
-**Evalm8 → Rubric builder**
+Every form field maps to this JSON. Each dimension's `description` is required.
 
-![Rubric builder](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/rubric-builder.png)
+![Recipe Usefulness in the rubric builder](assets/demo-chatbot/rubric-builder-readable.png)
 
-The dimension descriptions are not decoration — the judges read them. *"Saying a question cannot be answered from what was given is correct; inventing a figure is not"* is what stops a judge from rewarding a confidently invented number when the user never supplied the original recipe. *"Judge clarity only, not correctness"* is what stops the two dimensions from collapsing into a single blurred score.
+The descriptions guide the judges. Write them as explicit decision rules.
 
-> **Creating a rubric through the API.** There is an endpoint — `POST /api/v1/workspace/{org_name}/{project_name}/evals/rubrics`, taking exactly the JSON above as its body — and the spec is published at `https://evalm8.divyam.ai/api/v1/openapi.json`. It has no documented authentication scheme today, and `/docs` and `/redoc` are not exposed by the ingress, so the UI is the supported path for now.
+For example, the Correctness description allows a model to identify missing information. It prevents judges from rewarding invented numbers.
 
-### 2b. Model providers
+The Understandability description says not to judge correctness. This keeps the two dimensions separate.
 
-*Integrations → Model Providers.* Add the models the judges run on. Create the model providers in the UI via the UI Form and fill each field from the JSON below. Or navigate to the JSON tab and just paste the JSON here.
+### 2b. Register the judge model
 
-**JSON for the Gemini Flash model provider**
+Go to **Integrations → Model Providers**.
+
+Divyam supports model-backed and code-based judges. This guide uses model-backed judges, so register the model first.
+
+Create the Gemini Flash provider with the form, or paste this JSON:
 
 ```json
 {
@@ -387,27 +567,42 @@ The dimension descriptions are not decoration — the judges read them. *"Saying
 }
 ```
 
-To get the actual model information, run `divyam model-info ls | grep gemini-2.5-flash` to read its endpoint and pricing values.
+Use the same Google API key issued for Gemini in Part 1.
 
-**Evalm8 → Model providers**
+Use your current endpoint and pricing values. You can check the Router registration with:
 
-![Model providers](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/model-providers.png)
+```bash
+divyam model-info ls
+```
 
-### 2c. Judges
+![Gemini Flash in Model Providers](assets/demo-chatbot/model-providers.png)
 
-*Evaluation → Judges.* One LLM judge per dimension. For example, for the Correctness dimension in the rubric defined earlier, you can define a Recipe Correctness Judge, which slugs to recipe-correctness-judge.
-Use origin `bespoke` for a fixed prompt, or `fine_tuned` so the judge learns from your golden dataset over time. The template holds the 1-to-5 scoring guide and reads `{{query}}` and `{{response}}`.
+Mark the provider as the default model if the judges should use it automatically.
 
-The judge will by default pick your default model that you've registered with Evalm8, or the first one. If no model providers are registered, the judge will error out.
+### 2c. Create one judge per dimension
 
-> *Note*: If you're creating the LLM judge via the UI Form, then you can also specify the associated model by starting to type the model name for one of the models for which you've added a provider. If you're creating via JSON, then save without a model node and edit the judge via UI Form to specify the model. This is a UI issue which we'll resolve.
+Go to **Evaluation → Judges**.
 
-**JSON for Recipe Correctness Judge**
+Create one language-model judge for Correctness. Create another for Understandability.
+
+New judges are saved with the `bespoke` origin. Refining the eval later creates new judges with the `fine_tuned` origin.
+
+The prompt templates receive `{{query}}` and `{{response}}`. Each judge returns a score from 1 to 5.
+
+The JSON examples do not specify a model. Evalm8 automatically uses the provider marked as the default.
+
+To use a different provider, edit the judge with the form. Start typing a registered model name to select it.
+
+A judge cannot run without either a default provider or a provider selected in its form.
+
+#### Create the Recipe Correctness Judge
+
+Paste this JSON:
 
 ```json
 {
   "type": "llm",
-  "origin": "fine_tuned",
+  "origin": "bespoke",
   "name": "Recipe Correctness Judge",
   "inputs": [
     {
@@ -434,12 +629,15 @@ The judge will by default pick your default model that you've registered with Ev
   }
 }
 ```
-**JSON for Recipe Understandability Judge**
+
+#### Create the Recipe Understandability Judge
+
+Paste this JSON:
 
 ```json
 {
   "type": "llm",
-  "origin": "fine_tuned",
+  "origin": "bespoke",
   "name": "Recipe Understandability Judge",
   "inputs": [
     {
@@ -465,45 +663,36 @@ The judge will by default pick your default model that you've registered with Ev
     }
   }
 }
-
 ```
 
-**Evalm8 → Judges**
+![The two Sous judges](assets/demo-chatbot/judges.png)
 
-![Judges](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/judges.png)
+### 2d. Combine the rubric and judges into an eval
 
-### 2d. Eval
+Go to **Evaluation → Evals**.
 
-*Evaluation → Evals.* An eval is a rubric plus the judges that grade it. Name it, select the
-rubric, then add **one binding per rubric dimension**. Each binding holds a single judge.
+An eval combines one rubric with the judges that score it.
 
-Two dimensions means **two bindings with one judge each** — not one binding holding two judges,
-and not two separate evals. It stays a single eval; the rubric's weighting and pass threshold
-only combine the dimensions if they live in the same one.
+Name the eval **Recipe Usefulness Eval**. Select the **Recipe Usefulness** rubric.
 
-> **Bindings are matched to dimensions by position, not by name.** The rubric lists Correctness
-> first, so binding 0 must be the Correctness judge and binding 1 the Understandability judge.
-> Reverse them and Correctness gets scored by the clarity judge — with no error, just wrong
-> numbers.
+Add one binding for each rubric dimension:
 
-**The pipeline is optional.** A binding with exactly one judge can leave it empty, and Evalm8
-synthesizes a default: a heuristic extract step, then a call to the judge. The heuristic
-resolver finds the last LLM span, takes the user's question as `query` and the model's reply as
-`response`, and skips your system prompt. No ground-truth field is needed, so it works on raw
-production traces.
+| Binding position | Rubric dimension | Judge |
+| --- | --- | --- |
+| 0 | Correctness | Recipe Correctness Judge |
+| 1 | Understandability | Recipe Understandability Judge |
 
-Sous supplies an explicit pipeline anyway, so that a malformed trace fails cleanly instead of
-reaching the judge with empty input. The pipeline has steps:
+Bindings match dimensions by position, not by name. Reversing them produces incorrect scores without an error.
 
-1. **guard** — exit early if the trace has no LLM span.
-2. **extract** — use the built-in `heuristic` resolver, the same one the default uses. Don't
-   hand-write CEL paths into span attributes: the heuristic resolver already knows to skip the
-   system message, which a naive `llm.input_messages[0]` does not.
-3. **call** — invoke the judge for a 1-to-5 score.
+Each binding contains one judge. Do not place both judges in one binding or create two separate evals.
 
-`judge_id` in the call step must match the `id` you gave that judge in the binding.
+![Recipe Usefulness in the eval builder](assets/demo-chatbot/evals-readable.png)
 
-**JSON for Recipe Usefulness Eval Pipeline**
+#### Add the explicit evaluation pipeline
+
+A one-judge binding can use Evalm8's default pipeline. Sous chose an explicit pipeline to handle traces that contain no LLM span.
+
+Paste this pipeline into the Correctness binding:
 
 ```json
 {
@@ -549,478 +738,1055 @@ reaching the judge with empty input. The pipeline has steps:
 }
 ```
 
-The Understandability pipeline is identical except `judge_id` is `recipe-understandability-judge`.
+Use the same pipeline for Understandability. Change `judge_id` to `recipe-understandability-judge`.
 
-> A guard exit scores the trace **1**, which reads as "a terrible answer" rather than "no
-> answer". Keep failed calls out of the raw dataset in the first place — the guard is a safety
-> net, not a data-cleaning step.
+The `judge_id` must match the judge's binding ID. [Appendix B](#appendix-b-how-the-eval-pipeline-works) explains the pipeline.
 
-**Evalm8 → Eval builder**
+The guard does not remove traces from the raw dataset. It assigns a score of 1 when a trace contains no LLM span.
 
-![Eval builder](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/evals.png)
+### 2e. Connect Evalm8 to the Router
 
-### 2e. Connection to the Router
+Evalm8 needs a Router connection before it can import traces.
 
-Register a **Connection** so Evalm8 can pull traces from your Router.
+Go to **Integrations → Connections → Create New Connection**.
 
-*Integrations → Connections → Create New Connection.*
-Pick **DivyamConnection**, set the Base URL, paste your **Router** service account API key, click Test Connection, then Register.
+Select **DivyamConnection**. Enter the Router base URL and your **Divyam API token**.
 
-**JSON for Recipe Trace Connector**
+Test the connection before registering it.
+
+You can also paste this JSON:
 
 ```json
 {
   "name": "Recipe Trace Connector",
-  "description": "Connector for router traces for the Sous chatbot",
+  "description": "Connector for Router traces for the Sous chatbot",
   "kind": "divyam",
   "base_url": "https://api.divyam.ai",
-  "api_key": "**********"
+  "api_key": "<DIVYAM-API-TOKEN>"
 }
 ```
 
-> While running the demo, you may run into a 'too many requests' error. If you do, then change the base_url to `http://router-controller-prod-svc.router-controller-prod-ns/`
+Use the key from your Divyam service account. Do not use the Evalm8 API key here.
 
-**Evalm8 → Connections**
+![The Recipe Trace Connector](assets/demo-chatbot/connections-readable.png)
 
-![Create Connection](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/connections.png)
+### 2f. Import and inspect a raw dataset
 
-### 2f. Raw dataset from Router traces
+Go to **Workflows → Create Raw Dataset**.
 
-Use the **Create Raw Dataset** workflow to pull Router traces into Evalm8.
+Select the Router connection and choose a date range. Filter by `recipe-bot-dataset` if you used that flow ID.
 
-*Workflows → Create Raw Dataset.*
+Evalm8 passes this value to the Router logs query. The query imports only traces tagged with that flow ID.
 
-Pick the connection you created and run it. You can scope the run by providing dates for which you want traces to be collected. Also, if you specified the flow-id in your data run, you can use it here to further filter the data that will be used to train the Router's selector.
+This filter changes which traces enter the raw dataset. It does not change how the Router serves requests.
 
-**Evalm8 → Workflows → Create Raw Dataset**
+![Configure the Create Raw Dataset workflow](assets/demo-chatbot/raw-dataset-readable.png)
 
-![Create Raw Dataset](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/raw-dataset.png)
+Start the workflow and wait for it to finish.
 
-**Evalm8 → Workflows → Create Raw Dataset (execution)**
+![A Create Raw Dataset execution](assets/demo-chatbot/raw-dataset-exec-readable.png)
 
-![Create Raw Dataset Execution](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/raw-dataset-exec.png)
+Open **Datasets → Raw** after the workflow completes. Select the dataset to inspect its traces.
 
-On successful completion you should see the raw dataset under Evalm8 → Datasets → Raw. Clicking on the dataset will show you the traces in the dataset.
+![Router traces in the raw dataset](assets/demo-chatbot/raw-dataset-traces-readable.png)
 
-**Evalm8 → Datasets → Raw**
+#### Evaluate the raw dataset
 
-![Raw Dataset](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/raw-dataset-traces.png)
+Evaluate the imported traces before asking people to annotate them. This catches judge and data problems early.
 
-**Evaluate the raw dataset.**
-Before collecting any human labels, run your eval once over the traces you just imported. It scores every trace with your two
-judges — a 1-to-5 per dimension, normalised to 0–1 and combined by the rubric, each with the judge's written reasoning — so you can see how the judges behave on real traffic and catch problems before you invest in annotation. If a batch of traces comes back pinned at the bottom of the scale, that usually means the responses are empty or malformed (for example, model calls that failed) — far cheaper to spot here than after you've annotated.
+Go to **Workflows → Evaluate Dataset**. Select the Recipe Usefulness eval and the raw dataset.
 
-This screen is also the first place you see the routing opportunity. Look at a trace where the cheap model scored high on clarity but low on correctness — a clear, confident, wrong answer — against one the strong model got right. That gap, on your own traffic, is exactly what Divyam routes around.
+![Configure the Evaluate Dataset workflow](assets/demo-chatbot/eval-dataset-workflow-readable.png)
 
-There are a couple of other things to know about this evaluate run. It's a **prerequisite for refining the judges** in the next steps — Refine expects this workflow to have run first. But it is **not** reused by the golden-dataset step or by selector training; both of those score responses themselves. So this is more of a sanity check on your judges — not a step that feeds the pipeline. If your judges already score sensibly and you don't plan to refine them, you can skip it.
+Select **Start**. Enter the dataset URL when prompted. Typing `raw` shows available raw datasets.
 
-*Workflows → Evaluate Dataset.*
+![An Evaluate Dataset execution](assets/demo-chatbot/eval-dataset-exec-readable.png)
 
-Pick the eval and the raw dataset, then Run. Scores appear in the Evaluations tab.
+This run is required before refining judges. It is not reused by golden-dataset creation or selector training.
 
-**Evalm8 → Workflows → Evaluate Dataset**
+If your judges already behave well and you will not refine them, you can skip this evaluation run.
 
-![Evaluate Dataset Workflow](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-dataset-workflow.png)
+#### Read the evaluation results
 
-Click Start, then fill in the dataset URL — start typing raw and the UI lists your raw datasets (there may be just one if you ran Create Raw Dataset once). Then launch the workflow.
+Go to **Datasets → Evaluations** when the run finishes.
 
-**Evalm8 → Workflows → Evaluate Dataset (execution)**
+![Evaluation datasets](assets/demo-chatbot/dataset-eval-readable.png)
 
-![Evaluate Dataset Execution](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-dataset-exec.png)
+Open the generated `evaluation-result` file.
 
-**Reading the results**
+![Scored traces in the evaluation result](assets/demo-chatbot/eval-trace-readable.png)
 
-Once the workflow is run, you can check out the evaluation at Datasets → Evaluations.
+Each row represents one scored trace:
 
-**Evalm8 → Datasets → Evaluations**
+| Column | Meaning |
+| --- | --- |
+| Trace ID | Opens the full trace details |
+| Root operation | Shows the scored span and served model |
+| Input and Output | Preview the request and response |
+| Spans | Counts the model, rubric, and dimension spans |
+| Status | Shows whether the request itself succeeded |
+| Aggregate | Shows the weighted score from 0 to 1 |
+| Correctness | Shows the raw 1–5 Correctness score |
+| Understandability | Shows the raw 1–5 Understandability score |
 
-![Evaluations](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/dataset-eval.png)
+A request status of `OK` does not mean the answer passed the eval. It only means the request succeeded.
 
+Sort Correctness from low to high. Look for answers with high Understandability and low Correctness.
 
-The run writes an **evaluation-result** file under *Datasets → Evaluations*; open it for a per-trace table.
+This pattern identifies answers that sound clear but contain incorrect information.
 
-**Evalm8 → Datasets → Evaluations → evaluation-result**
+Compare both models on the same question. If one model is wrong and the other is correct, the pair provides useful selector-training data.
 
-![Evaluation Traces](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-trace.png)
+The selector can learn that similar questions may need the stronger model, even when it costs more.
 
-Each row is one scored trace. **Trace ID** links to the full detail.
-**Root operation** shows the span that was scored and which model served it (here `llm.google/gemma-4-E4B-it`).
-**Input** and **Output** preview the request and the reply.
-**Spans** is how many spans the trace holds — the model call plus the eval's rubric and per-dimension spans.
-**Status** is the request's own health (`OK` means the call succeeded, which is separate from whether the answer passed).
-The scoring columns sit under your eval's name: **Aggregate** is the aggregate score (0–1, the weighted roll-up of the dimensions), while **Correctness** and **Understandability** are the raw 1–5 judge scores. Low values turn red.
+Open a row to inspect the judge reasoning.
 
-Sort or filter on any column — sorting Correctness ascending surfaces the worst answers first, and the gap between a low Correctness and a high Understandability is the pattern to look for: clear answers that are confidently wrong.
+![Judge scores and reasoning in a trace](assets/demo-chatbot/eval-trace-details-readable.png)
 
-Click a row to see why the corresponding **trace** scored that way.
+In this example, the user asked about a 25 cm angel-food tube pan.
 
-**Evalm8 → Trace detail**
+Gemma formatted the answer clearly, so Understandability scored 5. It calculated the inner tube volume, so Correctness scored 1.
 
-![Trace Details](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-trace-details.png)
+The trace failed at 33%. Correctness missed its minimum, and the weighted aggregate stayed below 0.7.
 
-In the trace details above, the user asked how much batter a 25 cm angel-food tube pan holds.
-Gemma's reply is well-formatted, so **Understandability** scores 5.00 — but it computed the volume of the inner tube instead of the pan, so **Correctness** scores 1.00, and the judge's reasoning calls out that mistake.
+Reviewing this reasoning helps you decide whether the judges match human judgment.
 
-The trace is marked **FAILED** at **33%** for two reasons, either of which is enough: Correctness fell below its minimum of 3 (the hard gate), and the weighted aggregate — (2×0.00 + 1×1.00) ÷ 3 = 0.33 — is well under the 0.7 bar that you earlier set for an eval to pass. A confident, wrong answer does not pass, and you as the user can read the reasoning to confirm the score is fair before trusting it.
+### 2g. Create a human-annotated golden dataset
 
-<details><summary>What the normalised scores mean</summary>
+Go to **Workflows → Create Eval Golden Dataset**.
 
-Each dimension's raw 1–5 judge score maps linearly onto 0–1. The **aggregate** is
-the weighted average of those normalised scores, checked against the 0.7 pass
-threshold — and a dimension below its own minimum fails the trace regardless of
-the average.
+A human annotation is the score that a person gives a response for one rubric dimension. It can also include optional reasoning.
 
-| Raw judge score | Normalised | Meaning |
-| --- | --- | --- |
-| 1 | 0.00 | Completely incorrect or incomprehensible |
-| 2 | 0.25 | Mostly incorrect or mostly unclear |
-| 3 | 0.50 | Partially correct or partially clear |
-| 4 | 0.75 | Mostly correct or mostly clear |
-| 5 | 1.00 | Perfectly correct or exceptionally clear |
+For this demo, each response receives a Correctness score and an Understandability score. Evalm8 stores these scores with the original trace.
 
-A guard exit (a trace with no usable LLM span) also shows 0.00, because it records a raw score of 1 — you can tell it apart from a genuine 1 by the judge reasoning.
+Machine-learning documentation often calls these human scores **labels**. This guide calls them **human annotations**.
+
+Select the Recipe Usefulness eval and the raw dataset.
+
+The Sous demo has about 400 responses: roughly 200 questions answered by two models.
+
+Set **Sampled Records** to `400` to use the entire demo dataset. Production workflows usually sample a smaller fraction.
+
+Keep the default train-to-test ratio of `0.7` unless you have a reason to change it.
+
+![Configure the golden-dataset workflow](assets/demo-chatbot/create-golden-dataset-readable.png)
+
+Start the workflow. It samples traces, creates an annotation task, and pauses at **Await Data Annotation**.
+
+![The golden-dataset workflow waiting for annotation](assets/demo-chatbot/golden-dataset-execution-readable.png)
+
+#### Understand the train and test split
+
+Evalm8 attaches the submitted human annotations to their traces. It then shuffles and splits the annotated traces into two datasets.
+
+- The **train** split provides the annotated traces used to improve the judges.
+- The **test** split compares judge scores with human scores on held-out traces.
+
+With the default ratio, 70% becomes training data and 30% becomes test data.
+
+For example, 30 annotated traces leave only about 9 test traces. One unusual trace can then change the alignment result substantially.
+
+A small test set may also omit important question types. The Sous demo uses about 400 responses, leaving roughly 120 test traces.
+
+This larger test set gives a more stable comparison between the original and refined judges.
+
+#### Annotate the responses in Argilla
+
+Open **Details** on the **Await Data Annotation** card. Follow the annotation URL to Argilla.
+
+![Find the Argilla annotation link](assets/demo-chatbot/await-data-annotation-readable.png)
+
+Sign in to Argilla with your Evalm8 credentials.
+
+![Sign in to Argilla](assets/demo-chatbot/argilla-sign-in.png)
+
+Argilla shows one query and response at a time.
+
+![Annotate a response in Argilla](assets/demo-chatbot/annotating-with-argilla.png)
+
+Each record includes the judge's suggested score. Enter your score from 1 to 5 and optional reasoning.
+
+Select **Submit** for every completed record. Draft annotations do not advance the workflow.
+
+After you submit all annotations, Evalm8 attaches them to their traces. It then creates both the train and test datasets.
+
+The workflow finishes after both datasets are saved.
+
+![The completed golden-dataset workflow](assets/demo-chatbot/create-golden-dataset-completion-readable.png)
+
+### 2h. Refine the judges against human annotations
+
+Go to **Workflows → Refine Eval**.
+
+Refinement rewrites the judge prompts so their scores better match human scores.
+
+The prompt optimizer uses the train split to try different judge instructions. It favors prompts whose scores more closely match the human scores.
+
+Evalm8 does not use the test split to rewrite the prompt. After refinement, it runs the original and refined judges on those held-out traces.
+
+This comparison shows whether the refined prompt also improves results on examples outside the training data.
+
+Configure these inputs:
+
+| Input | Value |
+| --- | --- |
+| Eval URL | The Recipe Usefulness eval from step 2d |
+| Dataset URLs | The golden train and test datasets from step 2g |
+| Refinement Config → Budget | Keep `Auto` with `Light` intensity for the first run |
+
+Start typing an eval or dataset name to use autocomplete.
+
+The Sous demo does not require a numeric budget. Keep **Auto** with the default **Light** intensity.
+
+In Auto mode, the optimizer chooses its work limit from the selected intensity. You do not enter an evaluation or call count.
+
+**Full Evals** and **Metric Calls** are advanced alternatives. They let you set a fixed limit after you understand the runtime of earlier refinement runs.
+
+Their numeric fields have no defaults. A higher limit can explore more prompt variants, but it also increases runtime and model usage.
+
+![Configure the Refine Eval workflow](assets/demo-chatbot/start-refine-eval-readable.png)
+
+The refinement run can take a long time. It pauses for review after comparing the original and refined judges.
+
+![Review the refined judges](assets/demo-chatbot/review-refine-activity-readable.png)
+
+Approve the result if the refined judge scores match human scores more closely. Reject it if they do not.
+
+Approval replaces the eval's active judges and saves a new eval version. The previous version remains available.
+
+Approval does not change Router behavior by itself. Part 3 registers the eval, and Part 4 trains against it.
+
+![A completed Refine Eval workflow](assets/demo-chatbot/refine-eval-completed-readable.png)
+
+After approval, Evalm8 saves the refined judges with the `fine_tuned` origin. The original `bespoke` judges remain available.
+
+![The bespoke and fine-tuned judges](assets/demo-chatbot/bespoke-and-fine-tuned-judges-readable.png)
+
+The refined prompts contain more detailed scoring instructions than the original prompts.
+
+**Original bespoke prompt**
+
+![The original bespoke correctness prompt](assets/demo-chatbot/bespoke-prompt-readable.png)
+
+**Refined prompt**
+
+![The refined correctness prompt](assets/demo-chatbot/fine-tuned-prompt-readable.png)
+
+You can import more traces, collect more human annotations, and refine again. Each cycle can improve alignment.
+
+<details>
+<summary>Inspect eval history and lineage</summary>
+
+Evalm8 keeps previous versions of the eval and its objects. You can inspect or restore them later.
+
+![Eval version control](assets/demo-chatbot/eval-version-control-readable.png)
+
+**Eval History** shows the eval's commit history.
+
+![Eval history](assets/demo-chatbot/eval-history-readable.png)
+
+**Eval Lineage** records the provenance of each object.
+
+![Eval lineage](assets/demo-chatbot/eval-lineage-readable.png)
 
 </details>
 
+You now have an eval aligned with human judgment. It can score correctness and clarity on real traffic.
 
-### 2g. Golden dataset
+## Part 3: Connect the eval to the Router
 
-*Workflows → Create Eval Golden Dataset.*
+Register the Evalm8 eval on the Router service account. This lets the Router score new traffic asynchronously.
 
-Pick the eval and the raw dataset, then launch the workflow. The sample size of 400 questions (200 each for Gemma and Flash) is not large, and here `Sampled Records` is set to 400 - so we're using the entire dataset to create the golden dataset. Typically it would be a fraction, and you can repeat the process if needed, with additional data. The Train vs Test ratio is defaulted to 0.7.
+Asynchronous scoring does not add latency to live requests.
 
-**Train / test split**
+See [Manage evals](https://github.com/Divyam-AI/divyam-cli/wiki/Manage-Evals) for related CLI operations.
 
-When you create the golden dataset (2g), your annotated traces are shuffled and split — by default 70% train, 30% test (adjustable). The two halves have different jobs in Refine (2h): the train split is used to improve the judges (in Refine, 2h), and the test split — held back from that — scores the result against your human labels. That held-out score is the alignment number you approve on — it measures how well the judge matches humans on traces it hasn't seen, not ones it was tuned against. No extra annotation is needed; Refine runs the test itself.
-Annotate enough that 30% is still a meaningful sample. With only a few dozen labels the test split is tiny and its score is noisy.
+### 3a. Register the eval
 
-**Evalm8 → Workflows → Create Eval Golden Dataset**
+Sign in to Evalm8 with your Evalm8 credentials and open your project.
 
-![Creating a Golden Dataset](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/create-golden-dataset.png)
+Use the project where you created **Recipe Usefulness Eval** in Part 2. Enter its exact name as `<EVALM8-PROJECT-NAME>`.
 
-This workflow samples traces, creates an annotation task, and pauses at **Await Data Annotation** for human reviewers.
+The `org` field uses your Divyam organization name from step 1a. Do not use the numeric organization ID.
 
-**Evalm8 → Workflows → Create Eval Golden Dataset (execution)**
-
-![Golden Dataset Execution](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/golden-dataset-execution.png)
-
-**Annotate in Argilla**
-
-Click on the `Details` button in the `Await Data Annotation` card in the workflow. You'll see an annotation URL in the details screen. Clicking on that takes you to `Argilla`.
-
-**Evalm8 → Await Data Annotation (details)**
-
-![Await Data Annotation Details](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/await-data-annotation.png)
-
-
-You can log in with your Evalm8 credentials.
-
-**Argilla → Sign in**
-
-![Argilla Sign In](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/argilla-sign-in.png)
-
-Argilla shows up what you need to annotate, one query/response at a time. Once you annotate the records, you'll use them for refining the judges you created earlier.
-
-**Argilla → Annotation task**
-
-![Annotating with Argilla](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/annotating-with-argilla.png)
-
-Each record shows the `Query`, the `Response`, and the judge's pre-scored suggestion as a starting point. Enter your own score (1 to 5) and optional reasoning, then **Submit** each record (drafts do not advance the workflow). Submitted labels become the train and test splits.
-
-Once the annotation is completed, `Create Eval Golden Dataset` runs to completion.
-
-**Evalm8 → Workflows → Create Eval Golden Dataset (completed)**
-
-![Create Golden Dataset Completion](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/create-golden-dataset-completion.png)
-
-### 2h. Refine eval
-
-*Workflows → Refine Eval.*
-
-Refinement uses your human annotations to rewrite the judge prompts, so the judges' automatic scores line up with how people scored. A prompt optimizer (GEPA) searches for better judge wording against the annotated **train** and **test** splits from 2g, and saves the improved judge as `fine_tuned`. Better judges make every downstream score more trustworthy, which is the reason this step exists.
-
-The `Refine Eval` workflow takes three inputs:
-
-- **Eval Url** — the eval you built in 2d. Start typing its name; the UI autocompletes.
-- **Dataset Urls** — the golden splits, under *Datasets → Train* and *Datasets → Test*.
-  Start typing; the UI completes them.
-- **Budget** — how hard the optimizer searches, counted in judge LLM calls. More
-  budget means a wider search and a better result, at more time and cost.
-
-**Evalm8 → Workflows → Refine Eval**
-
-![Refine Eval Workflow](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/start-refine-eval.png)
-
-The run is long. When it finishes, it shows how the refined judges compare with the originals on the same labels, and pauses for your review. If the refined judges track human judgment more closely, **approve** — the refined judges replace the eval's judges and a new version of the eval is saved (the old one is kept). If they don't, **reject**, and nothing changes.
-
-**Evalm8 → Refine Eval → Review**
-
-![Refine Eval Workflow](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/review-refine-activity.png)
-
-Approving doesn't switch anything on by itself; it just gives you a better eval. To put it to work, point the later steps at this refined eval: register it on the Router (Step 3) so live traffic is scored by the improved judges, and pass its id to selector training (Step 4). The selector learns from whatever eval scores it, so training against the refined eval is what turns better judges into better routing.
-
-**Evalm8 → Refine Eval (completed)**
-
-![Refine Eval Completed](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/refine-eval-completed.png)
-
-After refining completes, you'll see two new judges in the list of judges - these are the fine-tuned ones.
-
-![Bespoke and fine-tuned Judges](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/bespoke-and-fine-tuned-judges.png)
-
-The prompts for the fine-tuned judges will be detailed and much more refined than the ones your created originally.
-
-![Bespoke vs fine-tuned Prompts](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/bespoke-vs-fine-tuned-prompts.png)
-
-
-Repeat 2f and 2g to gather and annotate more traces, then refine again — each cycle tightens the alignment.
-
-**Eval lineage and history**
-
-The older eval and all objects are maintained under version control and can be inspected or restored.
-
-**Evalm8 → Eval version control**
-
-![Eval Version Control](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-version-control.png)
-
-`Eval History` provides the commit history of the eval.
-
-**Evalm8 → Eval history**
-
-![Eval History](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-history.png)
-
-The lineage of every object is also maintained for provenance.
-
-**Evalm8 → Eval lineage**
-
-![Eval Lineage](images/Setting-up-and-running-Divyam-with-a-Demo-Chatbot/eval-lineage.png)
-
-You now have a working eval — refined against human judgment — that scores an answer's correctness and clarity. Next, register it on the Router so it scores live traffic, and use it to train a selector.
-
-In Step 4 you'll watch traffic shift to the cheaper model on the requests it handles well — the cost drop, held to the quality bar you just defined.
-
----
-
-## Step 3: Connect the eval to the Router
-
-> Wiki: [Manage Evals](Manage-Evals)
-
-Register the eval on your service account so the Router scores traffic with it. Eval scoring is asynchronous, so it does not add latency to the request path.
+Run the following command with those values and your Evalm8 API key:
 
 ```bash
-# DIVYAM-ORG-NAME: your divyam org that you created or that you were provided with in Step 1
-# YOUR-EVALM8-PROJECT: your Evalm8 project
-# EVALM8-API-KEY: Evalm8 service account API key from Divyam (not the Router key used in Step 2e's Connection) 
-
-divyam eval create --name "Recipe Usefulness Eval" --granularity LLM_REQUEST_RESPONSE --state ACTIVE \
+divyam eval create \
+  --name "Recipe Usefulness Eval" \
+  --granularity LLM_REQUEST_RESPONSE \
+  --state ACTIVE \
   --class-name "divyamlibs.evaluator.strategies.evalm8.evalm8_evaluation_criteria.Evalm8RequestResponseEvaluationCriteria" \
   --class-init-config '{
     "base_url": "https://evalm8.divyam.ai",
     "org": "<DIVYAM-ORG-NAME>",
-    "project": "<YOUR-EVALM8-PROJECT>",
+    "project": "<EVALM8-PROJECT-NAME>",
     "eval_name": "Recipe Usefulness Eval",
     "eval_ref": "latest",
-    "api_key": "<evalm8-api-key>"
+    "api_key": "<EVALM8-API-KEY>"
   }'
 ```
 
-The flags:
+Use the Evalm8 API key here. Do not use the Divyam API token from step 2e.
 
-- `--name` — the name of the eval you built in Step 2 (must match it exactly, or scoring returns nothing).
-- `--granularity LLM_REQUEST_RESPONSE` scores each request/response pair. Use `TURN_BASED` or `SESSION_BASED` for multi-turn or full-session scoring (see the header requirements in Step 1).
-- `--state ACTIVE` starts scoring immediately; `INACTIVE` registers the eval dormant.
-- `--class-name` is the fully-qualified evaluator class — currently the only supported value for Evalm8 request/response evals, with no short alias.
+The main flags control Router behavior:
 
-The `--class-init-config` fields:
+| Flag | Value in this guide | Purpose |
+| --- | --- | --- |
+| `--name` | `Recipe Usefulness Eval` | Names the eval registration |
+| `--granularity` | `LLM_REQUEST_RESPONSE` | Scores one request and response at a time |
+| `--state` | `ACTIVE` | Starts scheduled scoring |
+| `--class-name` | Fully qualified evaluator class shown above | Selects the Evalm8 request-response evaluator |
+| `--class-init-config` | JSON object shown above | Connects the Router registration to Evalm8 |
 
-- `eval_name` — the name of the eval you built in Step 2 (must match it exactly, or scoring returns nothing).
-- `eval_ref` — the eval version to use (`latest`, or a pinned ref).
+The evaluator class shown above is the supported class for Evalm8 request-response evals. It has no short alias.
 
-The output will be tabular like so:
+The `class-init-config` connects that registration to a specific Evalm8 eval:
 
-| Id | Org Id | Service Account Id | Name | Granularity | Class Name | State | Is Primary | Created At | Class Init Config | Sampling Config |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `<OUTPUT-EVAL-ID>` | `<DIVYAM-ORG-ID>` | `<SERVICE-ACCOUNT-ID>` | Recipe Usefulness Eval | LLM_REQUEST_RESPONSE | `...Evalm8RequestResponseEvaluationCriteria` | ACTIVE | true | 2026-07-19 01:55:45 | `org=<DIVYAM-ORG-NAME>, api_key=<EVALM8-API-KEY>, project=<YOUR-EVALM8-PROJECT>, base_url=https://evalm8.divyam.ai, eval_ref=latest, eval_name=Recipe Usefulness Eval` | `{}` |                                                                             │               
+| Field | Purpose |
+| --- | --- |
+| `base_url` | Evalm8 service endpoint |
+| `org` | Divyam organization name from step 1a; do not use its numeric ID |
+| `project` | Project shown in your active Evalm8 workspace; use the project containing the eval |
+| `eval_name` | Exact name of the eval from Part 2 |
+| `eval_ref` | `latest` or a pinned eval version |
+| `api_key` | Evalm8 API key |
 
-Save the eval ID returned as a part of the result, you'll need it in the next step. 
+The eval name must match Evalm8 exactly. A mismatch can produce no scores without changing live traffic.
 
-If you run more than one eval, mark the one routing should optimize toward as primary:
+Use `TURN_BASED` or `SESSION_BASED` for other granularities. [Appendix E](#appendix-e-turn-based-and-session-based-evals) explains their grouping headers.
+
+Use `INACTIVE` instead of `ACTIVE` when you want to register the eval without starting scoring.
+
+### 3b. Save the eval ID
+
+The command returns a table containing the new eval ID. Save it for selector training.
+
+[See the full eval creation output in Appendix D](#eval-creation-output).
 
 ```bash
-divyam eval update --id <EVAL-ID> --is-primary true
+export DIVYAM_EVAL_ID=<EVAL-ID-FROM-OUTPUT>
 ```
 
-Sampled traffic is now scored against your rubric, and scores show up in your [dashboards](Access-your-Dashboards) as quality trends per model.
+You can retrieve the registered eval later with the saved ID:
 
----
+```bash
+divyam eval get --id "$DIVYAM_EVAL_ID"
+```
 
-## Step 4: Route on quality
+You can also pass the value directly as `divyam eval get --id=<EVAL-ID>`.
 
-> Wiki: [Setup Model Routing](Setup-Model-Routing) · [Safely Remove a Model](Safely-Remove-a-Model)
+### 3c. Mark the routing eval as primary
 
-Once the eval is live, use it to move to a better or cheaper model without guesswork. Routing is driven by a **selector**: a policy trained on your traffic and scored by your eval, which the Router serves only after you promote it.
+If the service account has several evals, choose which one represents routing quality:
 
-**Prerequisites:** 
-The eval from Step 3, at least two candidate models registered, and traffic already flowing from Step 1 are the prereqs for this step.
+```bash
+divyam eval update --id "$DIVYAM_EVAL_ID" --is-primary true
+```
 
+`DIVYAM_EVAL_ID` contains the ID saved in step 3b. `--is-primary true` makes it the routing-quality eval for this service account.
 
-Training runs as a sequence of stages. divyam selector get shows the current State, and under Training Metadata each stage with its timing and any error. If a stage errors, State reads FAILED and the cause appears in that stage's error_details.
+The Router now scores sampled traffic against your rubric. Quality trends appear in the dashboards after the next evaluation cycle.
 
-The selector moves through three stages:
+## Part 4: Train and deploy quality-based routing
+
+A **selector** predicts which candidate model will meet your quality bar for each request.
+
+The selector trains on Router traffic scored by the eval from Part 3. It does not serve live requests until you promote it.
+
+Before continuing, confirm that you have:
+
+- An active eval from Part 3
+- At least two registered candidate models
+- Router traffic collected in Part 1
+
+### Understand selector states
+
+A selector moves through these states:
 
 ```text
-TRAINED ──▶ SHADOW (staged, not served) ──▶ PROD (serving live traffic)
+TRAINED ──▶ SHADOW ──▶ PROD
 ```
 
-**4a. Register the candidate models**
+- `TRAINED` means training completed.
+- `SHADOW` means validation is running without serving live traffic.
+- `PROD` means the selector is eligible to receive traffic.
 
-For the Sous demo both models were registered in Step 1, so there's nothing to do here — skip to 4b. In general, 4a is where you add any model you want the selector to choose between that isn't registered yet. It's the same `divyam model-info create` as Step 1:
+If training fails, the selector enters `FAILED`. Its training metadata identifies the failed stage and error.
 
-​```bash
+### 4a. Confirm the candidate models
+
+The Sous models were registered in Part 1. List them and copy their exact names:
+
+```bash
+divyam model-info ls
+```
+
+For another model, use the same registration command:
+
+```bash
 divyam model-info create --provider-name <PROVIDER-NAME> \
   --provider-base-url <PROVIDER-BASE-URL> \
   --provider-api-key <PROVIDER-API-KEY> \
+  --api-type <COMPLETIONS-OR-RESPONSES> \
   --model-names <MODEL-NAME>
-​```
-Confirm what's registered with `divyam model-info ls` — you'll need those exact strings in 4b.
+```
 
-**4b. Create the selector** 
+Use the model-registration flag values described in Part 1. Add `--model-pricing-yaml` when the built-in pricing card lacks the model.
 
-Create the selector linked to your eval. Training starts automatically on the traffic already logged from Step 1 (the `control` baseline is held out).
+### 4b. Create and train the selector
 
-​```bash
+Create the selector with both models and the eval ID from Part 3:
+
+```bash
 divyam selector create --name recipe-selector \
-  -m "gemini-2.5-flash,google/gemma-4-E4B-it" \
-  -x message_history \
-  --eval-id <EVAL-ID>
-export DIVYAM_SELECTOR=<SELECTOR-ID>   # take the id from the output
-​```
-
-Creating the selector starts training automatically on the traffic already logged from Step 1 (the `control` bucket is held out). Track it with `divyam selector get --id <SELECTOR-ID>` until State reaches `SHADOW`.
-
-The flags:
-
-- `--name` (the only required flag) — a name for the selector, e.g. `recipe-selector`.
-- `-m` / `--candidate-models` — comma-separated list of the models the selector chooses between. Use the exact strings from `divyam model-info ls` (here `gemini-2.5-flash,google/gemma-4-E4B-it`); a name that doesn't match a registered model is dropped silently, with no error.
-- `-x` / `--extractor-strategy` — how each request is turned into the features the routing decision uses. `message_history` extracts them from the conversation.
-- `--eval-id` — the numeric id of the eval you registered in Step 3 (from `divyam eval ls`). Training scores each candidate's answer with this eval, so the selector learns to route on your quality bar. Omit it and training has no quality signal to learn from.
-- `-o` / `--org-id` and `-s` / `--service-account-id` — default to your active config profile (set in Step 1) or the `DIVYAM_ORG_ID` / `DIVYAM_SA_ID` env vars, so you normally don't pass them.
-
-
-The output will be tabular like so:
-
-| Id | Org Id | Service Account Id | Name | State | Created At | Endpoint | Wtp Config | Training Metadata |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `<OUTPUT-SELECTOR-ID>` | `<DIVYAM-ORG-ID>` | `<SERVICE-ACCOUNT-ID>` | recipe-selector | REQUESTED | `2026-07-19 02:08:24` | `http://route-selector-prod-svc.route-selector-prod-ns` | — | — |
-
-`export DIVYAM_SELECTOR=<OUTPUT-SELECTOR-ID>` captures the id that `create` prints, so the promote and ramp commands in 4c–4e can reference it.
-
-
-```bash                                                                        
-export DIVYAM_SELECTOR=<OUTPUT-SELECTOR-ID>
+  --candidate-models "gemini-2.5-flash,google/gemma-4-E4B-it" \
+  --extractor-strategy message_history \
+  --eval-id "$DIVYAM_EVAL_ID"
 ```
 
-
-**4c. The SHADOW state**
-
-Training runs through its states to `TRAINED`, then advances to `SHADOW`, where the selector is validated against your traffic but does not serve live requests. Track progress on the [training dashboard](Access-your-Dashboards), or check the state from the CLI:
-
-​```bash
-divyam selector get --id $DIVYAM_SELECTOR   # state: SHADOW when ready (FAILED if a stage broke)
-​```
-
-| Id | Org Id | Service Account Id | State | Created At | Endpoint | Wtp Config | Training Metadata |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `<OUTPUT-SELECTOR-ID>` | `<DIVYAM-ORG-ID>` | `<SERVICE-ACCOUNT-ID>` | SHADOW | `2026-07-19 02:08:24` | `http://route-selector-prod-svc...` | `WTPConfig(lambdaCfg=LambdaConfig(highQualityLambda=1.74e-5, costEfficientLambda=1.74e-5))` | `{stages={SHADOW={started_at=...}, TRAINED={...}, ...}}` |
-
-**Wtp Config** (Willingness To Pay) is the quality-vs-cost trade-off the selector learned — you don't set it; training derives it from your traffic and eval scores. For each candidate the router scores `λ × predicted-quality − cost` and picks the highest, so `λ` is how much a unit of predicted quality is worth against model cost. Training stores two operating points: `highQualityLambda` (the setting that reaches the best accuracy) and `costEfficientLambda` (the cheapest setting still within a small drop of that accuracy). When they're equal, there was no trade-off to make on your data — the same routing was both the best and the cheapest.
-
-**Training Metadata** records each training stage with its start, end, and any error — where a `FAILED` state's cause would show up.
-
-**4d. Promote shadow to production**
+Save the selector ID returned by the command:
 
 ```bash
-divyam selector update --id $DIVYAM_SELECTOR --to-prod
+export DIVYAM_SELECTOR=<SELECTOR-ID-FROM-OUTPUT>
 ```
 
-The flags:
+[See the selector creation output in Appendix D](#selector-creation-output).
 
-* `--id` (required) — the selector to promote; `$DIVYAM_SELECTOR` from 4b.
-* `--to-prod` — request the `SHADOW` → `PROD` state transition. No value; it is rejected
-  unless the selector is currently in `SHADOW`.
+Creating the selector starts a training workflow on previously logged traffic. The workflow uses scores from the eval selected by `--eval-id`.
 
-Promotion is a state change, not a traffic change. It flips the selector's record from `SHADOW` to `PROD` in the Router's metadata — nothing about how requests are routed moves yet.
-What the new state means:
+In this guide, Part 2 refines the Evalm8 judges. Part 3 registers the eval that uses those judges. Selector training waits until that eval's scores are available. The `control` bucket remains held out.
 
-* **It marks the selector as eligible to serve.** Only a `PROD` selector can be given a share of live traffic in the next step; the Router will not route through a `SHADOW` one.
-* **Only a `SHADOW` selector can be promoted.** A selector that is still training, or whose training `FAILED`, is rejected.
-* **It locks the selector in.** Once a traffic split references a `PROD` selector, the Router refuses to demote it — you must first remove it from every service account's traffic allocation. That ordering protects you from yanking a selector out from under live traffic.
+The options have these roles:
 
-So after this command the selector is armed but idle: trained, validated in shadow, allowed to serve — and receiving zero requests until you give it traffic. A `divyam selector get --id $DIVYAM_SELECTOR` will now show the state as PROD.
+| Option | Value in this guide | Purpose |
+| --- | --- | --- |
+| `--name` | `recipe-selector` | Gives the selector a recognizable name |
+| `--candidate-models` | The two exact Sous model names | Lists the models the selector can choose |
+| `--extractor-strategy` | `message_history` | Builds routing features from the conversation |
+| `--eval-id` | Eval ID from Part 3 | Supplies the quality signal for training |
 
-**4e. Configure it for traffic**
+`--name` is required. You must also provide `--extractor-strategy` or a selector configuration file.
 
-Routing is controlled by the service account's **traffic allocation config** — a set of named buckets with percentage weights. This is the actual dial; promotion just made the selector a legal value in it.
+Do not omit `--eval-id` for this workflow. Without it, training has no eval-based quality signal.
+
+Model names must match `divyam model-info ls`. A provider-qualified `provider:model` value is also accepted.
+
+An unmatched model may be omitted from the candidate set. Confirm the trained selector includes every intended model.
+
+### 4c. Wait for the SHADOW state
+
+Check the selector until its state becomes `SHADOW`:
 
 ```bash
-divyam sa update --id <SERVICE-ACCOUNT-ID> --traffic-allocation-config \
+divyam selector get --id "$DIVYAM_SELECTOR"
+```
+
+`--id` is the selector ID returned by `divyam selector create`.
+
+When training reaches `SHADOW`, the output resembles this redacted example:
+
+| Field | Redacted example value |
+| --- | --- |
+| Id | `<SELECTOR-ID>` |
+| Org Id | `<DIVYAM-ORG-ID>` |
+| Service Account Id | `<SERVICE-ACCOUNT-ID>` |
+| State | `SHADOW` |
+| Created At | Deployment timestamp, such as `2026-07-19 02:08:24` |
+| Endpoint | Deployment-specific selector endpoint |
+| Wtp Config | `WTPConfig(lambdaCfg=LambdaConfig(highQualityLambda=1.74e-5, costEfficientLambda=1.74e-5))` |
+| Training Metadata | Stage start, end, and error details for `TRAINED`, `SHADOW`, and other stages |
+
+You can also watch the training dashboard.
+
+In `SHADOW`, the selector is validated against your traffic but serves no live requests.
+
+The output includes **Wtp Config** and **Training Metadata**. Training Metadata records timing and errors for each stage.
+
+<details>
+<summary>Understand Wtp Config and willingness to pay</summary>
+
+Wtp Config records the selector's learned quality-versus-cost tradeoff. Training calculates it from your traffic and eval scores.
+
+For each candidate, the Router compares:
+
+```text
+lambda × predicted quality − cost
+```
+
+The Router chooses the candidate with the highest result.
+
+The configuration stores two trained presets:
+
+| Preset | How training chooses it | Use it when |
+| --- | --- | --- |
+| `highQualityLambda` | Highest measured quality; lower cost breaks a near tie | Quality is the priority |
+| `costEfficientLambda` | Lowest cost within a 2% relative quality drop from the high-quality result | Savings are the priority |
+
+These are the two stored presets, not the only possible lambda values. Lambda represents willingness to pay for predicted quality. It does not multiply cost.
+
+A higher lambda can justify a more expensive model for better predicted quality. A lower lambda makes cost differences more decisive. At zero, the formula chooses the cheapest candidate.
+
+The exact scale depends on model prices and selector predictions. Do not replace a trained lambda with an arbitrary round number.
+
+The 2% rule applies to the selector's evaluation data. It does not guarantee a 2% limit against the live `control` bucket.
+
+If the values are equal, the same routing policy was both the best and cheapest on the training data.
+
+The service account's optimization goal selects one preset. Check the current goal:
+
+```bash
+divyam sa get --id "$DIVYAM_SA_ID"
+```
+
+Select the quality-focused preset:
+
+```bash
+divyam sa update --id "$DIVYAM_SA_ID" \
+  --optimization-goal HIGH_QUALITY
+```
+
+Select the cost-focused preset:
+
+```bash
+divyam sa update --id "$DIVYAM_SA_ID" \
+  --optimization-goal COST_EFFICIENT
+```
+
+The CLI can also override the raw lambda values. Manual tuning requires the training trade-off curve and fresh validation. This demo does not require it.
+
+</details>
+
+Before promotion, compare cost, quality, and latency with the `control` bucket. Set acceptable limits for your application.
+
+For example, suppose you see 38.5% cost savings. You also see a 4.8% quality drop and a 23.4% latency increase.
+
+Do not promote if either regression exceeds your limits.
+
+If the current goal is `COST_EFFICIENT`, switch to `HIGH_QUALITY` and compare again. This only changes routing when the two lambda values differ.
+
+If `HIGH_QUALITY` still misses the quality target, improve the candidate models, eval, or training traffic. Then train a new selector.
+
+WTP does not optimize latency. If latency is too high, inspect the candidate models' latency. Remove or replace slow candidates before retraining.
+
+If the state becomes `FAILED`, inspect the failed stage's `error_details` before retrying.
+
+### 4d. Promote the selector to production
+
+Promote the selector after it reaches `SHADOW`:
+
+```bash
+divyam selector update --id "$DIVYAM_SELECTOR" --to-prod
+```
+
+The promotion flags have these values:
+
+| Flag | Value |
+| --- | --- |
+| `--id` | Selector ID saved in `DIVYAM_SELECTOR` |
+| `--to-prod` | Boolean switch with no value; requests the `SHADOW` to `PROD` transition |
+
+Promotion changes the selector's state from `SHADOW` to `PROD`.
+
+It does not send traffic to the selector. It only makes the selector eligible for a traffic allocation.
+
+Only a `SHADOW` selector can be promoted. Selectors still training or in `FAILED` are rejected.
+
+Confirm the new state:
+
+```bash
+divyam selector get --id "$DIVYAM_SELECTOR"
+```
+
+The state should now be `PROD`.
+
+Once a traffic allocation references a production selector, remove that allocation before retiring the selector.
+
+### 4e. Give the selector live traffic
+
+Update the service account's full traffic allocation:
+
+```bash
+divyam sa update --id <SERVICE-ACCOUNT-ID> \
+  --traffic-allocation-config \
   '{"'"$DIVYAM_SELECTOR"'": 80.0, "selector_disabled": 10.0, "control": 10.0}'
 ```
 
-The flags:
+The update flags have these values:
 
-* `--id` (required) — the id of the service account from Step 1.
-* `--traffic-allocation-config` — the full bucket-to-percentage map as JSON. It replaces the account's previous allocation entirely, so always state all buckets, not just the one you are changing. The Router validates it on submit: the percentages must sum to exactly 100, and every numeric bucket must name a `PROD` selector in your org.
+| Flag | Value |
+| --- | --- |
+| `--id` | Service-account ID from `divyam sa create` or your administrator |
+| `--traffic-allocation-config` | Complete JSON map containing the selector ID and all other buckets |
 
-How to read that config:
+This command replaces the previous allocation. Always include every bucket.
 
-* **A numeric bucket (the selector's id)** Requests landing here are routed by the selector: it ranks the candidate models for each request and the Router serves the top pick, falling back down the list on failure.
-* **`control` is the held-out baseline.** These requests skip the selector and are served the model the app asked for. This is the "what you'd have paid and gotten without Divyam" arm, and it is what the A/B dashboard compares the treatment against. You need to keep it — a split with no `control` gives you savings you can no longer prove.
-* **`selector_disabled` also skips the selector** and serves the requested model. Before a selector exists, 100% of traffic sits here; as you gain confidence you move weight from it to the selector bucket. Unlike `control`, it carries no baseline meaning on the dashboards.
+The percentages must total exactly 100. A numeric bucket must identify a `PROD` selector in your organization.
 
-Every request is assigned a bucket by a **sticky hash of its user id** (from the `x-user-id` header): the hash maps onto the configured percentages, and the same user always lands in the same bucket. That stickiness keeps a user's experience consistent and keeps the A/B arms cleanly separated. Two practical consequences: traffic only splits if your requests carry distinct user ids, and with low traffic the realized split can wobble a few points around the configured one — that's hash variance, not a bug.
+The three buckets now have distinct roles:
 
-The percentages are your call. A cautious ramp starts small (say 20/70/10), watches the dashboards, and moves weight from `selector_disabled` into the selector bucket in steps; 80/10/10 is a reasonable end state that keeps a measurable baseline. What to watch as you ramp: **Requested vs Routed Model** (is the selector actually diverting traffic to the cheaper model?), **Blended Savings %** (realized cost delta vs `control`), and **Quality Retained** (eval scores, treatment vs `control`).
+| Bucket | Behavior |
+| --- | --- |
+| Selector ID | Ranks candidate models, serves the top choice, and falls back after call failures |
+| `selector_disabled` | Serves the application's requested model without baseline meaning |
+| `control` | Serves the requested model as the held-out comparison |
 
-Cost and routing panels update as logs land. The quality panels come from the evaluation job described in the next section — new traffic is scored in scheduled batches, so give the dashboard an evaluation cycle before reading the quality numbers.
+Keep a `control` bucket. Without it, you cannot measure savings and quality against the original behavior.
 
----
-## What happens as traffic keeps flowing — the loop
+#### Understand sticky traffic allocation
 
-Step 4 left the selector serving live traffic. From here the system runs three loops. Only
-the first is automatic.
+The Router hashes the `x-user-id` header to choose a bucket. The same user remains in the same bucket.
+
+Sticky assignment keeps each user's experience consistent. It also separates the treatment and control groups.
+
+Traffic only spreads across buckets when requests use distinct user IDs. Low traffic can produce percentages that differ from the configuration.
+
+This is normal hash variance. It does not indicate a routing defect.
+
+#### Ramp traffic gradually
+
+Start with a small selector share. For example:
+
+```bash
+divyam sa update --id <SERVICE-ACCOUNT-ID> \
+  --traffic-allocation-config \
+  '{"'"$DIVYAM_SELECTOR"'": 20.0, "selector_disabled": 70.0, "control": 10.0}'
+```
+
+Increase the selector share after reviewing the dashboards. Move traffic from `selector_disabled`, not from `control`.
+
+An 80/10/10 split is a reasonable later state. It keeps a measurable baseline.
+
+Watch these dashboard measures while ramping:
+
+| Measure | What it tells you |
+| --- | --- |
+| Requested vs Routed Model | Whether the selector changes the model choice |
+| Blended Savings % | Cost change compared with `control` |
+| Quality Retained | Eval-score comparison with `control` |
+
+Cost and routing panels update as logs arrive. Quality panels wait for the scheduled evaluation cycle.
+
+## Keep Divyam improving
+
+With the selector serving traffic, three operating loops continue.
 
 | Loop | Cadence | Trigger |
 | --- | --- | --- |
-| Score new traffic | Continuous (scheduled batches) | Automatic |
-| Retrain the selector | Periodic | You |
-| Re-align the judges | Occasional | You |
+| Score new traffic | Scheduled batches | Automatic |
+| Retrain the selector | Periodic | You decide |
+| Re-align the judges | Occasional | You decide |
 
-**Loop 1 — scoring live traffic (automatic)** 
+### Score new traffic automatically
 
-The Router logs every request: prompt, response, served model, tokens, latency, traffic bucket. A scheduled job scores the new logs
-with the eval from Step 3 and writes the results, tagged by bucket, to the analytics store the A/B dashboard reads. 
-No new labeling is needed — the judges were aligned against your golden dataset in Step 2. Quality numbers trail cost numbers by up to one evaluation cycle.
+The Router logs the prompt, response, model, tokens, latency, and traffic bucket.
 
-**Loop 2 — retraining the selector (periodic, you decide)** 
+A scheduled job scores new logs with the active eval. It writes bucket-tagged results for the A/B dashboard.
 
-The training snapshot ages: users ask new things, models get added or updated. 
-You need to watch the A/B Performance dashboard — Quality Retained trending down, Blended Savings % falling, or the routing split drifting from the training tradeoff curve. 
+No new human annotations are required for each batch. The judges already learned from your golden dataset.
 
-To retrain, repeat Step 4 on the fresher logs: create a new selector against the same eval (4b), wait for `SHADOW` (4c), promote (4d), and update the allocation to name the new selector and omit the old one (4e). Then retire the old selector:
+Quality results can trail cost results by one evaluation cycle.
+
+### Retrain the selector when traffic changes
+
+Training data ages as user behavior and models change.
+
+Watch for falling Quality Retained, lower Blended Savings, or drift from the expected routing split.
+
+To retrain:
+
+1. Create a new selector against fresher traffic and the same eval.
+2. Wait for `SHADOW`.
+3. Promote the new selector.
+4. Replace the old selector ID in the traffic allocation.
+5. Retire the old selector.
+
+After removing the old selector from every allocation, run:
 
 ```bash
 divyam selector update --id <OLD-SELECTOR-ID> --retire
 ```
 
-The Router refuses to retire a selector still named in any traffic allocation, so update the allocation first. 
-To pull a model out of rotation, follow [Safely Remove a Model](Safely-Remove-a-Model).
+Use the ID returned when you created the old selector. `--retire` takes no value and moves it to `INACTIVE`.
 
-**Loop 3 — re-aligning the judges (occasional, you decide)** 
+The Router refuses to retire a selector still referenced by a traffic allocation.
 
-New traffic alone does not need a new golden dataset. Re-align when "good" changes or the judges drift from human
-judgment: a rubric dimension is added or reweighted, traffic shifts to question types the golden set never sampled, or spot-checks turn up scores you disagree with. 
-Repeat the Step 2 cycle on current logs: Create Raw Dataset, annotate a new Golden Dataset in Argilla, run Refine. The re-tuned judges take over in Loop 1's next batches. Then retrain the selector (Loop 2) — it was trained on the old judges' scores.
+To remove a candidate model safely, follow [Safely remove a model](https://github.com/Divyam-AI/divyam-cli/wiki/Safely-Remove-a-Model).
+
+### Re-align judges when your quality definition changes
+
+New traffic alone does not require a new golden dataset.
+
+Re-align when your definition of quality changes or judges drift from human judgment.
+
+Examples include:
+
+- Adding or reweighting a rubric dimension
+- Seeing new question types absent from the golden dataset
+- Finding judge scores that domain experts disagree with
+
+Import current traces, annotate a new golden dataset, and run Refine Eval again.
+
+The refined judges score future batches. Retrain the selector afterward because its earlier training used the old scores.
+
+## Troubleshooting
+
+This section covers issues seen during early setups. We will expand it as more customers complete the workflow.
+
+### The CLI cannot find a model's pricing
+
+`model-info create` needs pricing for every model. Use `--model-pricing-yaml` when the built-in pricing card lacks an entry.
+
+Check that the YAML provider and model names exactly match the registration command.
+
+### A judge fails when it runs
+
+Confirm that **Integrations → Model Providers** contains a valid default provider. Check its endpoint, API key, and default setting.
+
+If the judge should not use the default, edit it with the form and select another registered provider.
+
+### The eval dimensions show unexpected scores
+
+Check the binding order. Binding 0 must use Correctness, and binding 1 must use Understandability.
+
+Bindings match by position. Evalm8 does not report a name mismatch.
+
+Also review each rubric description. Judges use those descriptions as scoring instructions.
+
+### Evalm8 cannot connect to the Router
+
+Confirm that the connection uses the Divyam API token, not the Evalm8 API key.
+
+For hosted Divyam, use `https://api.divyam.ai` as the base URL.
+
+If an in-cluster demo returns `too many requests`, try the internal Router service URL:
+
+```text
+http://router-controller-prod-svc.router-controller-prod-ns/
+```
+
+Use that URL only when Evalm8 can resolve the internal Kubernetes service.
+
+### The raw dataset has no traces
+
+Test the Router connection first. Then check the selected date range and flow ID.
+
+The dataset runner uses `x-flow-id=recipe-bot-dataset` in this guide. A different filter returns no demo traces.
+
+### The dataset runner returns 502 errors
+
+A self-hosted model may be overloaded. Run the models separately and reduce Gemma to one concurrent request.
+
+```bash
+python3 scripts/run_dataset.py --input data/recipe-questions.csv \
+  --models google/gemma-4-E4B-it \
+  --flow-id recipe-bot-dataset \
+  --concurrency 1
+```
+
+### The dataset runner returns 429 errors
+
+The provider is rate limiting requests. Reduce concurrency or run each model separately.
+
+Use `--max-retries` and `--retry-backoff` to control recovery from transient limits.
+
+### Many evaluation scores are at the bottom of the scale
+
+Inspect the affected traces for empty or malformed model responses. Failed model calls often produce this pattern.
+
+Fix the model failures and run the traffic batch again. Create a new raw dataset from the clean time range.
+
+Use the flow ID to isolate the new batch if needed. The pipeline guard scores missing LLM spans; it does not remove records.
+
+### Refine Eval cannot start
+
+Run **Evaluate Dataset** against the raw dataset first. Refinement expects that workflow to have completed.
+
+Also confirm that both golden train and test datasets exist.
+
+### The golden-dataset workflow stays at Await Data Annotation
+
+Open the Argilla task and submit every completed record. Draft annotations do not advance the workflow.
+
+### The registered eval produces no quality scores
+
+Confirm that `eval_name` exactly matches the Evalm8 eval. Check `eval_ref`, project, organization, and the Evalm8 API key.
+
+Then wait for a scheduled evaluation cycle. Quality dashboards do not update on the live request path.
+
+### Selector creation reports a missing configuration
+
+Provide either `--extractor-strategy` or `--config-file`. This guide uses `--extractor-strategy message_history`.
+
+### A candidate model is missing from selector training
+
+Compare `--candidate-models` with `divyam model-info ls`. Use the exact model strings.
+
+An unmatched model can be omitted without a clear create-time error. Verify every candidate in the selector output.
+
+### Selector training enters FAILED
+
+Run:
+
+```bash
+divyam selector get --id "$DIVYAM_SELECTOR"
+```
+
+`DIVYAM_SELECTOR` contains the ID saved in step 4b. Inspect **Training Metadata** for the failed stage and its `error_details`.
+
+### Traffic does not match the configured percentages
+
+Confirm that requests include distinct `x-user-id` values. Sticky routing cannot split one user across buckets.
+
+With low request counts, the observed percentages can differ from the configured values. This is normal hash variance.
+
+### Quality panels lag behind cost panels
+
+Cost and routing data appear as requests arrive. Quality data waits for scheduled evaluation batches.
+
+Allow one evaluation cycle before comparing Quality Retained.
+
+### The Router refuses to retire a selector
+
+Remove the selector ID from every service account's traffic allocation first. Then run the retire command again.
+
+## Appendix A: How Evalm8 calculates the score
+
+Each judge returns an integer from 1 to 5. Evalm8 maps that score to a normalized value.
+
+| Raw score | Normalized score | General meaning |
+| --- | --- | --- |
+| 1 | 0.00 | Completely incorrect or incomprehensible |
+| 2 | 0.25 | Mostly incorrect or mostly unclear |
+| 3 | 0.50 | Partially correct or partially clear |
+| 4 | 0.75 | Mostly correct or mostly clear |
+| 5 | 1.00 | Fully correct or exceptionally clear |
+
+The aggregate is the weighted average of the normalized dimension scores.
+
+For Sous, Correctness has weight 2 and Understandability has weight 1.
+
+The example trace scored Correctness 1 and Understandability 5. Its aggregate was:
+
+```text
+(2 × 0.00 + 1 × 1.00) ÷ 3 = 0.33
+```
+
+That result is below the `0.7` aggregate threshold. Correctness also missed its minimum raw score of 3.
+
+Either condition is enough to fail the trace.
+
+A pipeline guard exit records a raw score of 1. That value also normalizes to 0.00.
+
+Judge reasoning distinguishes the guard exit from a genuine score of 1.
+
+## Appendix B: How the eval pipeline works
+
+A binding with one judge can omit its pipeline. Evalm8 creates a default extract-and-call pipeline.
+
+The heuristic extractor finds the final language-model span. It uses the user's question as `query` and the reply as `response`.
+
+It also skips the system prompt. A handwritten path such as `llm.input_messages[0]` may select the wrong message.
+
+The explicit Sous pipeline adds three steps:
+
+1. **Guard:** Stop when the trace contains no language-model span.
+2. **Extract:** Resolve the query and response with the built-in heuristic.
+3. **Call:** Send those values to the bound judge.
+
+No ground-truth field is required. The pipeline therefore works on unannotated production traces.
+
+The guard returns score 1 for an unusable trace. This appears as a poor answer, not as missing data.
+
+Keep failed requests out of training datasets whenever possible.
+
+## Appendix C: Evalm8 API status
+
+The rubric UI is the supported creation path for this workflow.
+
+Evalm8 also exposes this endpoint:
+
+```text
+POST /api/v1/workspace/{org_name}/{project_name}/evals/rubrics
+```
+
+It accepts the rubric JSON from step 2a.
+
+The OpenAPI specification is available at:
+
+```text
+https://evalm8.divyam.ai/api/v1/openapi.json
+```
+
+The API currently has no documented authentication scheme. The ingress does not expose `/docs` or `/redoc`.
+
+Use the web interface unless your Divyam administrator provides API-specific instructions.
+
+## Appendix D: Example CLI output
+
+These tables show the important fields returned by eval and selector commands. Timestamps and internal endpoints vary by deployment.
+
+### Eval creation output
+
+The CLI prints a wide table that may wrap across several lines. This appendix reformats the same fields as name-value pairs.
+
+The value under **Id** is the eval ID that you need for selector training.
+
+| Field | Redacted example value |
+| --- | --- |
+| Id | `<EVAL-ID-FROM-OUTPUT>` |
+| Org Id | `<DIVYAM-ORG-ID>` |
+| Service Account Id | `<SERVICE-ACCOUNT-ID>` |
+| Name | Recipe Usefulness Eval |
+| Granularity | `LLM_REQUEST_RESPONSE` |
+| Class Name | `divyamlibs.evaluator.strategies.evalm8.evalm8_evaluation_criteria.Evalm8RequestResponseEvaluationCriteria` |
+| State | `ACTIVE` |
+| Is Primary | `true` |
+| Created At | Deployment timestamp, such as `2026-07-19 01:55:45` |
+| Class Init Config | `org=<DIVYAM-ORG-NAME>, api_key=<EVALM8-API-KEY>, project=<EVALM8-PROJECT-NAME>, base_url=https://evalm8.divyam.ai, eval_ref=latest, eval_name=Recipe Usefulness Eval` |
+| Sampling Config | `{}` |
+
+The example redacts the identifiers, organization name, project name, and Evalm8 API key. The timestamp will differ in your environment.
+
+### Selector creation output
+
+| Field | Redacted example value |
+| --- | --- |
+| Id | `<SELECTOR-ID-FROM-OUTPUT>` |
+| Org Id | `<DIVYAM-ORG-ID>` |
+| Service Account Id | `<SERVICE-ACCOUNT-ID>` |
+| Name | `recipe-selector` |
+| State | `REQUESTED` |
+| Created At | Deployment timestamp, such as `2026-07-19 02:08:24` |
+| Endpoint | Deployment-specific selector endpoint |
+| Wtp Config | Empty until training calculates it |
+| Training Metadata | Empty until training stages begin |
+
+Training starts after the selector enters `REQUESTED`.
+
+## Appendix E: Turn-based and session-based evals
+
+Use this appendix when one score must cover more than one model call.
+
+A **turn** is the work triggered by one user message. It can contain one model call or several agentic calls.
+
+A **session** is the complete conversation. It contains one or more turns.
+
+The score boundary is the important difference:
+
+| Granularity | One score covers | Header behavior |
+| --- | --- | --- |
+| `LLM_REQUEST_RESPONSE` | One model call | No grouping headers required |
+| `TURN_BASED` | Every model call in one user turn | Reuse one `x-eval-request-id` for those calls |
+| `SESSION_BASED` | Every turn in one conversation | Reuse one `x-session-id` for the complete conversation |
+
+Consider a conversation with two user turns:
+
+- Turn 1 asks, “Plan a dinner.” The agent makes model calls A and B.
+- Turn 2 asks, “Make it vegetarian.” The agent makes model call C.
+
+The resulting evaluation units are:
+
+| Granularity | Evaluation units | Scores produced |
+| --- | --- | --- |
+| `LLM_REQUEST_RESPONSE` | A, B, and C separately | Three |
+| `TURN_BASED` | A and B together; C separately | Two |
+| `SESSION_BASED` | A, B, and C together | One |
+
+### Set the grouping headers
+
+Generate opaque identifiers in your application. UUIDs work well and avoid exposing personal information.
+
+```python
+from uuid import uuid4
+
+# Create this once when the conversation starts.
+session_id = f"session-{uuid4()}"
+
+# Create this once when the user starts a new turn.
+turn_id = f"turn-{uuid4()}"
+
+tracking_headers = {
+    "x-session-id": session_id,
+    "x-eval-request-id": turn_id,
+}
+
+response = client.chat.completions.create(
+    model="gemini-2.5-flash",
+    messages=[...],
+    extra_headers=tracking_headers,
+)
+```
+
+For `TURN_BASED`, send both headers for reliable grouping. Reuse both values for every model call in the current turn.
+
+For the next user message, keep the session ID and create a new eval-request ID.
+
+For `SESSION_BASED`, `x-session-id` defines the scored conversation. Turn IDs are optional, but they preserve the session's internal turn boundaries.
+
+## Appendix F: Placeholder value reference
+
+Use this reference when a command or JSON example contains an angle-bracket value.
+
+Remove the brackets when you insert the real value.
+
+### Divyam account and CLI values
+
+| Placeholder | Where the value comes from |
+| --- | --- |
+| `<ORG-NAME>` | A recognizable organization name that you choose |
+| `<ORG-ID-FROM-OUTPUT>` | Organization ID returned by `divyam org create` |
+| `<SERVICE-ACCOUNT-NAME>` | An application or environment name that you choose, such as `recipe-prod` |
+| `<SERVICE-ACCOUNT-ID-FROM-OUTPUT>` | Service-account ID returned by `divyam sa create` |
+| `<API-TOKEN-FROM-OUTPUT>` | Divyam API token returned once by `divyam sa create` |
+| `<ORG-ID>` | Organization ID shown in CLI output or supplied by your on-premises administrator |
+| `<SERVICE-ACCOUNT-ID>` | Service-account ID returned by `divyam sa create` or supplied by your administrator |
+| `<API-TOKEN>` | Divyam API token supplied by your on-premises Divyam administrator |
+| `<CONFIG-NAME>` | A local CLI profile name that you choose, such as `recipe-app-config` |
+| `<DIVYAM-ENDPOINT>` | `https://api.divyam.ai` for hosted Divyam, or the endpoint supplied by your administrator |
+| `<DIVYAM-ORG-ID>` | Organization ID returned by `divyam org create` or supplied by your administrator |
+| `<DIVYAM-API-TOKEN>` | Divyam API token returned by `divyam sa create` or supplied by your administrator |
+
+### Model and application values
+
+| Placeholder | Where the value comes from |
+| --- | --- |
+| `<PROVIDER-NAME>` | A short provider name that you choose, such as `google` or `vllm` |
+| `<PROVIDER-BASE-URL>` | The model provider's documentation or your provider administrator |
+| `<PROVIDER-API-KEY>` | The model provider account or your provider administrator |
+| `<COMPLETIONS-OR-RESPONSES>` | The interface supported by the provider endpoint; this guide uses `COMPLETIONS` |
+| `<MODEL-NAME-1,MODEL-NAME-2>` | Exact model identifiers from the provider, separated by commas |
+| `<PRICING-YAML>` | Path to a pricing file that you create, such as `pricing.yaml` from Part 1 |
+| `<YOUR-GOOGLE-API-KEY>` | The API key issued for your Google model-provider account |
+| `<YOUR-VLLM-BASE-URL>` | Base URL supplied by the operator of your vLLM deployment |
+| `<YOUR-VLLM-API-KEY>` | API key supplied by the vLLM operator, or a non-empty value when validation is disabled |
+| `<MODEL-NAME>` | An exact provider model identifier; after registration, confirm it with `divyam model-info ls` |
+| `<YOUR-OPAQUE-USER-ID>` | A stable, non-personal identifier generated or stored by your application |
+
+### Dataset runner values
+
+| Placeholder | Where the value comes from |
+| --- | --- |
+| `<PATH>` | An input or output file path that you choose |
+| `<MODEL-1,MODEL-2>` | Exact registered model names shown by `divyam model-info ls` |
+| `<VALUE>` | A flow identifier that you choose for the traffic batch |
+| `<COLUMN=VALUE>` | A column name and matching value from your input dataset |
+| `<COUNT>` | A request, concurrency, or retry limit that you choose |
+| `<SECONDS>` | The retry delay that you choose, in seconds |
+
+### Eval and selector values
+
+| Placeholder | Where the value comes from |
+| --- | --- |
+| `<DIVYAM-ORG-NAME>` | Divyam organization name chosen in step 1a or supplied by your administrator |
+| `<EVALM8-PROJECT-NAME>` | Active Evalm8 project containing **Recipe Usefulness Eval** |
+| `<EVALM8-API-KEY>` | Evalm8 API key supplied by Divyam or your administrator |
+| `<EVAL-ID-FROM-OUTPUT>` | Eval ID returned by `divyam eval create` |
+| `<EVAL-ID>` | Eval ID shown in the output of `divyam eval create` |
+| `<SELECTOR-ID-FROM-OUTPUT>` | Selector ID returned by `divyam selector create` |
+| `<OLD-SELECTOR-ID>` | ID returned when you created the selector that you now want to retire |
+| `<SELECTOR-ID>` | Selector ID shown in the output of `divyam selector create` |
 
 ---
 
-*More detail on any step: [divyam CLI wiki](Home).*
+For complete CLI reference material, see the [Divyam CLI wiki](https://github.com/Divyam-AI/divyam-cli/wiki).
