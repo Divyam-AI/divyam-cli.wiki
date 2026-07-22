@@ -33,7 +33,7 @@ Once these are set, the corresponding flags can be omitted from all CLI commands
 > ```
 > See [Manage CLI Configuration](Config) for details. Once activated, the CLI picks up all stored values automatically.
 
-- [Register Model Info](Manage-Model-Info) — register at least two models 
+- [Register Model Info](Manage-your-LLM-models): register at least two models
 
 ---
 
@@ -71,15 +71,17 @@ export DIVYAM_SELECTOR=<selector-id>
 divyam selector get --id <model-selector-id>
 ```
 
+> The selector output hides the internal endpoint by default. Add `--details` to include the selector config and training metadata. Sensitive values such as API keys stay redacted.
+
 ---
 
 ## Update WTP for a Selector
 
 WTP lambda controls how the selector balances response quality against cost.
 
-- `0.0` — pure quality, cost ignored
-- `0.5` — balanced (recommended starting point)
-- `1.0` — strong cost preference
+- `0.0`: pure quality, cost ignored
+- `0.5`: balanced (recommended starting point)
+- `1.0`: strong cost preference
 
 Single lambda (sets both high-quality and cost-efficient to the same value):
 ```bash

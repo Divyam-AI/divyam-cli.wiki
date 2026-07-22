@@ -44,8 +44,9 @@ Before the running the below command, you should have file containing model pric
 ```bash
 divyam model-info create \
   --provider-name openai \
-  --provider-baseurl <provider url> \
+  --provider-base-url <provider url> \
   --provider-api-key <provider key> \
+  --api-type COMPLETIONS \
   --model-names gpt-4.1,gpt-4.1-mini,gpt-4.1-nano,o4-mini \
   --model-pricing-yaml <path-to-model-pricing-yaml-file>
 ```
@@ -53,6 +54,24 @@ divyam model-info create \
 > The `--provider-api-key` flag can also be omitted to be prompted for the key interactively.
 
 > Once registered, [verify the model with chat completions](#verify-chat-completions).
+
+> Set `--api-type` to `COMPLETIONS` for providers that implement `/chat/completions`, or `RESPONSES` for the `/responses` interface.
+
+### Set pricing directly
+
+Instead of `--model-pricing-yaml`, you can pass pricing inline. Use `--input-price` and `--output-price` together, with optional `--currency` (default `USD`) and `--per-n-tokens` (default `1000000`):
+
+```bash
+divyam model-info create \
+  --provider-name vllm \
+  --provider-base-url <provider url> \
+  --provider-api-key <provider key> \
+  --model-names google/gemma-4-E4B-it \
+  --input-price 0.06 --output-price 0.24 \
+  --currency USD --per-n-tokens 1000000
+```
+
+The same pricing flags apply to `divyam model-info update`.
 
 ---
 
