@@ -1,3 +1,5 @@
+**This wiki is deprecated. Please use https://github.com/Divyam-AI/divyam-examples/tree/main/sous/setup-and-run instead.**
+
 # Set up Divyam with a demo chatbot
 
 Sending every request to your strongest model is expensive. Most requests do not need it.
